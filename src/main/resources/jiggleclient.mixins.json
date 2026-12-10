@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "dev.sirplancake.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FramerateLimitTrackerMixin",
+    "GuiGraphicsExtractorAccessor",
+    "GuiMixin",
+    "MinecraftMixin",
+    "ScreenAccessor",
+    "TitleScreenMixin",
+    "WindowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

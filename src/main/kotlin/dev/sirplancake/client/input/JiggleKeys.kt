@@ -1,0 +1,23 @@
+package dev.sirplancake.client.input;
+
+import dev.sirplancake.client.JiggleClient;
+import dev.sirplancake.client.screen.ConfigScreen;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
+
+object JiggleKeys {
+    private val CATEGORY: KeyMapping.Category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "main"));
+    val OPEN_MENU: KeyMapping = KeyMapping("key.jiggleclient.open_menu", GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY);
+
+    fun Register() {
+        KeyMappingHelper.registerKeyMapping(OPEN_MENU);
+        ClientTickEvents.END_CLIENT_TICK.register {
+            Game: Minecraft ->
+            while (OPEN_MENU.consumeClick()) Game.gui.setScreen(ConfigScreen(null));
+        };
+    }
+}
