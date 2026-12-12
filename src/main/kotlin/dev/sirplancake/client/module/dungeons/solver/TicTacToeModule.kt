@@ -1,11 +1,13 @@
 package dev.sirplancake.client.module.dungeons.solver;
 
+import dev.sirplancake.client.config.BooleanSetting;
 import dev.sirplancake.client.config.IntSetting;
 import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
 import dev.sirplancake.client.screen.widget.ColorWidget;
+import dev.sirplancake.client.screen.widget.SwitchWidget;
 import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.WorldRenderUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -28,7 +30,8 @@ object TicTacToeModule : Module {
     override val Tab: String = "Solvers";
     override var Enabled: Boolean = false;
     private val HighlightColor: IntSetting = IntSetting("highlight_color", 0x3300FF50);
-    override val Stored: List<Setting<*>> = listOf(HighlightColor);
+    private val Tracer: BooleanSetting = BooleanSetting("tracer", true);
+    override val Stored: List<Setting<*>> = listOf(HighlightColor, Tracer);
     private var Highlights: List<BlockPos> = listOf();
     private var Ticks: Int = 0;
 
@@ -45,7 +48,10 @@ object TicTacToeModule : Module {
         return linkedMapOf("Highlight" to listOf(
             Fixed("Highlight Color", ColorWidget(HighlightColor.Value) {
                 Value: Int -> HighlightColor.Value = Value;
-            }, ColorWidget.WIDTH, ColorWidget.HEIGHT)
+            }, ColorWidget.WIDTH, ColorWidget.HEIGHT),
+            Fixed("Tracer", SwitchWidget(Tracer.Value) {
+                Value: Boolean -> Tracer.Value = Value;
+            }, SwitchWidget.WIDTH, SwitchWidget.HEIGHT)
         ));
     }
 
@@ -71,6 +77,7 @@ object TicTacToeModule : Module {
             Spot: BlockPos ->
             val Shape: VoxelShape = Level.getBlockState(Spot).getShape(Level, Spot);
             if (!Shape.isEmpty) WorldRenderUtil.Box(Context, Shape.bounds().move(Spot).inflate(INFLATE), HighlightColor.Value);
+            if (Tracer.Value) WorldRenderUtil.Tracer(Context, Level, Spot, HighlightColor.Value);
         };
     }
 }

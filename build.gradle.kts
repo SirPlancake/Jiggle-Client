@@ -66,7 +66,6 @@ loom {
     runs {
         named("client") {
             property("devauth.enabled", "true")
-            vmArg("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005")
             property("fabric.remapClasspathFile", file("dev/remap-classpath.txt").absolutePath)
         }
     }

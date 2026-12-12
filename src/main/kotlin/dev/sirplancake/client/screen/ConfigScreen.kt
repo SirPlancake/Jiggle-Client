@@ -1,6 +1,5 @@
 package dev.sirplancake.client.screen;
 
-import dev.sirplancake.client.config.ConfigManager;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.JiggleClient;
@@ -115,17 +114,13 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
     override fun setInitialFocus() {
     }
 
-    override fun removed() {
-        ConfigManager.Save();
-        super.removed();
-    }
-
     override fun extractBackground(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int, Delta: Float) {
         Animate();
         if (minecraft.level == null) PlasmaUtil.Draw(Graphics, width, height) else Graphics.fill(0, 0, width, height, RenderUtil.WithAlpha(ThemeUtil.OVERLAY, Opacity));
         BeginZoom(Graphics);
         val Open: SettingsPage? = Page;
-        if (Open != null) Open.Draw(Graphics, Canvas, MouseX, MouseY, Opacity) else DrawMenu(Graphics, MouseX, MouseY);
+        val PageWidth: Int = Canvas.Width / 2;
+        if (Open != null) Open.Draw(Graphics, Box(Canvas.Left + (Canvas.Width - PageWidth) / 2, Canvas.Top, PageWidth, Canvas.Height), MouseX, MouseY, Opacity) else DrawMenu(Graphics, MouseX, MouseY);
         Graphics.pose().popMatrix();
     }
 

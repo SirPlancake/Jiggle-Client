@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 
 object JiggleKeys {
     private val CATEGORY: KeyMapping.Category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "main"));
-    val OPEN_MENU: KeyMapping = KeyMapping("key.jiggleclient.open_menu", GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY);
+    val OPEN_MENU: KeyMapping = KeyMapping("key.jiggle-client.open_menu", GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY);
 
     fun Register() {
         KeyMappingHelper.registerKeyMapping(OPEN_MENU);

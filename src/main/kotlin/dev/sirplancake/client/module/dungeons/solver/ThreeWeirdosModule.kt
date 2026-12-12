@@ -1,12 +1,14 @@
 package dev.sirplancake.client.module.dungeons.solver;
 
 import dev.sirplancake.client.JiggleClient;
+import dev.sirplancake.client.config.BooleanSetting;
 import dev.sirplancake.client.config.IntSetting;
 import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
 import dev.sirplancake.client.screen.widget.ColorWidget;
+import dev.sirplancake.client.screen.widget.SwitchWidget;
 import dev.sirplancake.client.util.EntityHighlightUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.WorldRenderUtil;
@@ -22,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 
 object ThreeWeirdosModule : Module {
@@ -64,10 +67,13 @@ object ThreeWeirdosModule : Module {
     override var Enabled: Boolean = false;
     private val CorrectColor: IntSetting = IntSetting("highlight_color", 0x3300FF50);
     private val WrongColor: IntSetting = IntSetting("wrong_color", 0x33FF3B3B);
-    override val Stored: List<Setting<*>> = listOf(CorrectColor, WrongColor);
+    private val Tracer: BooleanSetting = BooleanSetting("tracer", true);
+    override val Stored: List<Setting<*>> = listOf(CorrectColor, WrongColor, Tracer);
     private val Marks: MutableMap<String, Mark> = linkedMapOf();
 
-    private data class Mark(val Chest: BlockPos, val Body: LivingEntity?, val Correct: Boolean);
+    private data class Mark(val Chest: BlockPos, val Body: LivingEntity?, val Correct: Boolean) {
+        var Opened: Boolean = false;
+    }
 
     override fun Register() {
         ClientReceiveMessageEvents.GAME.register {
@@ -88,7 +94,10 @@ object ThreeWeirdosModule : Module {
             }, ColorWidget.WIDTH, ColorWidget.HEIGHT),
             Fixed("Wrong Color", ColorWidget(WrongColor.Value) {
                 Value: Int -> WrongColor.Value = Value;
-            }, ColorWidget.WIDTH, ColorWidget.HEIGHT)
+            }, ColorWidget.WIDTH, ColorWidget.HEIGHT),
+            Fixed("Tracer", SwitchWidget(Tracer.Value) {
+                Value: Boolean -> Tracer.Value = Value;
+            }, SwitchWidget.WIDTH, SwitchWidget.HEIGHT)
         ));
     }
 
@@ -159,9 +168,11 @@ object ThreeWeirdosModule : Module {
             Gone;
         };
         Marks.values.forEach {
-            Target: Mark -> Target.Body?.let {
+            Target: Mark ->
+            Target.Body?.let {
                 Body: LivingEntity -> EntityHighlightUtil.Set(Body, ColorOf(Target));
             };
+            if (((Level.getBlockEntity(Target.Chest) as? ChestBlockEntity)?.getOpenNess(1.0f) ?: 0.0f) > 0.0f) Target.Opened = true;
         };
     }
 
@@ -184,7 +195,9 @@ object ThreeWeirdosModule : Module {
         val Level: ClientLevel = Minecraft.getInstance().level ?: return;
         if (!Enabled) return;
         Marks.values.forEach {
-            Target: Mark -> WorldRenderUtil.Chest(Context, Level, Target.Chest, ColorOf(Target));
+            Target: Mark ->
+            WorldRenderUtil.Chest(Context, Level, Target.Chest, ColorOf(Target));
+            if (Tracer.Value && Target.Correct && !Target.Opened) WorldRenderUtil.Tracer(Context, Level, Target.Chest, CorrectColor.Value);
         };
     }
 }

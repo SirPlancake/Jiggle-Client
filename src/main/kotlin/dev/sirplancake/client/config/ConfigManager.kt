@@ -10,7 +10,9 @@ import dev.sirplancake.client.hud.HUDElement;
 import dev.sirplancake.client.hud.HUDManager;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.module.ModuleManager;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -24,8 +26,17 @@ object ConfigManager {
     private const val SIZE: String = "size";
     private val FILE: Path = FabricLoader.getInstance().configDir.resolve(JiggleClient.MOD_ID + ".json");
     private val GSON: Gson = GsonBuilder().setPrettyPrinting().create();
+    private var Saved: String = "";
 
-    fun Load() {
+    fun Register() {
+        Load();
+        Saved = Snapshot();
+        ClientTickEvents.END_CLIENT_TICK.register {
+            _: Minecraft -> SaveIfChanged();
+        };
+    }
+
+    private fun Load() {
         if (!Files.exists(FILE)) return;
         try {
             val Root: JsonObject = JsonParser.parseString(Files.readString(FILE)).asJsonObject;
@@ -40,7 +51,21 @@ object ConfigManager {
         }
     }
 
-    fun Save() {
+    private fun SaveIfChanged() {
+        val Current: String = Snapshot();
+        if (Current == Saved) return;
+        Saved = Current;
+        try {
+            val Temporary: Path = FILE.resolveSibling(FILE.fileName.toString() + ".tmp");
+            Files.createDirectories(FILE.parent);
+            Files.writeString(Temporary, Current);
+            Files.move(Temporary, FILE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (Problem: Exception) {
+            JiggleClient.LOGGER.warn("Could not save the config", Problem);
+        }
+    }
+
+    private fun Snapshot(): String {
         val Root: JsonObject = JsonObject();
         val Modules: JsonObject = JsonObject();
         val Elements: JsonObject = JsonObject();
@@ -52,14 +77,7 @@ object ConfigManager {
         };
         Root.add(MODULES, Modules);
         Root.add(HUD, Elements);
-        try {
-            val Temporary: Path = FILE.resolveSibling(FILE.fileName.toString() + ".tmp");
-            Files.createDirectories(FILE.parent);
-            Files.writeString(Temporary, GSON.toJson(Root));
-            Files.move(Temporary, FILE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (Problem: Exception) {
-            JiggleClient.LOGGER.warn("Could not save the config", Problem);
-        }
+        return GSON.toJson(Root);
     }
 
     private fun ReadModule(Module: Module, Data: JsonObject?) {

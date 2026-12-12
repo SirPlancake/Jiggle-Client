@@ -4,11 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +27,8 @@ object WorldRenderUtil {
     private const val LINE_WIDTH: Float = 2.0f;
     private const val INFLATE: Double = 0.002;
     private const val PIXEL: Double = 1.0 / 16.0;
+    private const val TEXT_SCALE: Float = 0.03f;
+    private const val FULL_BRIGHT: Int = 0xF000F0;
     private const val CHEST_HINGE_Y: Double = 9.0 * PIXEL;
     private const val CHEST_HINGE_Z: Double = 1.0 * PIXEL;
     private val CHEST_BOTTOM: AABB = Pixels(1.0, 0.0, 1.0, 15.0, 10.0, 15.0);
@@ -41,6 +47,53 @@ object WorldRenderUtil {
     fun Box(Context: LevelRenderContext, Area: AABB, Color: Int) {
         val Camera: Vec3 = Context.levelState().cameraRenderState.pos;
         Box(Context, Context.poseStack(), Area.move(-Camera.x, -Camera.y, -Camera.z), Color);
+    }
+
+    fun Tracer(Context: LevelRenderContext, Level: ClientLevel, Spot: BlockPos, Color: Int) {
+        val Point: Vec3 = Center(Level, Spot);
+        if (SightUtil.CanSee(Spot, Point)) Tracer(Context, Point, Color);
+    }
+
+    fun Tracer(Context: LevelRenderContext, Target: Entity, Color: Int) {
+        if (SightUtil.CanSee(Target)) Tracer(Context, Target.boundingBox.center, Color);
+    }
+
+    private fun Tracer(Context: LevelRenderContext, Target: Vec3, Color: Int) {
+        val Camera: CameraRenderState = Context.levelState().cameraRenderState;
+        val Start: Vec3 = Vec3.directionFromRotation(Camera.xRot, Camera.yRot);
+        val End: Vec3 = Target.subtract(Camera.pos);
+        Context.submitNodeCollector().submitCustomGeometry(Context.poseStack(), RenderTypes.lines()) {
+            Pose: PoseStack.Pose, Buffer: VertexConsumer -> Line(Pose, Buffer, Start, End, ARGB.opaque(Color));
+        };
+    }
+
+    fun Path(Context: LevelRenderContext, Points: List<Vec3>, Color: Int) {
+        if (Points.size < 2) return;
+        val Camera: Vec3 = Context.levelState().cameraRenderState.pos;
+        val Moved: List<Vec3> = Points.map {
+            Point: Vec3 -> Point.subtract(Camera);
+        };
+        Context.submitNodeCollector().submitCustomGeometry(Context.poseStack(), RenderTypes.lines()) {
+            Pose: PoseStack.Pose, Buffer: VertexConsumer ->
+            for (Index: Int in 0 until Moved.size - 1) Line(Pose, Buffer, Moved[Index], Moved[Index + 1], ARGB.opaque(Color));
+        };
+    }
+
+    fun Text(Context: LevelRenderContext, Point: Vec3, Text: String, Color: Int) {
+        val Camera: CameraRenderState = Context.levelState().cameraRenderState;
+        val Writer: Font = Minecraft.getInstance().font;
+        val Stack: PoseStack = Context.poseStack();
+        Stack.pushPose();
+        Stack.translate(Point.x - Camera.pos.x, Point.y - Camera.pos.y, Point.z - Camera.pos.z);
+        Stack.mulPose(Camera.orientation);
+        Stack.scale(TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
+        Context.submitNodeCollector().submitText(Stack, -Writer.width(Text) / 2.0f, 0.0f, Component.literal(Text).visualOrderText, true, Font.DisplayMode.SEE_THROUGH, FULL_BRIGHT, ARGB.opaque(Color), 0, 0);
+        Stack.popPose();
+    }
+
+    fun Center(Level: ClientLevel, Spot: BlockPos): Vec3 {
+        val Shape: VoxelShape = Level.getBlockState(Spot).getShape(Level, Spot);
+        return if (Shape.isEmpty) Vec3.atCenterOf(Spot) else Shape.bounds().move(Spot).center;
     }
 
     fun Chest(Context: LevelRenderContext, Level: ClientLevel, Spot: BlockPos, Color: Int) {
@@ -87,13 +140,14 @@ object WorldRenderUtil {
 
     private fun Outline(Pose: PoseStack.Pose, Buffer: VertexConsumer, Corners: List<Vec3>, Color: Int) {
         EDGES.forEach {
-            Edge: IntArray ->
-            val Start: Vec3 = Corners[Edge[0]];
-            val End: Vec3 = Corners[Edge[1]];
-            val Normal: Vec3 = End.subtract(Start).normalize();
-            listOf(Start, End).forEach {
-                Point: Vec3 -> Buffer.addVertex(Pose, Point.x.toFloat(), Point.y.toFloat(), Point.z.toFloat()).setColor(Color).setNormal(Pose, Normal.x.toFloat(), Normal.y.toFloat(), Normal.z.toFloat()).setLineWidth(LINE_WIDTH);
-            };
+            Edge: IntArray -> Line(Pose, Buffer, Corners[Edge[0]], Corners[Edge[1]], Color);
+        };
+    }
+
+    private fun Line(Pose: PoseStack.Pose, Buffer: VertexConsumer, Start: Vec3, End: Vec3, Color: Int) {
+        val Normal: Vec3 = End.subtract(Start).normalize();
+        listOf(Start, End).forEach {
+            Point: Vec3 -> Buffer.addVertex(Pose, Point.x.toFloat(), Point.y.toFloat(), Point.z.toFloat()).setColor(Color).setNormal(Pose, Normal.x.toFloat(), Normal.y.toFloat(), Normal.z.toFloat()).setLineWidth(LINE_WIDTH);
         };
     }
 

@@ -3,6 +3,7 @@
   "package": "dev.sirplancake.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "ArmorStandMixin",
     "FramerateLimitTrackerMixin",
     "GuiGraphicsExtractorAccessor",
     "GuiMixin",
