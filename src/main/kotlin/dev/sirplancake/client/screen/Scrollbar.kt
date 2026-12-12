@@ -8,11 +8,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ARGB;
 import kotlin.math.roundToInt;
 
-class Scrollbar {
+class Scrollbar(private val Inset: Int = INSET, private val Edge: Int = EDGE) {
     companion object {
-        private const val WIDTH: Int = 4;
-        private const val GROWTH: Int = 4;
-        private const val INSET: Int = 10;
+        const val WIDTH: Int = 4;
+        private const val INSET: Int = 8;
         private const val EDGE: Int = 10;
         private const val REACH: Int = 6;
         private const val SMOOTH_RATE: Float = 18.0f;
@@ -73,25 +72,25 @@ class Scrollbar {
     fun Draw(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int, Opacity: Float) {
         if (Furthest == 0) return;
         val Progress: Float = Hover.Toward(Grab != null || Over(MouseX.toDouble(), MouseY.toDouble()));
-        val Width: Int = RenderUtil.ScalePixels(WIDTH) + (RenderUtil.ScalePixels(GROWTH) * Progress).roundToInt();
+        val Width: Int = RenderUtil.ScalePixels(WIDTH);
         val Left: Int = Center() - Width / 2;
         val Thumb: Int = ARGB.srgbLerp(Progress, ThemeUtil.HOVER_BORDER, ThemeUtil.MUTED_FOREGROUND);
         RenderUtil.BeginHighResolution(Graphics);
-        RenderUtil.RoundedFill(Graphics, Left, TrackTop(), Left + Width, TrackTop() + TrackHeight(), Width / 2, RenderUtil.WithAlpha(ThemeUtil.BORDER, Opacity * Progress));
+        RenderUtil.RoundedFill(Graphics, Left, TrackTop(), Left + Width, TrackTop() + TrackHeight(), Width / 2, RenderUtil.WithAlpha(ThemeUtil.BORDER, Opacity));
         RenderUtil.RoundedFill(Graphics, Left, ThumbTop(), Left + Width, ThumbTop() + ThumbHeight(), Width / 2, RenderUtil.WithAlpha(Thumb, Opacity));
         RenderUtil.EndHighResolution(Graphics);
     }
 
     private fun Center(): Int {
-        return RenderUtil.ToRealPixels(Area.Right.toDouble()) - RenderUtil.ScalePixels(INSET);
+        return RenderUtil.ToRealPixels(Area.Right.toDouble()) - RenderUtil.ScalePixels(Inset) - RenderUtil.ScalePixels(WIDTH) / 2;
     }
 
     private fun TrackTop(): Int {
-        return RenderUtil.ToRealPixels(Area.Top.toDouble()) + RenderUtil.ScalePixels(EDGE);
+        return RenderUtil.ToRealPixels(Area.Top.toDouble()) + RenderUtil.ScalePixels(Edge);
     }
 
     private fun TrackHeight(): Int {
-        return RenderUtil.ToRealPixels(Area.Height.toDouble()) - RenderUtil.ScalePixels(EDGE) * 2;
+        return RenderUtil.ToRealPixels(Area.Height.toDouble()) - RenderUtil.ScalePixels(Edge) * 2;
     }
 
     private fun ThumbHeight(): Int {

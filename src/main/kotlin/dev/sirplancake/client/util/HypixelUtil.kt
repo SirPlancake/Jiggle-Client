@@ -1,6 +1,8 @@
 package dev.sirplancake.client.util;
 
+import dev.sirplancake.client.util.hypixel.Dungeon;
 import dev.sirplancake.client.util.hypixel.Hypixel;
+import dev.sirplancake.client.util.hypixel.SkyBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.scores.DisplaySlot;
@@ -18,6 +20,14 @@ object HypixelUtil {
         return Hypixel;
     }
 
+    fun GetSkyBlock(): SkyBlock {
+        return SkyBlock;
+    }
+
+    fun GetDungeon(): Dungeon {
+        return Dungeon;
+    }
+
     fun IsHypixel(): Boolean {
         return IsHypixelAddress() || IsHypixelBrand();
     }
@@ -26,6 +36,10 @@ object HypixelUtil {
         if (!IsHypixel()) return false;
         val Title: String = SidebarObjective()?.displayName?.string ?: return false;
         return Clean(Title).contains("SKYBLOCK", true);
+    }
+
+    fun IsDungeon(): Boolean {
+        return Dungeon.IsDungeon();
     }
 
     fun IsLimbo(): Boolean {
@@ -51,6 +65,10 @@ object HypixelUtil {
         return Lines.firstNotNullOfOrNull {
             Line: String -> Pattern.find(Line)?.groupValues?.get(1);
         };
+    }
+
+    fun FindNumber(Lines: List<String>, Pattern: Regex): Long? {
+        return Find(Lines, Pattern)?.replace(",", "")?.toLongOrNull();
     }
 
     private fun SidebarObjective(): Objective? {

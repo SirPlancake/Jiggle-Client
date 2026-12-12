@@ -20,9 +20,12 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
     }
 
     var Centered: Boolean = false;
+    var Framed: Boolean = true;
+    var Placeholder: String = "";
     private val Highlight: Transition = Transition();
     private var Caret: Int = Value.length;
     private var Anchor: Int = Value.length;
+    private var Offset: Int = 0;
 
     fun Text(): String {
         return Value;
@@ -43,15 +46,21 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
 
     override fun Render(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
         val Scale: Float = RenderUtil.TextScale();
+        FollowCaret();
         val TextX: Int = TextLeft();
         val TextY: Int = Y + (Height - RenderUtil.TextHeight(Scale)) / 2;
-        RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(ThemeUtil.CARD));
+        if (Framed) RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(ThemeUtil.CARD));
         if (!Focused) Anchor = Caret;
+        val Inset: Int = RenderUtil.ScalePixels(PADDING) / 2;
+        Graphics.enableScissor(X + Inset, Y, X + Width - Inset, Y + Height);
         if (HasSelection()) Graphics.fill(PositionOf(SelectionStart()), TextY - Scale.roundToInt() * 2, PositionOf(SelectionEnd()), TextY + RenderUtil.TextHeight(Scale) + Scale.roundToInt() * 2, Fade(ThemeUtil.ACCENT));
+        if (Value.isEmpty()) RenderUtil.Text(Graphics, Placeholder, TextX, TextY, Fade(ThemeUtil.MUTED_FOREGROUND), Scale);
         RenderUtil.Text(Graphics, Value, TextX, TextY, Fade(ThemeUtil.FOREGROUND), Scale);
-        if (!Focused || HasSelection() || System.currentTimeMillis() / BLINK_MILLISECONDS % 2 != 0L) return;
-        val CaretX: Int = PositionOf(Caret);
-        Graphics.fill(CaretX, TextY - Scale.roundToInt(), CaretX + maxOf(1, (Scale / 2).roundToInt()), TextY + RenderUtil.TextHeight(Scale) + Scale.roundToInt(), Fade(ThemeUtil.FOREGROUND));
+        if (Focused && !HasSelection() && System.currentTimeMillis() / BLINK_MILLISECONDS % 2 == 0L) {
+            val CaretX: Int = PositionOf(Caret);
+            Graphics.fill(CaretX, TextY - Scale.roundToInt(), CaretX + maxOf(1, (Scale / 2).roundToInt()), TextY + RenderUtil.TextHeight(Scale) + Scale.roundToInt(), Fade(ThemeUtil.FOREGROUND));
+        }
+        Graphics.disableScissor();
     }
 
     override fun MouseClicked(MouseX: Int, MouseY: Int): Boolean {
@@ -148,6 +157,15 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
     }
 
     private fun TextLeft(): Int {
-        return if (Centered) X + (Width - RenderUtil.TextWidth(Value, RenderUtil.TextScale())) / 2 else X + RenderUtil.ScalePixels(PADDING);
+        return if (Centered) X + (Width - RenderUtil.TextWidth(Value, RenderUtil.TextScale())) / 2 else X + RenderUtil.ScalePixels(PADDING) - Offset;
+    }
+
+    private fun FollowCaret() {
+        val Scale: Float = RenderUtil.TextScale();
+        val View: Int = Width - RenderUtil.ScalePixels(PADDING) * 2;
+        val CaretX: Int = RenderUtil.TextWidth(Value.substring(0, Caret), Scale);
+        if (CaretX - Offset > View) Offset = CaretX - View;
+        if (CaretX < Offset) Offset = CaretX;
+        Offset = Offset.coerceIn(0, maxOf(0, RenderUtil.TextWidth(Value, Scale) - View));
     }
 }

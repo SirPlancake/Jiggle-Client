@@ -18,10 +18,10 @@ class MenuButton(val Widget: AbstractWidget) {
     companion object {
         private const val RADIUS: Int = 12;
         private const val ICON_SIZE: Int = 20;
-        private const val SMALL_WIDTH: Int = 20;
         private const val HOVER_RATE: Float = 16.0f;
         private const val IDLE_OPACITY: Float = 0.6f;
         private const val HOVER_OPACITY: Float = 0.8f;
+        private val ROW_KEYS: Set<String> = setOf("menu.singleplayer", "menu.multiplayer", "menu.online", "menu.playdemo", "menu.resetdemo");
     }
 
     private val Key: String? = (Widget.message.contents as? TranslatableContents)?.key;
@@ -37,8 +37,8 @@ class MenuButton(val Widget: AbstractWidget) {
     private val Icon: Identifier? = IconName?.let {
         Name: String -> Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "textures/icon/" + Name + ".png");
     };
-    val Small: Boolean = Icon != null || Widget.width <= SMALL_WIDTH;
-    val Styled: Boolean = Icon != null || !Small;
+    val Small: Boolean = Icon != null;
+    val Allowed: Boolean = Icon != null || Key in ROW_KEYS;
     val Order: Int = when (IconName) {
         "settings" -> 0;
         "languages" -> 1;
@@ -50,11 +50,11 @@ class MenuButton(val Widget: AbstractWidget) {
     private var LastFrame: Long = System.nanoTime();
 
     fun Hint(MouseX: Int, MouseY: Int): String? {
-        return if (Icon != null && IsHovered(MouseX, MouseY)) Widget.message.string.removeSuffix("...") else null;
+        return if (Small && IsHovered(MouseX, MouseY)) Widget.message.string.removeSuffix("...") else null;
     }
 
     fun Draw(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
-        if (!Styled || !Widget.visible) return;
+        if (!Widget.visible) return;
         val Hovered: Boolean = IsHovered(MouseX, MouseY);
         if (Hovered && Widget.active) Graphics.requestCursor(CursorTypes.POINTING_HAND);
         UpdateHover(Hovered || Widget.isFocused);

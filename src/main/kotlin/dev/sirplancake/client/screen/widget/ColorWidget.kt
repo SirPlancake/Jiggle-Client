@@ -16,7 +16,7 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
     }
 
     companion object {
-        const val WIDTH: Int = 180;
+        const val WIDTH: Int = 200;
         const val HEIGHT: Int = 34;
         private const val RADIUS: Int = 6;
         private const val PADDING: Int = 8;
@@ -64,7 +64,9 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
         RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Open), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(Fill));
         DrawCheckers(Graphics, X + Padding, Y + (Height - Swatch) / 2, Swatch, Swatch);
         Graphics.fill(X + Padding, Y + (Height - Swatch) / 2, X + Padding + Swatch, Y + (Height + Swatch) / 2, Fade(Combined()));
-        RenderUtil.Text(Graphics, Hex() + "  " + (Alpha * 100 + 127) / 255 + "%", X + Padding * 2 + Swatch, Y + (Height - RenderUtil.TextHeight(Scale)) / 2, Fade(ThemeUtil.FOREGROUND), Scale);
+        RenderUtil.Text(Graphics, Hex(), X + Padding * 2 + Swatch, Y + (Height - RenderUtil.TextHeight(Scale)) / 2, Fade(ThemeUtil.FOREGROUND), Scale);
+        val Percent: String = ((Alpha * 100 + 127) / 255).toString() + "%";
+        RenderUtil.Text(Graphics, Percent, X + Width - Padding - RenderUtil.TextWidth(Percent, Scale), Y + (Height - RenderUtil.TextHeight(Scale)) / 2, Fade(ThemeUtil.MUTED_FOREGROUND), Scale);
     }
 
     override fun RenderOverlay(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
