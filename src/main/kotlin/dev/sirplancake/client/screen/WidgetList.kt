@@ -9,21 +9,35 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import kotlin.math.roundToInt;
 
-class WidgetList(private val Rows: List<SettingRow>) {
+class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 1, private val Cards: Boolean = false) {
     companion object {
         private const val PADDING: Int = 18;
         private const val ROW_HEIGHT: Int = 48;
         private const val LABEL_WIDTH: Int = 170;
+        private const val LABEL_GAP: Int = 20;
         private const val SCROLL_GUTTER: Int = 18;
+        private const val CARD_HEIGHT: Int = 62;
+        private const val CARD_GAP: Int = 10;
+        private const val CARD_PADDING: Int = 16;
+        private const val CARD_INSET: Int = 14;
+        private const val CARD_RADIUS: Int = 6;
     }
 
     private var Area: Box = Box(0, 0, 0, 0);
     private var Dragging: BaseWidget? = null;
-    private val Scroller: Scrollbar = Scrollbar();
+    private val Scroller: Scrollbar = if (Cards) Scrollbar(CARD_INSET, 0) else Scrollbar();
     private val Tooltip: MenuTooltip = MenuTooltip();
 
     fun HasOverlay(): Boolean {
         return Overlay() != null;
+    }
+
+    fun IsEmpty(): Boolean {
+        return Rows.isEmpty();
+    }
+
+    fun Contains(PointX: Double, PointY: Double): Boolean {
+        return Area.Contains(PointX, PointY);
     }
 
     fun Press(PointX: Double, PointY: Double) {
@@ -92,6 +106,9 @@ class WidgetList(private val Rows: List<SettingRow>) {
         val Open: BaseWidget? = Overlay();
         val Inside: Boolean = Open == null && Area.Contains(MouseX.toDouble(), MouseY.toDouble());
         Graphics.enableScissor(Area.Left, Area.Top, Area.Right, Area.Bottom);
+        if (Cards) Rows.forEach {
+            Row: SettingRow -> Row.Bounds.DrawSection(Graphics, Opacity, Radius = CARD_RADIUS);
+        };
         RenderUtil.BeginHighResolution(Graphics);
         Rows.forEach {
             Row: SettingRow -> DrawRow(Graphics, Row, if (Inside) X else -1, if (Inside) Y else -1, Opacity);
@@ -120,7 +137,8 @@ class WidgetList(private val Rows: List<SettingRow>) {
     private fun DrawRow(Graphics: GuiGraphicsExtractor, Row: SettingRow, MouseX: Int, MouseY: Int, Opacity: Float) {
         val Scale: Float = RenderUtil.TextScale();
         val CenterY: Int = RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0);
-        RenderUtil.Text(Graphics, Row.Label, RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()), CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        val Inset: Int = if (Cards) RenderUtil.ScalePixels(CARD_PADDING) else 0;
+        RenderUtil.Text(Graphics, Row.Label, RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + Inset, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
         Row.Control.Render(Graphics, MouseX, MouseY);
     }
 
@@ -131,24 +149,41 @@ class WidgetList(private val Rows: List<SettingRow>) {
     }
 
     private fun Layout(Visible: Box, Opacity: Float) {
-        val Padding: Int = ToGuiPixels(PADDING);
-        val RowHeight: Int = ToGuiPixels(ROW_HEIGHT);
-        Area = Box(Visible.Left, Visible.Top + 1, Visible.Width, Visible.Height - 2);
-        Scroller.Update(Area, RowHeight * Rows.size + Padding);
-        val Top: Int = Area.Top + Padding / 2 - Scroller.Offset();
+        val Edge: Int = ToGuiPixels(if (Cards) CARD_INSET else PADDING);
+        val Gap: Int = if (Cards) ToGuiPixels(CARD_GAP) else 0;
+        val RowHeight: Int = ToGuiPixels(if (Cards) CARD_HEIGHT else ROW_HEIGHT);
+        val Lines: Int = (Rows.size + Columns - 1) / Columns;
+        val Content: Int = if (Cards) RowHeight * Lines - Gap else RowHeight * Lines + Edge;
+        Area = if (Cards) Box(Visible.Left, Visible.Top + Edge, Visible.Width, Visible.Height - Edge * 2) else Box(Visible.Left, Visible.Top + 1, Visible.Width, Visible.Height - 2);
+        Scroller.Update(Area, Content);
+        val Gutter: Int = if (Content <= Area.Height) 0 else ToGuiPixels(if (Cards) Scrollbar.WIDTH + CARD_GAP else SCROLL_GUTTER);
+        val Top: Int = Area.Top + (if (Cards) 0 else Edge / 2) - Scroller.Offset();
+        val CellWidth: Int = (Area.Width - Edge * 2 - Gutter - Gap * (Columns - 1)) / Columns;
         Rows.forEachIndexed {
             Index: Int, Row: SettingRow ->
-            Row.Bounds = Box(Area.Left + Padding, Top + RowHeight * Index, Area.Width - Padding * 2 - ToGuiPixels(SCROLL_GUTTER), RowHeight);
+            Row.Bounds = Box(Area.Left + Edge + (CellWidth + Gap) * (Index % Columns), Top + RowHeight * (Index / Columns), CellWidth, RowHeight - Gap);
             Place(Row, Opacity);
         };
     }
 
+
     private fun Place(Row: SettingRow, Opacity: Float) {
-        val Left: Int = RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + RenderUtil.ScalePixels(LABEL_WIDTH);
-        val Width: Int = Row.Width?.invoke() ?: (RenderUtil.ToRealPixels(Row.Bounds.Right.toDouble()) - Left);
+        val Start: Int = RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + LabelWidth();
+        val Right: Int = RenderUtil.ToRealPixels(Row.Bounds.Right.toDouble()) - if (Cards) RenderUtil.ScalePixels(CARD_PADDING) else 0;
+        val Width: Int = Row.Width?.invoke() ?: (Right - Start);
+        val Left: Int = Right - Width;
         val Height: Int = RenderUtil.ScalePixels(Row.Height);
         Row.Control.SetBounds(Left, RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0) - Height / 2, Width, Height);
         Row.Control.Opacity = Opacity;
+    }
+
+
+    private fun LabelWidth(): Int {
+        val Scale: Float = RenderUtil.TextScale();
+        val Widest: Int = Rows.maxOfOrNull {
+            Row: SettingRow -> RenderUtil.TextWidth(Row.Label, Scale);
+        } ?: 0;
+        return maxOf(RenderUtil.ScalePixels(LABEL_WIDTH), Widest + RenderUtil.ScalePixels(LABEL_GAP));
     }
 
     private fun WidgetAt(PointX: Double, PointY: Double): BaseWidget? {

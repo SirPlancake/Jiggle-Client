@@ -1,24 +1,33 @@
 package dev.sirplancake.client.screen;
 
 import com.mojang.blaze3d.platform.cursor.CursorType;
+import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.widget.IconButtonWidget;
 import dev.sirplancake.client.screen.widget.SwitchWidget;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-class ModuleRow(private val Label: String, private val Description: String, val Category: Int, Enabled: Boolean, Change: (Boolean) -> Unit) {
+class ModuleRow(private val Module: Module) {
     companion object {
         private const val PADDING: Int = 16;
         private const val GEAR_GAP: Int = 12;
     }
 
+    val Label: String = Module.Name;
+    val Category: Int = Module.Category;
     var Bounds: Box = Box(0, 0, 0, 0);
-    private val Switch: SwitchWidget = SwitchWidget(Enabled, Change);
+    private val Switch: SwitchWidget = SwitchWidget(Module.Enabled) {
+        Value: Boolean -> Module.Enabled = Value;
+    };
     private val Gear: IconButtonWidget = IconButtonWidget(IconButtonWidget.Icon.GEAR);
 
     fun Matches(Query: String): Boolean {
-        return Label.contains(Query, true) || Description.contains(Query, true);
+        return Label.contains(Query, true) || Module.Description.contains(Query, true);
+    }
+
+    fun Settings(): Map<String, List<SettingRow>> {
+        return Module.Settings();
     }
 
     fun Draw(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int, Opacity: Float) {

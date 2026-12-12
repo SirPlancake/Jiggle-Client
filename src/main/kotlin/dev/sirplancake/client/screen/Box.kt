@@ -24,9 +24,9 @@ class Box(val Left: Int, val Top: Int, val Width: Int, val Height: Int) {
         RenderUtil.EndHighResolution(Graphics);
     }
 
-    fun DrawSection(Graphics: GuiGraphicsExtractor, Opacity: Float, Border: Int = ThemeUtil.BORDER, Fill: Int = ThemeUtil.SURFACE) {
+    fun DrawSection(Graphics: GuiGraphicsExtractor, Opacity: Float, Border: Int = ThemeUtil.BORDER, Fill: Int = ThemeUtil.SURFACE, Radius: Int = SECTION_RADIUS) {
         RenderUtil.BeginHighResolution(Graphics);
-        RenderUtil.RoundedBox(Graphics, Real(Left), Real(Top), Real(Right), Real(Bottom), RenderUtil.ScalePixels(SECTION_RADIUS), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(Fill, Opacity));
+        RenderUtil.RoundedBox(Graphics, Real(Left), Real(Top), Real(Right), Real(Bottom), RenderUtil.ScalePixels(Radius), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(Fill, Opacity));
         RenderUtil.EndHighResolution(Graphics);
     }
 

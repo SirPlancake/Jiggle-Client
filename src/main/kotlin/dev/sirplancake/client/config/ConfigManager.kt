@@ -1,0 +1,98 @@
+package dev.sirplancake.client.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.sirplancake.client.JiggleClient;
+import dev.sirplancake.client.hud.HUDElement;
+import dev.sirplancake.client.hud.HUDManager;
+import dev.sirplancake.client.module.Module;
+import dev.sirplancake.client.module.ModuleManager;
+import net.fabricmc.loader.api.FabricLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+object ConfigManager {
+    private const val MODULES: String = "modules";
+    private const val HUD: String = "hud";
+    private const val ENABLED: String = "enabled";
+    private const val X: String = "x";
+    private const val Y: String = "y";
+    private const val SIZE: String = "size";
+    private val FILE: Path = FabricLoader.getInstance().configDir.resolve(JiggleClient.MOD_ID + ".json");
+    private val GSON: Gson = GsonBuilder().setPrettyPrinting().create();
+
+    fun Load() {
+        if (!Files.exists(FILE)) return;
+        try {
+            val Root: JsonObject = JsonParser.parseString(Files.readString(FILE)).asJsonObject;
+            ModuleManager.MODULES.forEach {
+                Module: Module -> ReadModule(Module, Root.getAsJsonObject(MODULES)?.getAsJsonObject(Module.ID));
+            };
+            HUDManager.ELEMENTS.forEach {
+                Element: HUDElement -> ReadElement(Element, Root.getAsJsonObject(HUD)?.getAsJsonObject(Element.ID));
+            };
+        } catch (Problem: Exception) {
+            JiggleClient.LOGGER.warn("Could not load the config", Problem);
+        }
+    }
+
+    fun Save() {
+        val Root: JsonObject = JsonObject();
+        val Modules: JsonObject = JsonObject();
+        val Elements: JsonObject = JsonObject();
+        ModuleManager.MODULES.forEach {
+            Module: Module -> Modules.add(Module.ID, WriteModule(Module));
+        };
+        HUDManager.ELEMENTS.forEach {
+            Element: HUDElement -> Elements.add(Element.ID, WriteElement(Element));
+        };
+        Root.add(MODULES, Modules);
+        Root.add(HUD, Elements);
+        try {
+            val Temporary: Path = FILE.resolveSibling(FILE.fileName.toString() + ".tmp");
+            Files.createDirectories(FILE.parent);
+            Files.writeString(Temporary, GSON.toJson(Root));
+            Files.move(Temporary, FILE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (Problem: Exception) {
+            JiggleClient.LOGGER.warn("Could not save the config", Problem);
+        }
+    }
+
+    private fun ReadModule(Module: Module, Data: JsonObject?) {
+        if (Data == null) return;
+        Data.get(ENABLED)?.let {
+            Value: JsonElement -> Module.Enabled = Value.asBoolean;
+        };
+        Module.Stored.forEach {
+            Stored: Setting<*> -> Data.get(Stored.Key)?.let(Stored::Read);
+        };
+    }
+
+    private fun WriteModule(Module: Module): JsonObject {
+        val Data: JsonObject = JsonObject();
+        Data.addProperty(ENABLED, Module.Enabled);
+        Module.Stored.forEach {
+            Stored: Setting<*> -> Data.add(Stored.Key, Stored.Write());
+        };
+        return Data;
+    }
+
+    private fun ReadElement(Element: HUDElement, Data: JsonObject?) {
+        if (Data == null) return;
+        Element.X = Data.get(X)?.asDouble ?: Element.X;
+        Element.Y = Data.get(Y)?.asDouble ?: Element.Y;
+        Element.Size = Data.get(SIZE)?.asInt ?: Element.Size;
+    }
+
+    private fun WriteElement(Element: HUDElement): JsonObject {
+        val Data: JsonObject = JsonObject();
+        Data.addProperty(X, Element.X);
+        Data.addProperty(Y, Element.Y);
+        Data.addProperty(SIZE, Element.Size);
+        return Data;
+    }
+}

@@ -1,9 +1,14 @@
 package dev.sirplancake.client.screen;
 
+import dev.sirplancake.client.config.ConfigManager;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.JiggleClient;
 import dev.sirplancake.client.input.JiggleKeys;
+import dev.sirplancake.client.module.Module;
+import dev.sirplancake.client.module.ModuleManager;
+import dev.sirplancake.client.screen.widget.ModuleWidget;
+import dev.sirplancake.client.screen.widget.InputWidget;
 import dev.sirplancake.client.screen.widget.Transition;
 import dev.sirplancake.client.update.VersionChecker;
 import dev.sirplancake.client.util.AnimationUtil;
@@ -11,7 +16,6 @@ import dev.sirplancake.client.util.PlasmaUtil;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -21,7 +25,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.lwjgl.glfw.GLFW;
-import kotlin.math.roundToInt;
 
 class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(JiggleClient.NAME)) {
     companion object {
@@ -38,6 +41,8 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         private const val VERSION_CENTER: Float = 0.88f;
         private const val VERSION_SHRINK: Float = 0.8f;
         private const val DEMO: Int = 3;
+        private const val MODULE_COLUMNS: Int = 2;
+        private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Automation", "Misc"));
         private const val HOVER_RATE: Float = 16.0f;
         private const val SEARCH_TEXT: String = "Search";
         private const val EMPTY_TEXT: String = "There are no settings here yet.";
@@ -53,8 +58,10 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
 
     private val Items: List<SidebarItem> = listOf(SidebarItem("Dungeons", "castle"), SidebarItem("Slayers", "swords"), SidebarItem("Miscellaneous", "grid"), SidebarItem("Demo UI", "puzzle"));
     private val EditButton: SidebarItem = SidebarItem("Edit GUI", "move", true);
-    private val Modules: List<ModuleRow> = listOf();
-    private val Demo: WidgetList = WidgetList(DemoRows.Create());
+    private val Demo: TabPanel = TabPanel(DemoRows.Create {
+        Next: SettingsPage -> ShowPage(Next);
+    });
+    private var Panels: Map<Int, TabPanel> = mapOf();
     private val SearchHighlight: Transition = Transition();
     private var Shown: List<ModuleRow> = listOf();
     private var Page: SettingsPage? = null;
@@ -65,7 +72,14 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
     private var Close: Box = Box(0, 0, 0, 0);
     private var Main: Box = Box(0, 0, 0, 0);
     private var Query: String = "";
-    private var SearchField: EditBox? = null;
+    private var SearchDragging: Boolean = false;
+    private val SearchField: InputWidget = InputWidget(Query, SEARCH_LENGTH, {
+        Character: Char -> !Character.isISOControl();
+    }, {
+        Text: String ->
+        Query = Text;
+        ShowRows();
+    });
     private var OpenedAt: Long = System.nanoTime();
     private var ClosedAt: Long? = null;
     private var CloseFrom: Float = 1.0f;
@@ -91,24 +105,19 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
 
         EditButton.Bounds = Box(Sidebar.Left + Gap, Sidebar.Bottom - Gap - SearchHeight, Sidebar.Width - Gap * 2, SearchHeight);
 
-        val TextLeft: Int = Search.Left + Gap + ToGuiPixels(ICON_SIZE) + Gap;
-        val Scale: Float = TextShrink();
-        val FieldTop: Int = ((Search.Top + Search.Height / 2.0f) / Scale - font.lineHeight / 2.0f + 1).roundToInt();
-        val Field: EditBox = EditBox(font, (TextLeft / Scale).roundToInt(), FieldTop, ((Search.Right - Gap - TextLeft) / Scale).roundToInt(), font.lineHeight, Component.literal(SEARCH_TEXT));
-        Field.setBordered(false);
-        Field.setTextShadow(false);
-        Field.setMaxLength(SEARCH_LENGTH);
-        Field.value = Query;
-        Field.setResponder {
-            Text: String ->
-            Query = Text;
-            ShowRows();
-        };
-        SearchField = addWidget(Field);
+        val FieldLeft: Int = RenderUtil.ToRealPixels((Search.Left + Gap + ToGuiPixels(ICON_SIZE)).toDouble());
+        SearchField.Framed = false;
+        SearchField.Placeholder = SEARCH_TEXT;
+        SearchField.SetBounds(FieldLeft, RenderUtil.ToRealPixels(Search.Top.toDouble()), RenderUtil.ToRealPixels((Search.Right - Gap).toDouble()) - FieldLeft, RenderUtil.ToRealPixels(Search.Height.toDouble()));
         ShowRows();
     }
 
     override fun setInitialFocus() {
+    }
+
+    override fun removed() {
+        ConfigManager.Save();
+        super.removed();
     }
 
     override fun extractBackground(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int, Delta: Float) {
@@ -133,38 +142,38 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         val OverEdit: Boolean = EditButton.Bounds.Contains(MouseX.toDouble(), MouseY.toDouble());
         EditButton.Draw(Graphics, OverEdit, false, Opacity);
         Content.DrawSection(Graphics, Opacity);
-        Search.DrawSection(Graphics, Opacity, ARGB.srgbLerp(SearchHighlight.Toward(SearchField?.isFocused == true), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND));
+        Search.DrawSection(Graphics, Opacity, ARGB.srgbLerp(SearchHighlight.Toward(SearchField.Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND));
         Close.DrawSection(Graphics, Opacity, ARGB.srgbLerp(CloseHover, ThemeUtil.BORDER, ThemeUtil.HOVER_BORDER), ARGB.srgbLerp(CloseHover, ThemeUtil.SURFACE, ThemeUtil.HOVER_SURFACE));
         Main.DrawSection(Graphics, Opacity);
         val RowCursor: CursorType? = RowAt(MouseX.toDouble(), MouseY.toDouble())?.Cursor(MouseX.toDouble(), MouseY.toDouble());
         Shown.forEach {
             Row: ModuleRow -> Row.Draw(Graphics, MouseX, MouseY, Opacity);
         };
-        if (ShowingDemo()) Demo.Draw(Graphics, Main, MouseX, MouseY, Opacity) else if (Shown.isEmpty()) DrawEmptyText(Graphics);
+        val Shelf: TabPanel? = Panel();
+        if (Shelf != null) Shelf.Draw(Graphics, Main, MouseX, MouseY, Opacity) else if (Shown.isEmpty()) DrawEmptyText(Graphics);
         DrawIcon(Graphics, SEARCH_ICON, ICON_SIZE, Search.Left + ToGuiPixels(GAP) + ToGuiPixels(ICON_SIZE) / 2.0, Search, ThemeUtil.MUTED_FOREGROUND);
         DrawIcon(Graphics, CLOSE_ICON, CLOSE_SIZE, Close.Left + Close.Width / 2.0, Close, ThemeUtil.FOREGROUND);
+        DrawSearchText(Graphics, MouseX, MouseY);
         if (OverClose || OverEdit || RowCursor != null || Hovered != null) Graphics.requestCursor(CursorTypes.POINTING_HAND);
+        if (Search.Contains(MouseX.toDouble(), MouseY.toDouble())) Graphics.requestCursor(CursorTypes.IBEAM);
     }
 
     override fun extractRenderState(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int, Delta: Float) {
         super.extractRenderState(Graphics, MouseX, MouseY, Delta);
-        if (Page != null) return;
-        DrawSearchText(Graphics, MouseX, MouseY, Delta);
-        if (!ShowingDemo()) return;
+        val Open: SettingsPage? = Page;
+        val Shelf: TabPanel? = Panel();
+        if (Open == null && Shelf == null) return;
         Graphics.nextStratum();
         BeginZoom(Graphics);
-        Demo.DrawOverlay(Graphics, MouseX, MouseY);
+        if (Open != null) Open.DrawOverlay(Graphics, MouseX, MouseY) else Shelf?.DrawOverlay(Graphics, MouseX, MouseY);
         Graphics.pose().popMatrix();
     }
 
-    private fun DrawSearchText(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int, Delta: Float) {
-        val Field: EditBox = SearchField ?: return;
-        BeginZoom(Graphics);
-        Graphics.pose().scale(TextShrink(), TextShrink());
-        Field.setTextColor(RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity));
-        if (Query.isEmpty()) Graphics.text(font, SEARCH_TEXT, Field.x, Field.y, RenderUtil.WithAlpha(ThemeUtil.MUTED_FOREGROUND, Opacity), false);
-        Field.extractRenderState(Graphics, MouseX, MouseY, Delta);
-        Graphics.pose().popMatrix();
+    private fun DrawSearchText(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
+        SearchField.Opacity = Opacity;
+        RenderUtil.BeginHighResolution(Graphics);
+        SearchField.Render(Graphics, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()));
+        RenderUtil.EndHighResolution(Graphics);
     }
 
     override fun tick() {
@@ -175,15 +184,17 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
     override fun mouseClicked(Event: MouseButtonEvent, DoubleClick: Boolean): Boolean {
         val Open: SettingsPage? = Page;
         if (Open != null) {
-            if (Event.button() == 0 && Open.OverClose(Event.x(), Event.y())) ShowPage(null);
+            if (Event.button() != 0) return true;
+            if (Open.OverClose(Event.x(), Event.y())) ShowPage(null) else Open.Press(Event.x(), Event.y());
             return true;
         }
-        if (Event.button() == 0 && ShowingDemo() && (Demo.HasOverlay() || Main.Contains(Event.x(), Event.y()))) {
-            setFocused(null);
-            Demo.Press(Event.x(), Event.y());
+        val Shelf: TabPanel? = Panel();
+        if (Event.button() == 0 && Shelf != null && (Shelf.HasOverlay() || Main.Contains(Event.x(), Event.y()))) {
+            SearchField.Focused = false;
+            Shelf.Press(Event.x(), Event.y());
             return true;
         }
-        Demo.Blur();
+        Shelf?.Blur();
         if (Event.button() == 0 && Close.Contains(Event.x(), Event.y())) {
             onClose();
             return true;
@@ -200,59 +211,79 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         val Pressed: SidebarItem? = ItemAt(Event.x(), Event.y());
         if (Event.button() == 0 && Pressed != null) {
             Selected = Items.indexOf(Pressed);
-            SearchField?.value = "";
-            setFocused(null);
+            SearchField.SetText("");
+            SearchField.Focused = false;
+            Query = "";
             ShowRows();
             return true;
         }
-        val Handled: Boolean = super.mouseClicked(Event, DoubleClick);
-        if (Search.Contains(Event.x(), Event.y())) {
-            setFocused(SearchField);
-            return true;
-        }
-        setFocused(null);
-        return Handled;
+        SearchField.Focused = Event.button() == 0 && Search.Contains(Event.x(), Event.y());
+        if (!SearchField.Focused) return super.mouseClicked(Event, DoubleClick);
+        SearchField.MouseClicked(RenderUtil.ToRealPixels(Event.x()), RenderUtil.ToRealPixels(Event.y()));
+        SearchDragging = true;
+        return true;
     }
 
     override fun mouseDragged(Event: MouseButtonEvent, DeltaX: Double, DeltaY: Double): Boolean {
-        if (Page != null || !ShowingDemo()) return super.mouseDragged(Event, DeltaX, DeltaY);
-        Demo.Drag(Event.x(), Event.y());
+        if (Page == null && SearchDragging) {
+            SearchField.MouseDragged(RenderUtil.ToRealPixels(Event.x()), RenderUtil.ToRealPixels(Event.y()));
+            return true;
+        }
+        val Open: SettingsPage? = Page;
+        if (Open != null) {
+            Open.Drag(Event.x(), Event.y());
+            return true;
+        }
+        val Shelf: TabPanel = Panel() ?: return super.mouseDragged(Event, DeltaX, DeltaY);
+        Shelf.Drag(Event.x(), Event.y());
         return true;
     }
 
     override fun mouseReleased(Event: MouseButtonEvent): Boolean {
-        Demo.Release();
+        Panel()?.Release();
+        Page?.Release();
+        SearchDragging = false;
         return super.mouseReleased(Event);
     }
 
     override fun mouseScrolled(MouseX: Double, MouseY: Double, Horizontal: Double, Vertical: Double): Boolean {
-        if (Page != null || !ShowingDemo()) return super.mouseScrolled(MouseX, MouseY, Horizontal, Vertical);
-        Demo.Scroll(Vertical);
+        val Open: SettingsPage? = Page;
+        if (Open != null) {
+            Open.Scroll(Vertical);
+            return true;
+        }
+        val Shelf: TabPanel = Panel() ?: return super.mouseScrolled(MouseX, MouseY, Horizontal, Vertical);
+        Shelf.Scroll(Vertical);
         return true;
     }
 
     override fun charTyped(Event: CharacterEvent): Boolean {
-        if (Page == null && ShowingDemo() && Demo.Type(Event.codepointAsString())) return true;
+        if (Page?.Type(Event.codepointAsString()) == true) return true;
+        if (Page == null && SearchField.Focused) {
+            SearchField.CharTyped(Event.codepointAsString());
+            return true;
+        }
+        if (Page == null && Panel()?.Type(Event.codepointAsString()) == true) return true;
         return super.charTyped(Event);
     }
 
     override fun keyPressed(Event: KeyEvent): Boolean {
-        if (Page != null) {
-            PressPageKey(Event);
+        val Open: SettingsPage? = Page;
+        if (Open != null) {
+            PressPageKey(Open, Event);
             return true;
         }
-        if (ShowingDemo() && Demo.KeyPressed(Event.key(), Event.modifiers())) return true;
-        if (ShowingDemo() && Event.key() == GLFW.GLFW_KEY_ESCAPE && Demo.CloseOverlay()) return true;
-        val Typing: Boolean = SearchField?.isFocused == true;
+        if (Panel()?.KeyPressed(Event.key(), Event.modifiers()) == true) return true;
+        if (Event.key() == GLFW.GLFW_KEY_ESCAPE && Panel()?.CloseOverlay() == true) return true;
+        if (SearchField.Focused) {
+            SearchField.KeyPressed(Event.key(), Event.modifiers());
+            return true;
+        }
         if (Event.key() == GLFW.GLFW_KEY_F && Event.hasControlDownWithQuirk()) {
-            setFocused(SearchField);
+            SearchField.Focused = true;
             return true;
         }
-        if (Typing && (Event.key() == GLFW.GLFW_KEY_ESCAPE || Event.key() == GLFW.GLFW_KEY_ENTER || Event.key() == GLFW.GLFW_KEY_KP_ENTER)) {
-            setFocused(null);
-            return true;
-        }
-        if (Typing || !JiggleKeys.OPEN_MENU.matches(Event)) return super.keyPressed(Event);
+        if (!JiggleKeys.OPEN_MENU.matches(Event)) return super.keyPressed(Event);
         onClose();
         return true;
     }
@@ -267,8 +298,32 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         return false;
     }
 
-    private fun ShowingDemo(): Boolean {
-        return Selected == DEMO && Query.isBlank();
+    private fun Panel(): TabPanel? {
+        if (Query.isNotBlank()) return null;
+        return if (Selected == DEMO) Demo else Panels[Selected];
+    }
+
+    private fun BuildPanels(): Map<Int, TabPanel> {
+        return TABS.mapValues {
+            Entry: Map.Entry<Int, List<String>> -> TabPanel(BuildTabs(Entry.key, Entry.value));
+        };
+    }
+
+    private fun BuildTabs(Category: Int, Names: List<String>): Map<String, WidgetList> {
+        return Names.associateWith {
+            Name: String -> WidgetList(ModuleManager.MODULES.filter {
+                Module: Module -> Module.Category == Category && Module.Tab == Name;
+            }.map(::Card), MODULE_COLUMNS, true);
+        };
+    }
+
+    private fun Card(Module: Module): SettingRow {
+        val Widget: ModuleWidget = ModuleWidget(Module.Enabled, {
+            Value: Boolean -> Module.Enabled = Value;
+        }) {
+            ShowPage(SettingsPage(Module.Name, Module.Settings()));
+        };
+        return SettingRow.Fixed(Module.Name, Widget, ModuleWidget.WIDTH, ModuleWidget.HEIGHT);
     }
 
     private fun ItemAt(PointX: Double, PointY: Double): SidebarItem? {
@@ -281,8 +336,9 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         val Wanted: String = Query.trim();
         val Gap: Int = ToGuiPixels(GAP);
         val Height: Int = ToGuiPixels(SEARCH_HEIGHT);
-        Shown = Modules.filter {
-            Module: ModuleRow -> if (Wanted.isEmpty()) Module.Category == Selected else Module.Matches(Wanted) || Items[Module.Category].Name.contains(Wanted, true);
+        Panels = BuildPanels();
+        Shown = if (Wanted.isEmpty()) listOf() else ModuleManager.MODULES.map(::ModuleRow).filter {
+            Row: ModuleRow -> Row.Matches(Wanted) || Items[Row.Category].Name.contains(Wanted, true);
         };
         Shown.forEachIndexed {
             Index: Int, Row: ModuleRow -> Row.Bounds = Box(Main.Left + Gap, Main.Top + Gap + (Height + Gap / 2) * Index, Main.Width - Gap * 2, Height);
@@ -291,16 +347,20 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
 
     private fun PressRow(Row: ModuleRow, PointX: Double, PointY: Double) {
         Row.PressSwitch(PointX, PointY);
-        if (Row.PressGear(PointX, PointY)) ShowPage(SettingsPage());
+        if (Row.PressGear(PointX, PointY)) ShowPage(SettingsPage(Row.Label, Row.Settings()));
     }
 
     private fun ShowPage(Next: SettingsPage?) {
-        setFocused(null);
+        SearchField.Focused = false;
+        Panel()?.Blur();
+        Page?.Blur();
         Page = Next;
         OpenedAt = System.nanoTime();
     }
 
-    private fun PressPageKey(Event: KeyEvent) {
+    private fun PressPageKey(Open: SettingsPage, Event: KeyEvent) {
+        if (Open.KeyPressed(Event.key(), Event.modifiers())) return;
+        if (Event.key() == GLFW.GLFW_KEY_ESCAPE && Open.CloseOverlay()) return;
         if (JiggleKeys.OPEN_MENU.matches(Event)) onClose();
         if (Event.key() == GLFW.GLFW_KEY_ESCAPE) ShowPage(null);
     }
@@ -366,10 +426,6 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         RenderUtil.BeginHighResolution(Graphics);
         Graphics.blit(RenderPipelines.GUI_TEXTURED, Icon, Left, Top, 0.0f, 0.0f, Size, Size, Size, Size, RenderUtil.WithAlpha(Color, Opacity));
         RenderUtil.EndHighResolution(Graphics);
-    }
-
-    private fun TextShrink(): Float {
-        return RenderUtil.TextScale() / minecraft.window.guiScale;
     }
 
     private fun ToGuiPixels(Value: Int): Int {

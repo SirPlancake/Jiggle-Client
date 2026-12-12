@@ -20,6 +20,10 @@ class SegmentedWidget(private val Options: List<String>, private var Value: Stri
     private var Shown: Float = Options.indexOf(Value).toFloat();
     private var LastFrame: Long = System.nanoTime();
 
+    fun Selected(): Int {
+        return Options.indexOf(Value);
+    }
+
     fun FittingWidth(): Int {
         val Widest: Int = Options.maxOf {
             Option: String -> RenderUtil.TextWidth(Option, RenderUtil.TextScale());

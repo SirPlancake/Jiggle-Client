@@ -1,5 +1,6 @@
 package dev.sirplancake.client.screen;
 
+import dev.sirplancake.client.config.ConfigManager;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.hud.HUDElement;
 import dev.sirplancake.client.hud.HUDManager;
@@ -25,6 +26,11 @@ class GUIEditScreen : Screen(Component.literal("Edit GUI")) {
     private var Dragging: HUDElement? = null;
     private var OffsetX: Int = 0;
     private var OffsetY: Int = 0;
+
+    override fun removed() {
+        ConfigManager.Save();
+        super.removed();
+    }
 
     override fun extractBackground(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int, Delta: Float) {
     }

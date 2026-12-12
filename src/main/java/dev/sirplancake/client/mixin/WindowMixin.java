@@ -16,6 +16,6 @@ public class WindowMixin {
     @Shadow @Final private long handle;
     @Inject(method = "setIcon", at = @At("HEAD"), cancellable = true)
     private void OnSetIcon(PackResources Vanilla, IconSet Icons, CallbackInfo Info) {
-        if (WindowUtil.INSTANCE.SetIcon(handle, Vanilla)) Info.cancel();
+        if (WindowUtil.INSTANCE.SetIcon(handle, Vanilla, Icons)) Info.cancel();
     }
 }

@@ -72,7 +72,7 @@ class MainMenuScreen : TitleScreen() {
         Widgets.filterIsInstance<PlainTextButton>().forEach {
             Copyright: PlainTextButton -> Copyright.visible = false;
         };
-        Buttons = Widgets.filter {
+        val (Kept: List<MenuButton>, Blocked: List<MenuButton>) = Widgets.filter {
             Widget: AbstractWidget -> Widget.visible && !Widget.message.string.startsWith("<essential_");
         }.sortedWith(compareBy({
             Widget: AbstractWidget -> Widget.y;
@@ -80,10 +80,16 @@ class MainMenuScreen : TitleScreen() {
             Widget: AbstractWidget -> Widget.x;
         })).map {
             Widget: AbstractWidget -> MenuButton(Widget);
+        }.partition {
+            Button: MenuButton -> Button.Allowed;
         };
-        (this as Screen as ScreenAccessor).Renderables().removeAll(Buttons.filter {
-            Button: MenuButton -> Button.Styled;
-        }.map {
+        Blocked.forEach {
+            Button: MenuButton ->
+            Button.Widget.visible = false;
+            Button.Widget.active = false;
+        };
+        Buttons = Kept;
+        (this as Screen as ScreenAccessor).Renderables().removeAll(Buttons.map {
             Button: MenuButton -> Button.Widget;
         }.toSet());
         val (Shortcuts: List<MenuButton>, Rows: List<MenuButton>) = Buttons.partition {

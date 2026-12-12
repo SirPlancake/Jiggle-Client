@@ -39,6 +39,10 @@ val devMods = listOf(
     "maven.modrinth:viafabricplus:${property("viafabricplus_version")}"
 )
 
+val siblingMods = listOf("Dungeoneer-2", "Dungeoneer-Plus").mapNotNull { folder ->
+    rootDir.resolve("../$folder/build/libs").listFiles { jar -> jar.extension == "jar" && !jar.name.endsWith("-sources.jar") }?.maxByOrNull { it.lastModified() }
+}
+
 dependencies {
     minecraft("com.mojang:minecraft:${property("minecraft_version")}")
     implementation("net.fabricmc:fabric-loader:${property("loader_version")}")
@@ -48,6 +52,9 @@ dependencies {
     productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
     productionRuntimeMods("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
     productionRuntimeMods("me.djtheredstoner:DevAuth-fabric:${property("devauth_version")}")
+    localRuntime("maven.modrinth:essential:${property("essential_version")}")
+    localRuntime(files("dev"))
+    localRuntime(files(siblingMods))
     productionRuntimeMods("maven.modrinth:essential:${property("essential_version")}")
     devMods.forEach {
         localRuntime(it)
@@ -59,6 +66,8 @@ loom {
     runs {
         named("client") {
             property("devauth.enabled", "true")
+            vmArg("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005")
+            property("fabric.remapClasspathFile", file("dev/remap-classpath.txt").absolutePath)
         }
     }
 }
