@@ -6,6 +6,7 @@ import dev.sirplancake.client.hud.HUDManager;
 import dev.sirplancake.client.module.ModuleManager;
 import dev.sirplancake.client.input.JiggleKeys;
 import dev.sirplancake.client.update.VersionChecker;
+import dev.sirplancake.client.util.hypixel.DungeonScore;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ object JiggleClient : ClientModInitializer {
     override fun onInitializeClient() {
         JiggleCommand.Register();
         HUDManager.Register();
+        DungeonScore.Register();
         ModuleManager.Register();
         ConfigManager.Register();
         JiggleKeys.Register();

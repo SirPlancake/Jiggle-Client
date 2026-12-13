@@ -61,6 +61,13 @@ object HypixelUtil {
         };
     }
 
+    fun GetRawTabList(): List<String> {
+        val Players: Collection<PlayerInfo> = Minecraft.getInstance().connection?.listedOnlinePlayers ?: return listOf();
+        return Players.mapNotNull {
+            Info: PlayerInfo -> Info.tabListDisplayName?.string?.replace(COLOR_CODE, "")?.trim();
+        };
+    }
+
     fun Find(Lines: List<String>, Pattern: Regex): String? {
         return Lines.firstNotNullOfOrNull {
             Line: String -> Pattern.find(Line)?.groupValues?.get(1);

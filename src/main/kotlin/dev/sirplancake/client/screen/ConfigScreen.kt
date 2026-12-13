@@ -41,7 +41,8 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         private const val VERSION_SHRINK: Float = 0.8f;
         private const val DEMO: Int = 3;
         private const val MODULE_COLUMNS: Int = 2;
-        private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Automation", "Misc"));
+        private const val PAGE_SHARE: Float = 0.8f;
+        private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Automation", "Misc"), Module.MISCELLANEOUS to listOf("Automation"));
         private const val HOVER_RATE: Float = 16.0f;
         private const val SEARCH_TEXT: String = "Search";
         private const val EMPTY_TEXT: String = "There are no settings here yet.";
@@ -119,7 +120,7 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         if (minecraft.level == null) PlasmaUtil.Draw(Graphics, width, height) else Graphics.fill(0, 0, width, height, RenderUtil.WithAlpha(ThemeUtil.OVERLAY, Opacity));
         BeginZoom(Graphics);
         val Open: SettingsPage? = Page;
-        val PageWidth: Int = Canvas.Width / 2;
+        val PageWidth: Int = (Canvas.Width * PAGE_SHARE).toInt();
         if (Open != null) Open.Draw(Graphics, Box(Canvas.Left + (Canvas.Width - PageWidth) / 2, Canvas.Top, PageWidth, Canvas.Height), MouseX, MouseY, Opacity) else DrawMenu(Graphics, MouseX, MouseY);
         Graphics.pose().popMatrix();
     }

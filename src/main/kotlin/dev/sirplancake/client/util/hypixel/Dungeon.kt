@@ -20,6 +20,22 @@ object Dungeon {
         return Shifted - Math.floorMod(Shifted, CELL) - CELL_SHIFT;
     }
 
+    fun GetScore(): Int {
+        return DungeonScore.Score();
+    }
+
+    fun GetCrypts(): Int {
+        return DungeonScore.Crypts();
+    }
+
+    fun IsMimicDead(): Boolean {
+        return DungeonScore.MimicDead;
+    }
+
+    fun IsPrinceDead(): Boolean {
+        return DungeonScore.PrinceDead;
+    }
+
     fun GetFloor(): String? {
         if (!HypixelUtil.IsSkyBlock()) return null;
         return HypixelUtil.Find(HypixelUtil.GetSidebar(), FLOOR);

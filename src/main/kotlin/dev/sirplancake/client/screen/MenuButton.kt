@@ -21,13 +21,14 @@ class MenuButton(val Widget: AbstractWidget) {
         private const val HOVER_RATE: Float = 16.0f;
         private const val IDLE_OPACITY: Float = 0.6f;
         private const val HOVER_OPACITY: Float = 0.8f;
+        private val MOD_MENU_BUTTONS: Set<String> = setOf("SmallModMenuButtonWidget", "ModMenuButtonWidget");
         private val ROW_KEYS: Set<String> = setOf("menu.singleplayer", "menu.multiplayer", "menu.online", "menu.playdemo", "menu.resetdemo");
     }
 
     private val Key: String? = (Widget.message.contents as? TranslatableContents)?.key;
     private val IconName: String? = when {
         Widget is FriendsButton -> "users";
-        Widget.javaClass.simpleName == "SmallModMenuButtonWidget" -> "puzzle";
+        Widget.javaClass.simpleName in MOD_MENU_BUTTONS -> "puzzle";
         Key == "menu.options" -> "settings";
         Key == "options.language" -> "languages";
         Key == "options.accessibility" -> "accessibility";

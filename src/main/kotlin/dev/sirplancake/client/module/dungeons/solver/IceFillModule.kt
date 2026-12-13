@@ -78,7 +78,7 @@ object IceFillModule : Module {
             RoomX = MinX;
             RoomZ = MinZ;
         }
-        if (Paths.isNotEmpty() || Ticks++ % SCAN_TICKS != 0) return;
+        if (Paths.size >= BOARDS || Ticks++ % SCAN_TICKS != 0) return;
         Paths = Build(Level, MinX, MinZ);
     }
 
@@ -89,10 +89,11 @@ object IceFillModule : Module {
             Board: Set<BlockPos> -> Board.first().y;
         }.take(BOARDS);
         if (Boards.size < 2) return listOf();
+        val Middle: Vec3 = Vec3(MinX + ROOM_SIZE / 2.0 - HALF, 0.0, MinZ + ROOM_SIZE / 2.0 - HALF);
         val Result: MutableList<List<Vec3>> = mutableListOf();
         for (Index: Int in Boards.indices) {
             val Ahead: Direction = if (Index + 1 < Boards.size) Heading(Boards[Index], Boards[Index + 1]) else Heading(Boards[Index - 1], Boards[Index]);
-            val Path: List<Vec3> = SolveBoard(Boards[Index], Ahead);
+            val Path: List<Vec3> = SolveBoard(Boards[Index], Ahead, Middle);
             if (Path.isEmpty()) JiggleClient.LOGGER.info("Ice Fill: no path for board {}", Index + 1);
             Result.add(Path);
         }
@@ -151,9 +152,9 @@ object IceFillModule : Module {
         return Vec3(X / Board.size, 0.0, Z / Board.size);
     }
 
-    private fun SolveBoard(Board: Set<BlockPos>, Ahead: Direction): List<Vec3> {
-        val Start: BlockPos = Extreme(Board, Ahead.opposite);
-        val End: BlockPos = Extreme(Board, Ahead);
+    private fun SolveBoard(Board: Set<BlockPos>, Ahead: Direction, Middle: Vec3): List<Vec3> {
+        val Start: BlockPos = Extreme(Board, Ahead.opposite, Middle);
+        val End: BlockPos = Extreme(Board, Ahead, Middle);
         var MinX: Int = Int.MAX_VALUE;
         var MinZ: Int = Int.MAX_VALUE;
         var MaxX: Int = Int.MIN_VALUE;
@@ -174,15 +175,14 @@ object IceFillModule : Module {
         };
     }
 
-    private fun Extreme(Board: Set<BlockPos>, Toward: Direction): BlockPos {
-        val Middle: Vec3 = Centroid(Board);
+    private fun Extreme(Board: Set<BlockPos>, Toward: Direction, Middle: Vec3): BlockPos {
         var Best: BlockPos = Board.first();
         var BestReach: Int = Int.MIN_VALUE;
         var BestOffset: Double = Double.MAX_VALUE;
         for (Cell: BlockPos in Board) {
             val Reach: Int = Cell.x * Toward.stepX + Cell.z * Toward.stepZ;
             val Offset: Double = abs((Cell.x - Middle.x) * Toward.stepZ - (Cell.z - Middle.z) * Toward.stepX);
-            if (Reach > BestReach || (Reach == BestReach && Offset < BestOffset)) {
+            if (Offset < BestOffset || (Offset == BestOffset && Reach > BestReach)) {
                 Best = Cell;
                 BestReach = Reach;
                 BestOffset = Offset;
