@@ -15,18 +15,12 @@ import dev.sirplancake.client.util.ChatUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 
 object AutoExperimentsModule : Module {
     private enum class Step {
@@ -48,16 +42,15 @@ object AutoExperimentsModule : Module {
     private const val SETTLE: Long = 400L;
     private const val OVER_WAIT: Long = 1500L;
     private const val CLOSE_WAIT: Long = 500L;
-    private const val REOPEN_DELAY: Long = 600L;
-    private const val REOPEN_RETRY: Long = 2000L;
-    private const val REOPEN_LIMIT: Int = 5;
-    private const val WAIT_NOTICE: Long = 4000L;
     private const val FINISH_WAIT: Long = 3000L;
     private const val BUY_WAIT: Long = 1000L;
     private const val RENEW_WAIT: Long = 1500L;
-    private const val BOTTLE_LIMIT: Int = 20;
+    private const val BOTTLE_LIMIT: Int = 100;
     private const val OVER_SLOT: Int = 11;
     private const val MILLION: Long = 1_000_000L;
+    private const val THOUSAND: Long = 1_000L;
+    private const val BOTTLE: String = "Experience Bottle";
+    private const val TITANIC: String = "Titanic " + BOTTLE;
     private const val MILLIS: Long = 1000L;
     private const val TIER_WEIGHT: Int = 1000;
     private val SERIES: Regex = Regex("Series of (\\d+)");
@@ -74,6 +67,7 @@ object AutoExperimentsModule : Module {
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Automation";
     override var Enabled: Boolean = false;
+    override val Dangerous: Boolean = true;
     private val Chronomatron: BooleanSetting = BooleanSetting("chronomatron", true);
     private val Ultrasequencer: BooleanSetting = BooleanSetting("ultrasequencer", true);
     private val Superpairs: BooleanSetting = BooleanSetting("superpairs", true);
@@ -87,10 +81,9 @@ object AutoExperimentsModule : Module {
     private val Renewals: IntSetting = IntSetting("renewals", 1);
     private val Bottles: BooleanSetting = BooleanSetting("bottles", true);
     private val Budget: IntSetting = IntSetting("budget", 3);
-    private val Reopen: BooleanSetting = BooleanSetting("reopen", true);
     private val StopOnClose: BooleanSetting = BooleanSetting("stop_on_close", true);
     private val CloseWhenDone: BooleanSetting = BooleanSetting("close_when_done", true);
-    override val Stored: List<Setting<*>> = listOf(Chronomatron, Ultrasequencer, Superpairs, MaximizeXP, Serums, ChronomatronRound, UltrasequencerRound, AvoidXP, ClickDelay, Renew, Renewals, Bottles, Budget, Reopen, StopOnClose, CloseWhenDone);
+    override val Stored: List<Setting<*>> = listOf(Chronomatron, Ultrasequencer, Superpairs, MaximizeXP, Serums, ChronomatronRound, UltrasequencerRound, AvoidXP, ClickDelay, Renew, Renewals, Bottles, Budget, StopOnClose, CloseWhenDone);
 
     private val Solvers: List<ExperimentSolver> = listOf(SequenceSolver(SequenceSolver.Kind.CHRONOMATRON), SequenceSolver(SequenceSolver.Kind.ULTRASEQUENCER), SuperpairsSolver());
     private val Played: MutableSet<String> = linkedSetOf();
@@ -101,7 +94,6 @@ object AutoExperimentsModule : Module {
     private var NextClickAt: Long = 0L;
     private var TableWasOpen: Boolean = false;
     private var Worked: Boolean = false;
-    private var Notified: Boolean = false;
     internal var TargetSeries: Int = 0
         private set;
     private var RenewalsBought: Int = 0;
@@ -109,12 +101,12 @@ object AutoExperimentsModule : Module {
     private var RenewedBefore: Int = -1;
     private var NeedBottles: Boolean = false;
     private var BottleClicked: Boolean = false;
+    private var BudgetUsed: Boolean = false;
     private var LastBuyAt: Long = 0L;
     private var LevelBeforeBuy: Int = 0;
+    private var LevelGoal: Int = 0;
     private var CoinsSpent: Long = 0L;
     private var Purchases: Int = 0;
-    private var ReopenedAt: Long = 0L;
-    private var ReopenTries: Int = 0;
     private var OverClickedAt: Long = 0L;
     private var OverSince: Long = 0L;
     private var CooldownSeen: Boolean = false;
@@ -145,7 +137,6 @@ object AutoExperimentsModule : Module {
             Slider("Renewals", Renewals, 1, 3),
             Switch("Buy Bottles", Bottles),
             Slider("Budget (M)", Budget, 1, 50),
-            Switch("Reopen Table", Reopen),
             Switch("Stop When Closed", StopOnClose),
             Switch("Close When Done", CloseWhenDone)
         ));
@@ -191,7 +182,7 @@ object AutoExperimentsModule : Module {
 
     private fun Run(Game: Minecraft, Now: Long, CanClick: Boolean) {
         when (Current) {
-            Step.OPEN_TABLE -> OpenTable(Game, Now);
+            Step.OPEN_TABLE -> OpenTable(Now);
             Step.CHOOSE_GAME -> ChooseGame(CanClick, Now);
             Step.CHOOSE_TIER -> ChooseTier(CanClick, Now);
             Step.PLAYING -> Play(CanClick, Now);
@@ -212,10 +203,10 @@ object AutoExperimentsModule : Module {
         RenewalsBought = 0;
         NeedBottles = false;
         BottleClicked = false;
+        BudgetUsed = false;
+        LevelGoal = 0;
         CoinsSpent = 0L;
         Purchases = 0;
-        ReopenTries = 0;
-        Notified = false;
         Log("started");
         Move(Step.CHOOSE_GAME);
     }
@@ -228,7 +219,7 @@ object AutoExperimentsModule : Module {
     }
 
     private fun Finished() {
-        Done(if (Worked) "All experiments done." else null);
+        Done(if (Worked) "All done!" else null);
     }
 
     private fun Done(Why: String?) {
@@ -244,31 +235,12 @@ object AutoExperimentsModule : Module {
         };
     }
 
-    private fun OpenTable(Game: Minecraft, Now: Long) {
+    private fun OpenTable(Now: Long) {
         if (ExperimentMenu.Title().startsWith(TABLE)) {
-            ReopenTries = 0;
-            Notified = false;
             Move(Step.CHOOSE_GAME);
             return;
         }
-        if (ClickOver(Now) || ExperimentMenu.Screen() != null) return;
-        if (Reopen.Value && Now - StepSince > REOPEN_DELAY && Now - ReopenedAt > REOPEN_RETRY && ReopenTries < REOPEN_LIMIT && TryReopen(Game)) {
-            ReopenedAt = Now;
-            ReopenTries++;
-            return;
-        }
-        if (Now - StepSince > WAIT_NOTICE && !Notified) {
-            Say("Look at the Experimentation Table to carry on.");
-            Notified = true;
-        }
-    }
-
-    private fun TryReopen(Game: Minecraft): Boolean {
-        val Hit: BlockHitResult = Game.hitResult as? BlockHitResult ?: return false;
-        val Level: ClientLevel = Game.level ?: return false;
-        if (Hit.type != HitResult.Type.BLOCK || !Level.getBlockState(Hit.blockPos).`is`(Blocks.ENCHANTING_TABLE)) return false;
-        KeyMapping.click(KeyMappingHelper.getBoundKeyOf(Game.options.keyUse));
-        return true;
+        ClickOver(Now);
     }
 
     private fun ClickOver(Now: Long): Boolean {
@@ -304,7 +276,7 @@ object AutoExperimentsModule : Module {
 
     private fun ChooseGame(CanClick: Boolean, Now: Long) {
         if (!ExperimentMenu.Title().startsWith(TABLE)) {
-            if (Closed()) Stop("Menu closed, stopped.");
+            if (Closed()) Stop("Menu closed.");
             else if (TimedOut(Now)) Move(Step.OPEN_TABLE);
             return;
         }
@@ -340,7 +312,7 @@ object AutoExperimentsModule : Module {
     private fun OpenBottles() {
         val Slot: Int = ExperimentMenu.FindName("Experience Bottles");
         if (Slot == -1) {
-            Done("Couldn't find the Experience Bottles button.");
+            Done("No bottles button.");
             return;
         }
         ClickAndWait(Slot);
@@ -356,12 +328,12 @@ object AutoExperimentsModule : Module {
             Solver.Reset();
             Active = Solver;
             Worked = true;
-            Say("Playing " + Title + ".");
+            Say("Playing " + Chosen + ".");
             Move(Step.PLAYING);
             return;
         }
         if (Title.isEmpty() && Closed()) {
-            Stop("Menu closed, stopped.");
+            Stop("Menu closed.");
             return;
         }
         if (Title.startsWith(TABLE) || Title.isEmpty()) {
@@ -415,8 +387,8 @@ object AutoExperimentsModule : Module {
         }.maxByOrNull {
             Index: Int -> TierRank(Slots[Index].item, Index);
         };
-        if (Top != null && Top != Best && Bottles.Value && CoinsSpent < BudgetCoins() && Purchases < BOTTLE_LIMIT) {
-            Say("Getting Experience Bottles to play " + ExperimentMenu.Name(Slots[Top].item) + ".");
+        if (Top != null && Top != Best && CanBuyBottles()) {
+            Say("Buying bottles.");
             NeedBottles = true;
             BackToTable();
             return;
@@ -429,13 +401,13 @@ object AutoExperimentsModule : Module {
         val Short: Boolean = Slots.any {
             Entry: Slot -> IsEntry(Entry.item) && ShortOnLevels(Entry.item);
         };
-        if (Short && Bottles.Value) {
+        if (Short && CanBuyBottles()) {
             NeedBottles = true;
             BackToTable();
             return;
         }
         if (Short) {
-            Done("Not enough levels for " + Chosen + ", and bottle buying is off.");
+            Done("Not enough levels.");
             return;
         }
         Log("No playable tier for " + Chosen + ", skipping it.");
@@ -502,7 +474,7 @@ object AutoExperimentsModule : Module {
     private fun ConfirmRenewal(Now: Long) {
         val Confirm: Int = ExperimentMenu.FindName("Confirm");
         if (Confirm == -1) {
-            if (TimedOut(Now)) Done("Couldn't find the renewal Confirm button.");
+            if (TimedOut(Now)) Done("No confirm button.");
             return;
         }
         ClickAndWait(Confirm);
@@ -521,14 +493,14 @@ object AutoExperimentsModule : Module {
             Move(Step.CHOOSE_GAME);
             return;
         }
-        if (TimedOut(Now)) Stop("Renewing didn't do anything. Stopped so it doesn't spend bits twice.");
+        if (TimedOut(Now)) Stop("Renew failed.");
     }
 
     private fun Renewed() {
         RenewalsBought++;
         Played.clear();
         Played.addAll(GAMES.filterNot(::Wanted));
-        Say("Renewed experiments (" + RenewalsBought + "/" + Renewals.Value + ").");
+        Say("Renewed (" + RenewalsBought + "/" + Renewals.Value + ").");
     }
 
     private fun ClickRenew(Game: Minecraft, Now: Long) {
@@ -541,7 +513,7 @@ object AutoExperimentsModule : Module {
         val Stack: ItemStack = ExperimentMenu.StackAt(Button);
         val Used: MatchResult? = RENEWED.find(ExperimentMenu.Lore(Stack).joinToString(" "));
         if (Used != null && Used.groupValues[1].toInt() >= Used.groupValues[2].toInt()) {
-            Done("You've used all " + Used.groupValues[2] + " renewals for today.");
+            Done("No renewals left.");
             return;
         }
         if (ExperimentMenu.LoreHas(Stack, "afford") || ExperimentMenu.LoreHas(Stack, "Not enough")) {
@@ -558,14 +530,15 @@ object AutoExperimentsModule : Module {
     private fun CantAfford(Game: Minecraft, Stack: ItemStack) {
         val Levels: Int = CostOf(Stack, "XP Levels");
         val Have: Int = Game.player?.experienceLevel ?: 0;
-        if (Levels > 0 && Have < Levels && Bottles.Value && CoinsSpent < BudgetCoins()) {
-            Say("Renewing needs " + Levels + " levels, you have " + Have + ". Getting bottles first.");
+        if (Levels > 0 && Have < Levels && CanBuyBottles()) {
+            Say("Need " + Levels + " levels, buying bottles.");
+            LevelGoal = Levels;
             NeedBottles = true;
             Move(Step.CHOOSE_GAME);
             return;
         }
         val Bits: Int = CostOf(Stack, "Bits");
-        Done("Can't afford to renew" + (if (Bits > 0) " (" + Bits + " bits)." else "."));
+        Done("Can't afford renew" + (if (Bits > 0) " (" + Bits + " bits)." else "."));
     }
 
     private fun BuyBottles(Game: Minecraft, CanClick: Boolean, Now: Long) {
@@ -575,7 +548,7 @@ object AutoExperimentsModule : Module {
             return;
         }
         if (!BottleClicked && ExperimentMenu.FindName("Experience Bottles") != -1) {
-            if (TimedOut(Now)) Done("The Experience Bottles menu didn't open.");
+            if (TimedOut(Now)) Done("Bottle menu didn't open.");
             return;
         }
         if (!CanClick || Now - StepSince < SETTLE) return;
@@ -583,8 +556,8 @@ object AutoExperimentsModule : Module {
             CheckBottle(Player, Now);
             return;
         }
-        if (++Purchases > BOTTLE_LIMIT) {
-            Done("Bought bottles " + BOTTLE_LIMIT + " times and still short on levels.");
+        if (Purchases >= BOTTLE_LIMIT) {
+            StopBuying("Bottle limit hit.");
             return;
         }
         PickBottle(Player, Now);
@@ -593,11 +566,14 @@ object AutoExperimentsModule : Module {
     private fun CheckBottle(Player: LocalPlayer, Now: Long) {
         if (Now - LastBuyAt < BUY_WAIT) return;
         BottleClicked = false;
-        NeedBottles = false;
         if (Player.experienceLevel <= LevelBeforeBuy) {
-            Done("Bottles didn't raise your level. Stopped to protect your coins.");
+            NeedBottles = false;
+            Done("Bottle did nothing.");
             return;
         }
+        if (Player.experienceLevel < LevelGoal && CoinsSpent < BudgetCoins()) return;
+        NeedBottles = false;
+        LevelGoal = 0;
         BackToTable();
     }
 
@@ -607,29 +583,36 @@ object AutoExperimentsModule : Module {
             Entry: Slot -> IsEntry(Entry.item) && ExperimentMenu.LoreHas(Entry.item, "consume") && ParseCoins(Entry.item) < 0L;
         };
         if (Owned != -1) {
+            Purchases++;
             ClickBottle(Player, Owned, Now, 0L);
             return;
         }
-        val Best: Int = Slots.indices.filter {
-            Index: Int -> BottleRank(Slots[Index].item) > 0 && ParseCoins(Slots[Index].item) >= 0L && CoinsSpent + ParseCoins(Slots[Index].item) <= BudgetCoins();
-        }.maxWithOrNull(compareBy({
-            Index: Int -> BottleRank(Slots[Index].item);
-        }, {
-            Index: Int -> -ParseCoins(Slots[Index].item);
-        })) ?: -1;
-        if (Best == -1) {
-            Done("No Experience Bottle fits the budget (" + (BudgetCoins() - CoinsSpent) + " coins left).");
+        val Titanic: Int = Slots.indexOfFirst {
+            Entry: Slot -> ExperimentMenu.Name(Entry.item).contains(TITANIC) && ParseCoins(Entry.item) >= 0L;
+        };
+        if (Titanic == -1) {
+            if (TimedOut(Now)) StopBuying("No Titanic bottle to buy.");
             return;
         }
-        ClickBottle(Player, Best, Now, ParseCoins(Slots[Best].item));
+        val Price: Long = ParseCoins(Slots[Titanic].item);
+        if (CoinsSpent + Price > BudgetCoins()) {
+            StopBuying("Bottle budget used.");
+            return;
+        }
+        Purchases++;
+        ClickBottle(Player, Titanic, Now, Price);
     }
 
-    private fun BottleRank(Stack: ItemStack): Int {
-        if (!IsEntry(Stack)) return 0;
-        val Name: String = ExperimentMenu.Name(Stack);
-        if (Name.contains("Titanic")) return 3;
-        if (Name.contains("Grand")) return 2;
-        return if (Name.contains("Experience")) 1 else 0;
+    private fun CanBuyBottles(): Boolean {
+        return Bottles.Value && !BudgetUsed && CoinsSpent < BudgetCoins() && Purchases < BOTTLE_LIMIT;
+    }
+
+    private fun StopBuying(Why: String) {
+        Say(Why);
+        BudgetUsed = true;
+        NeedBottles = false;
+        LevelGoal = 0;
+        BackToTable();
     }
 
     private fun ClickBottle(Player: LocalPlayer, Slot: Int, Now: Long, Price: Long) {
@@ -640,7 +623,17 @@ object AutoExperimentsModule : Module {
         Worked = true;
         BottleClicked = true;
         LastBuyAt = Now;
-        Say(if (Price > 0L) "Bought " + Name + " for " + Price + " coins." else "Used " + Name + " from your inventory.");
+        Say(if (Price > 0L) "Bought " + Short(Name) + " (" + Coins(Price) + ")." else "Used " + Short(Name) + ".");
+    }
+
+    private fun Short(Name: String): String {
+        return if (Name == BOTTLE) "XP Bottle" else Name.removeSuffix(" " + BOTTLE);
+    }
+
+    private fun Coins(Amount: Long): String {
+        if (Amount >= MILLION) return String.format("%.1fM", Amount / MILLION.toDouble());
+        if (Amount >= THOUSAND) return String.format("%.1fk", Amount / THOUSAND.toDouble());
+        return Amount.toString();
     }
 
     private fun BudgetCoins(): Long {

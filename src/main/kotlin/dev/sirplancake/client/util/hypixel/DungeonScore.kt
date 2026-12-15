@@ -1,5 +1,8 @@
 package dev.sirplancake.client.util.hypixel;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.sirplancake.client.util.HypixelUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -8,6 +11,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import kotlin.math.floor;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import kotlin.math.roundToInt;
 
 object DungeonScore {
@@ -19,11 +27,19 @@ object DungeonScore {
     private const val MAX_CRYPTS: Int = 5;
     private const val MIMIC_BONUS: Int = 2;
     private const val PRINCE_BONUS: Int = 1;
-    private const val BAT_BONUS: Int = 1;
+    private const val MAX_BATS: Int = 5;
     private const val PUZZLE_PENALTY: Int = 10;
     private const val DEATH_PENALTY: Int = 2;
-    private const val SPIRIT_REFUND: Int = 1;
-    private const val ROOM_ROUNDING: Double = 0.4;
+    private const val EZPZ_BONUS: Int = 10;
+    private const val EZPZ: String = "EZPZ";
+    private const val HTTP_OK: Int = 200;
+    private const val MAYOR_REFRESH: Long = 1_800_000L;
+    private const val MAYOR_TIMEOUT: Long = 10L;
+    private val ELECTION: URI = URI.create("https://api.hypixel.net/v2/resources/skyblock/election");
+    private val CLIENT: HttpClient = HttpClient.newHttpClient();
+    private val DEATH: Regex = Regex("^\\s*☠ (?!Defeated)");
+    private val TEAM_DEATHS: Regex = Regex("Team Deaths: (\\d+)");
+    private const val ALL_SECRETS: Double = 100.0;
     private const val ENTRANCE_SCALE: Double = 0.7;
     private const val ENTRANCE: String = "E";
     private const val WATCHER_DONE: String = "[BOSS] The Watcher: You have proven yourself. You may pass.";
@@ -31,16 +47,16 @@ object DungeonScore {
     private const val BOSS: String = "[BOSS] ";
     private const val PRINCE_KILL: String = "A Prince falls. +1 Bonus Score";
     private const val BAT_KILL: String = "A Bat has been slain. +1 Bonus Score";
-    private const val DEATH_MARK: String = " ☠ ";
-    private const val DEFEATED: String = "Defeated";
     private const val DEATH_EVENT: Byte = 3;
     private val MIMIC_FLOORS: Set<String> = setOf("F6", "F7", "M6", "M7");
     private val MIMIC_CHAT: List<String> = listOf("mimic dead", "mimic killed", "mimic has died", "\$skytils-dungeon-score-mimic\$", "you charmed a mimic");
+    private val BAT_CHAT: List<String> = listOf("bat dead", "bat killed");
     private val PRINCE_CHAT: List<String> = listOf("prince dead", "prince killed", "prince has died", "prince slain", "\$skytils-dungeon-score-prince\$");
     private val CLEARED: Regex = Regex("^Cleared: (\\d+)%");
     private val ELAPSED: Regex = Regex("^Time Elapsed: (.+)$");
     private val UNIT: Regex = Regex("(\\d+)([hms])");
     private val SECRETS: Regex = Regex("Secrets Found: ([\\d.]+)%");
+    private val SECRET_COUNT: Regex = Regex("Secrets Found: (\\d+)\\s*$");
     private val CRYPTS: Regex = Regex("Crypts: (\\d+)");
     private val ROOMS: Regex = Regex("Completed Rooms: (\\d+)");
     private val PUZZLE: Regex = Regex(": \\[([✔✖✦])]");
@@ -51,11 +67,11 @@ object DungeonScore {
         "M1" to 1.0, "M2" to 1.0, "M3" to 1.0, "M4" to 1.0, "M5" to 1.0, "M6" to 1.0, "M7" to 1.0
     );
     private val TIME_LIMITS: Map<String, Int> = mapOf(
-        "E" to 600, "F1" to 600, "F2" to 600, "F3" to 600, "F4" to 720, "F5" to 600, "F6" to 720, "F7" to 840,
+        "E" to 1200, "F1" to 600, "F2" to 600, "F3" to 600, "F4" to 720, "F5" to 600, "F6" to 720, "F7" to 840,
         "M1" to 480, "M2" to 480, "M3" to 480, "M4" to 480, "M5" to 480, "M6" to 600, "M7" to 840
     );
-    private val SPEED_STEPS: List<Pair<Double, Double>> = listOf(20.0 to 2.0, 20.0 to 3.5, 10.0 to 4.0, 10.0 to 5.0);
-    private const val SPEED_TAIL: Double = 6.0;
+    private val SPEED_STEPS: List<Pair<Double, Double>> = listOf(20.0 to 2.0, 20.0 to 4.0, 10.0 to 5.0, 10.0 to 6.0);
+    private const val SPEED_TAIL: Double = 7.0;
 
     var MimicDead: Boolean = false
         private set;
@@ -65,15 +81,18 @@ object DungeonScore {
         private set;
     var PrinceSeen: Boolean = false
         private set;
-    var BatDead: Boolean = false
+    var Bats: Int = 0
         private set;
     var Deaths: Int = 0
         private set;
     var InBoss: Boolean = false
         private set;
-    private var WatcherDone: Boolean = false;
+    var WatcherDone: Boolean = false
+        private set;
     private var RoomsAtWatcher: Int = 0;
     private var Active: Boolean = false;
+    @Volatile private var Ezpz: Boolean = false;
+    private var MayorCheckedAt: Long = -MAYOR_REFRESH;
 
     fun Register() {
         ClientReceiveMessageEvents.GAME.register {
@@ -101,19 +120,37 @@ object DungeonScore {
         val Secrets: Double = HypixelUtil.Find(Tab, SECRETS)?.toDoubleOrNull() ?: 0.0;
         val Crypts: Int = Crypts();
         val Entrance: Boolean = Floor == ENTRANCE;
-        val Total: Double = if (Cleared > 0) floor(Completed / (Cleared / 100.0) + ROOM_ROUNDING) else 0.0;
+        val Total: Double = if (Cleared > 0) Math.round(Completed / (Cleared / 100.0)).toDouble() else 0.0;
         val Effective: Int = Completed + ExtraRooms(Completed, Entrance);
         val Share: Double = if (Total > 0.0) Effective / Total else 0.0;
         val Parts: List<Int> = listOf(
             Speed(Elapsed, TIME_LIMITS[Floor] ?: MAX_TIME),
             Explore(Share, Secrets, SECRET_NEEDS[Floor] ?: 1.0),
             Skill(Share),
-            Bonus(Floor, Crypts)
+            Bonus(Floor, Crypts, Secrets)
         );
         if (!Entrance) return Parts.sum();
         return Parts.sumOf {
             Part: Int -> (Part * ENTRANCE_SCALE).roundToInt();
         };
+    }
+
+    fun Secrets(): Double {
+        return HypixelUtil.Find(HypixelUtil.GetTabList(), SECRETS)?.toDoubleOrNull() ?: 0.0;
+    }
+
+    fun SecretsFound(): Int {
+        return HypixelUtil.FindNumber(HypixelUtil.GetTabList(), SECRET_COUNT)?.toInt() ?: 0;
+    }
+
+    fun SecretsTotal(): Int {
+        val Percent: Double = Secrets();
+        val Found: Int = SecretsFound();
+        return if (Percent > 0.0 && Found > 0) Math.round(Found * 100.0 / Percent).toInt() else 0;
+    }
+
+    fun HasMimic(): Boolean {
+        return Dungeon.GetFloor() in MIMIC_FLOORS;
     }
 
     fun Crypts(): Int {
@@ -137,7 +174,7 @@ object DungeonScore {
             Over -= Cap;
         }
         if (Over > 0.0) Lost += Over / SPEED_TAIL;
-        return (MAX_TIME - Lost).toInt().coerceAtLeast(0);
+        return (MAX_TIME - floor(Lost).toInt()).coerceAtLeast(0);
     }
 
     private fun Explore(Share: Double, Secrets: Double, Needed: Double): Int {
@@ -148,15 +185,15 @@ object DungeonScore {
 
     private fun Skill(Share: Double): Int {
         val Rooms: Int = floor(Share * MAX_SKILL).coerceIn(0.0, MAX_SKILL).toInt();
-        val DeathLoss: Int = (Deaths * DEATH_PENALTY - SPIRIT_REFUND).coerceAtLeast(0);
+        val DeathLoss: Int = TotalDeaths() * DEATH_PENALTY;
         return BASE_SKILL + (Rooms - Puzzles() * PUZZLE_PENALTY - DeathLoss).coerceIn(0, MAX_SKILL.toInt());
     }
 
-    private fun Bonus(Floor: String, Crypts: Int): Int {
-        var Bonus: Int = Crypts.coerceAtMost(MAX_CRYPTS);
-        if (MimicDead && Floor in MIMIC_FLOORS) Bonus += MIMIC_BONUS;
+    private fun Bonus(Floor: String, Crypts: Int, Secrets: Double): Int {
+        var Bonus: Int = Crypts.coerceAtMost(MAX_CRYPTS) + if (Ezpz) EZPZ_BONUS else 0;
+        if ((MimicDead || Secrets >= ALL_SECRETS) && Floor in MIMIC_FLOORS) Bonus += MIMIC_BONUS;
         if (PrinceDead) Bonus += PRINCE_BONUS;
-        if (BatDead) Bonus += BAT_BONUS;
+        Bonus += Bats;
         return Bonus;
     }
 
@@ -189,8 +226,11 @@ object DungeonScore {
                 PrinceDead = true;
                 PrinceSeen = true;
             }
-            Text == BAT_KILL -> BatDead = true;
-            Text.startsWith(DEATH_MARK) && !Text.contains(DEFEATED) -> Deaths++;
+            Text == BAT_KILL -> Bats = (Bats + 1).coerceAtMost(MAX_BATS);
+            BAT_CHAT.any {
+                Phrase: String -> Lower.contains(Phrase);
+            } -> Bats = Bats.coerceAtLeast(1);
+            DEATH.containsMatchIn(Text) -> Deaths++;
         }
         val Mimic: Boolean = MIMIC_CHAT.any {
             Phrase: String -> Lower.contains(Phrase);
@@ -202,7 +242,33 @@ object DungeonScore {
         if (Prince) PrinceDead = true;
     }
 
+    fun TotalDeaths(): Int {
+        val Listed: Int = HypixelUtil.FindNumber(HypixelUtil.GetTabList(), TEAM_DEATHS)?.toInt() ?: 0;
+        return maxOf(Deaths, Listed);
+    }
+
+    private fun RefreshMayor() {
+        val Now: Long = System.currentTimeMillis();
+        if (Now - MayorCheckedAt < MAYOR_REFRESH) return;
+        MayorCheckedAt = Now;
+        val Request: HttpRequest = HttpRequest.newBuilder(ELECTION).timeout(Duration.ofSeconds(MAYOR_TIMEOUT)).GET().build();
+        CLIENT.sendAsync(Request, HttpResponse.BodyHandlers.ofString()).thenAccept {
+            Response: HttpResponse<String> -> if (Response.statusCode() == HTTP_OK) Ezpz = HasEzpz(JsonParser.parseString(Response.body()).asJsonObject);
+        }.exceptionally {
+            _: Throwable -> null;
+        };
+    }
+
+    private fun HasEzpz(Root: JsonObject): Boolean {
+        val Mayor: JsonObject = Root.getAsJsonObject("mayor") ?: return false;
+        val Perks: Boolean = Mayor.getAsJsonArray("perks")?.any {
+            Perk: JsonElement -> Perk.asJsonObject.get("name")?.asString == EZPZ;
+        } == true;
+        return Perks || Mayor.getAsJsonObject("minister")?.getAsJsonObject("perk")?.get("name")?.asString == EZPZ;
+    }
+
     private fun Tick() {
+        if (HypixelUtil.IsSkyBlock()) RefreshMayor();
         val Inside: Boolean = Dungeon.IsDungeon();
         if (Inside == Active) return;
         Reset();
@@ -214,7 +280,7 @@ object DungeonScore {
         PrinceDead = false;
         MimicSeen = false;
         PrinceSeen = false;
-        BatDead = false;
+        Bats = 0;
         Deaths = 0;
         InBoss = false;
         WatcherDone = false;

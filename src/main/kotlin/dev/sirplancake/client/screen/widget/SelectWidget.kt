@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ARGB;
 
-class SelectWidget(private val Options: List<String>, Selected: Set<String>, private val Multiple: Boolean = false) : BaseWidget() {
+class SelectWidget(private val Options: List<String>, Selected: Set<String>, private val Multiple: Boolean = false, private val OnChange: (Set<String>) -> Unit = {}) : BaseWidget() {
     companion object {
         const val WIDTH: Int = 180;
         const val HEIGHT: Int = 36;
@@ -87,11 +87,13 @@ class SelectWidget(private val Options: List<String>, Selected: Set<String>, pri
     private fun Choose(Option: String) {
         if (Multiple) {
             if (!Chosen.remove(Option)) Chosen.add(Option);
+            OnChange(Chosen.toSet());
             return;
         }
         Chosen.clear();
         Chosen.add(Option);
         Open = false;
+        OnChange(Chosen.toSet());
     }
 
     private fun Summary(): String {

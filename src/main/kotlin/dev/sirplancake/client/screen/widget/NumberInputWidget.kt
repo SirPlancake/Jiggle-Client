@@ -4,12 +4,12 @@ import com.mojang.blaze3d.platform.cursor.CursorType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.lwjgl.glfw.GLFW;
 
-class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, private val OnCommit: (Int) -> Unit) : BaseWidget() {
+class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, private val Label: (Int) -> String = Int::toString, private val OnCommit: (Int) -> Unit) : BaseWidget() {
     companion object {
         private const val MAX_LENGTH: Int = 4;
     }
 
-    private val Field: InputWidget = InputWidget(Value.toString(), MAX_LENGTH, {
+    private val Field: InputWidget = InputWidget(Label(Value), MAX_LENGTH, {
         Character: Char -> Character.isDigit();
     }, {
         _: String ->
@@ -22,7 +22,7 @@ class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, priv
 
     fun Show(Next: Int) {
         Value = Next;
-        if (!Editing) Field.SetText(Next.toString());
+        if (!Editing) Field.SetText(Label(Next));
     }
 
     override fun IsTyping(): Boolean {
@@ -74,6 +74,6 @@ class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, priv
             Value = Typed;
             OnCommit(Value);
         }
-        Field.SetText(Value.toString());
+        Field.SetText(Label(Value));
     }
 }

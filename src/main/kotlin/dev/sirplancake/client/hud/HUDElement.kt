@@ -18,6 +18,10 @@ interface HUDElement {
 
     fun Draw(Graphics: GuiGraphicsExtractor, Left: Int, Top: Int);
 
+    fun Preview(Graphics: GuiGraphicsExtractor, Left: Int, Top: Int) {
+        Draw(Graphics, Left, Top);
+    }
+
     fun Left(): Int {
         val Width: Int = Minecraft.getInstance().window.width;
         return Clamp((X * Width).roundToInt(), Width - Bounds()[0]);

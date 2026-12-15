@@ -13,34 +13,43 @@ class MenuTooltip {
         private const val OFFSET: Int = 14;
         private const val RADIUS: Int = 5;
         private const val TEXT_HEIGHT: Int = 7;
+        private const val ROW_STEP: Int = 10;
         private const val FADE_RATE: Float = 18.0f;
         private const val FOLLOW_RATE: Float = 24.0f;
         private const val HIDDEN: Float = 0.05f;
     }
 
-    private var Text: String = "";
+    private var Shown: List<String> = listOf();
     private var Opacity: Float = 0.0f;
     private var X: Float = 0.0f;
     private var Y: Float = 0.0f;
     private var LastFrame: Long = System.nanoTime();
 
     fun Draw(Graphics: GuiGraphicsExtractor, Hint: String?, MouseX: Int, MouseY: Int) {
+        Draw(Graphics, if (Hint == null) null else listOf(Hint), MouseX, MouseY);
+    }
+
+    @JvmName("DrawRows")
+    fun Draw(Graphics: GuiGraphicsExtractor, Hint: List<String>?, MouseX: Int, MouseY: Int) {
         val Seconds: Float = AnimationUtil.SecondsSince(LastFrame);
         LastFrame = System.nanoTime();
         val Appearing: Boolean = Opacity < HIDDEN;
         Opacity = AnimationUtil.Approach(Opacity, if (Hint != null) 1.0f else 0.0f, FADE_RATE, Seconds);
-        if (Hint != null) Text = Hint;
-        if (Text.isEmpty()) return;
+        if (Hint != null) Shown = Hint;
+        if (Shown.isEmpty()) return;
 
         val Game: Minecraft = Minecraft.getInstance();
-        val Scale: Float = RenderUtil.TextScale();
         val Padding: Int = RenderUtil.ScalePixels(PADDING);
         val Offset: Int = RenderUtil.ScalePixels(OFFSET);
-        val Width: Int = ((Game.font.width(Text) - 1) * Scale).roundToInt() + Padding * 2;
-        val Height: Int = (TEXT_HEIGHT * Scale).roundToInt() + Padding * 2;
+        val FullHeight: Float = TEXT_HEIGHT + ROW_STEP * (Shown.size - 1.0f);
+        val Scale: Float = minOf(RenderUtil.TextScale(), (Game.window.height - Padding * 2) / FullHeight);
+        val Width: Int = Shown.maxOf {
+            Row: String -> RenderUtil.TextWidth(Row, Scale);
+        } + Padding * 2;
+        val Height: Int = (FullHeight * Scale).roundToInt() + Padding * 2;
         if (Hint != null) {
             val TargetX: Float = (if (MouseX + Offset + Width <= Game.window.width) MouseX + Offset else maxOf(0, MouseX - Offset - Width)).toFloat();
-            val TargetY: Float = (if (MouseY + Offset + Height <= Game.window.height) MouseY + Offset else maxOf(0, MouseY - Offset - Height)).toFloat();
+            val TargetY: Float = minOf(MouseY + Offset, Game.window.height - Height).coerceAtLeast(0).toFloat();
             X = if (Appearing) TargetX else AnimationUtil.Approach(X, TargetX, FOLLOW_RATE, Seconds);
             Y = if (Appearing) TargetY else AnimationUtil.Approach(Y, TargetY, FOLLOW_RATE, Seconds);
         }
@@ -51,7 +60,9 @@ class MenuTooltip {
         Graphics.nextStratum();
         RenderUtil.BeginHighResolution(Graphics);
         RenderUtil.RoundedBox(Graphics, Left, Top, Left + Width, Top + Height, RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(ThemeUtil.BORDER, Opacity), RenderUtil.WithAlpha(ThemeUtil.CARD, Opacity));
-        RenderUtil.CenteredText(Graphics, Game.font, Text, Left + Width / 2.0f, Top + Height / 2.0f, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity));
+        Shown.forEachIndexed {
+            Index: Int, Row: String -> RenderUtil.Text(Graphics, Row, Left + Padding, Top + Padding + (ROW_STEP * Index * Scale).roundToInt(), RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        };
         RenderUtil.EndHighResolution(Graphics);
     }
 }

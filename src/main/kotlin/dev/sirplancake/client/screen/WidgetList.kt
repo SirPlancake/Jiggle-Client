@@ -130,7 +130,7 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
             Open.RenderOverlay(Graphics, X, Y);
             RenderUtil.EndHighResolution(Graphics);
         }
-        val Hint: String? = if (Open == null) WidgetAt(MouseX.toDouble(), MouseY.toDouble())?.Hint else null;
+        val Hint: String? = if (Open == null) WidgetAt(MouseX.toDouble(), MouseY.toDouble())?.Hint ?: DangerHint(MouseX.toDouble(), MouseY.toDouble()) else null;
         Tooltip.Draw(Graphics, Hint, X, Y);
     }
 
@@ -139,7 +139,20 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
         val CenterY: Int = RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0);
         val Inset: Int = if (Cards) RenderUtil.ScalePixels(CARD_PADDING) else 0;
         RenderUtil.Text(Graphics, Row.Label, RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + Inset, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        if (Row.Dangerous) DangerBadge.Draw(Graphics, Row.Badge, DangerBadge.LeftOf(Row.Control.X), CenterY, MouseX, MouseY, Opacity);
         Row.Control.Render(Graphics, MouseX, MouseY);
+    }
+
+    private fun DangerHint(PointX: Double, PointY: Double): String? {
+        if (!Area.Contains(PointX, PointY)) return null;
+        val X: Int = RenderUtil.ToRealPixels(PointX);
+        val Y: Int = RenderUtil.ToRealPixels(PointY);
+        val Over: Boolean = Rows.any {
+            Row: SettingRow ->
+            val CenterY: Int = RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0);
+            Row.Dangerous && DangerBadge.Contains(DangerBadge.LeftOf(Row.Control.X), CenterY, X, Y);
+        };
+        return if (Over) DangerBadge.TEXT else null;
     }
 
     private fun HoverCursor(PointX: Double, PointY: Double): CursorType? {

@@ -14,11 +14,9 @@ import kotlin.math.roundToInt;
 class GUIEditScreen : Screen(Component.literal("Edit GUI")) {
     companion object {
         private const val LEFT_BUTTON: Int = 0;
-        private const val RADIUS: Int = 8;
         private const val GRID_SIZE: Int = 16;
         private const val GRID_OPACITY: Float = 0.05f;
         private const val GRID_DRAG_OPACITY: Float = 0.1f;
-        private const val PLACEHOLDER_OPACITY: Float = 0.85f;
         private const val SIZE_STEP: Int = 5;
     }
 
@@ -90,13 +88,8 @@ class GUIEditScreen : Screen(Component.literal("Edit GUI")) {
         val Left: Int = Element.Left();
         val Top: Int = Element.Top();
         val Bounds: IntArray = Element.Bounds();
-        if (Element.Visible()) Element.Draw(Graphics, Left, Top) else DrawPlaceholder(Graphics, Element.Label, Left, Top, Bounds);
+        if (Element.Visible()) Element.Draw(Graphics, Left, Top) else Element.Preview(Graphics, Left, Top);
         if (Hovered) DrawOutline(Graphics, Left, Top, Left + Bounds[0], Top + Bounds[1]);
-    }
-
-    private fun DrawPlaceholder(Graphics: GuiGraphicsExtractor, Label: String, Left: Int, Top: Int, Bounds: IntArray) {
-        RenderUtil.RoundedBox(Graphics, Left, Top, Left + Bounds[0], Top + Bounds[1], RenderUtil.ScalePixels(RADIUS), ThemeUtil.BORDER, RenderUtil.WithAlpha(ThemeUtil.CARD, PLACEHOLDER_OPACITY));
-        RenderUtil.CenteredText(Graphics, font, Label, Left + Bounds[0] / 2.0f, Top + Bounds[1] / 2.0f, ThemeUtil.MUTED_FOREGROUND);
     }
 
     private fun DrawOutline(Graphics: GuiGraphicsExtractor, Left: Int, Top: Int, Right: Int, Bottom: Int) {

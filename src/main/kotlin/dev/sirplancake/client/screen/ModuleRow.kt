@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.cursor.CursorType;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.widget.IconButtonWidget;
 import dev.sirplancake.client.screen.widget.SwitchWidget;
+import dev.sirplancake.client.screen.widget.Transition;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,6 +17,8 @@ class ModuleRow(private val Module: Module) {
 
     val Label: String = Module.Name;
     val Category: Int = Module.Category;
+    private val Dangerous: Boolean = Module.Dangerous;
+    private val Badge: Transition = Transition();
     var Bounds: Box = Box(0, 0, 0, 0);
     private val Switch: SwitchWidget = SwitchWidget(Module.Enabled) {
         Value: Boolean -> Module.Enabled = Value;
@@ -45,6 +48,7 @@ class ModuleRow(private val Module: Module) {
         Gear.Opacity = Opacity;
         RenderUtil.BeginHighResolution(Graphics);
         RenderUtil.Text(Graphics, Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        if (Dangerous) DangerBadge.Draw(Graphics, Badge, DangerBadge.LeftOf(Gear.X), CenterY, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()), Opacity);
         Gear.Render(Graphics, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()));
         Switch.Render(Graphics, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()));
         RenderUtil.EndHighResolution(Graphics);

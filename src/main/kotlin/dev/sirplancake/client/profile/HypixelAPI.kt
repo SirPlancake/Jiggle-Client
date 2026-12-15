@@ -1,0 +1,182 @@
+package dev.sirplancake.client.profile;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.sirplancake.client.JiggleClient;
+import dev.sirplancake.client.module.misc.other.PersonalViewerModule;
+import dev.sirplancake.client.util.JsonUtil;
+import net.minecraft.client.Minecraft;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.concurrent.ConcurrentHashMap;
+
+object HypixelAPI {
+    private const val PLAYER_URL: String = "https://api.minecraftservices.com/minecraft/profile/lookup/name/";
+    private const val PROFILES_URL: String = "https://api.hypixel.net/v2/skyblock/profiles?uuid=";
+    private const val RANK_URL: String = "https://api.hypixel.net/v2/player?uuid=";
+    private const val MUSEUM_URL: String = "https://api.hypixel.net/v2/skyblock/museum?profile=";
+    private const val ITEMS_URL: String = "https://api.hypixel.net/v2/resources/skyblock/items";
+    private const val PRICES_URL: String = "https://raw.githubusercontent.com/SkyHelperBot/Prices/main/pricesV2.json";
+    private const val SKILLS_URL: String = "https://api.hypixel.net/v2/resources/skyblock/skills";
+    private const val KEY_HEADER: String = "API-Key";
+    private const val RESET_HEADER: String = "RateLimit-Reset";
+    private const val DEFAULT_RESET: String = "60";
+    private const val OK: Int = 200;
+    private const val FORBIDDEN: Int = 403;
+    private const val NOT_FOUND: Int = 404;
+    private const val TOO_MANY: Int = 429;
+    private const val CACHE_MILLIS: Long = 300_000L;
+    private const val PRICE_MILLIS: Long = 900_000L;
+    private val TIMEOUT: Duration = Duration.ofSeconds(15);
+    private val NAME: Regex = Regex("\\w{1,16}");
+    private val HTTP: HttpClient by lazy {
+        HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+    };
+    private val CACHE: MutableMap<String, Cached> = ConcurrentHashMap();
+
+    private class Cached(val Result: PlayerProfiles, val LoadedAt: Long);
+
+    @Volatile
+    private var Tables: List<SkillTable>? = null;
+    @Volatile
+    private var Items: JsonObject? = null;
+    @Volatile
+    private var Calculator: NetworthCalculator? = null;
+    @Volatile
+    private var PricedAt: Long = 0L;
+
+    fun Load(Name: String, OnLoaded: (PlayerProfiles) -> Unit, OnFailed: (String) -> Unit) {
+        Run({
+            Find(Name);
+        }, OnLoaded, OnFailed);
+    }
+
+    fun LoadWorth(Profile: SkyBlockProfile) {
+        if (Profile.Worth != null) return;
+        Profile.WorthProblem = null;
+        Run({
+            Prices().Calculate(Profile.Source, Museum(Profile.Source));
+        }, {
+            Result: Networth -> Profile.Worth = Result;
+        }, {
+            Reason: String -> Profile.WorthProblem = Reason;
+        });
+    }
+
+    private fun <T> Run(Work: () -> T, OnLoaded: (T) -> Unit, OnFailed: (String) -> Unit) {
+        Thread.ofVirtual().name("Jiggle Profile Loader").start {
+            try {
+                val Result: T = Work();
+                Minecraft.getInstance().execute {
+                    OnLoaded(Result);
+                };
+            } catch (Problem: Exception) {
+                val Reason: String = Explain(Problem);
+                Minecraft.getInstance().execute {
+                    OnFailed(Reason);
+                };
+            }
+        };
+    }
+
+    private fun Find(Name: String): PlayerProfiles {
+        val Known: Cached? = CACHE[Name.lowercase()];
+        if (Known != null && System.currentTimeMillis() - Known.LoadedAt < CACHE_MILLIS) return Known.Result;
+        if (!NAME.matches(Name)) throw ProfileProblem("That isn't a valid player name.");
+        if (PersonalViewerModule.Key.Value.isEmpty()) throw ProfileProblem("Add your Hypixel API key in Miscellaneous > Personal Viewer.");
+        val Result: PlayerProfiles = Fetch(Name);
+        CACHE[Name.lowercase()] = Cached(Result, System.currentTimeMillis());
+        return Result;
+    }
+
+    private fun Fetch(Name: String): PlayerProfiles {
+        val Player: JsonObject = FindPlayer(Name);
+        val PlayerID: String = Player.get("id").asString;
+        val PlayerName: String = Player.get("name").asString;
+        val Found: List<SkyBlockProfile> = ProfileParser.Profiles(FindProfiles(PlayerID), PlayerID, Tables ?: LoadTables());
+        if (Found.isEmpty()) throw ProfileProblem(PlayerName + " has no SkyBlock profiles.");
+        return PlayerProfiles(PlayerName, RankColor(PlayerID), Found);
+    }
+
+    private fun FindPlayer(Name: String): JsonObject {
+        val Response: HttpResponse<String> = Send(HttpRequest.newBuilder(URI.create(PLAYER_URL + Name)));
+        if (Response.statusCode() == NOT_FOUND) throw ProfileProblem("No player is called " + Name + ".");
+        if (Response.statusCode() != OK) throw ProfileProblem("Mojang couldn't look up that name right now.");
+        return Parse(Response);
+    }
+
+    private fun FindProfiles(PlayerID: String): JsonObject {
+        return FetchWithKey(PROFILES_URL + PlayerID);
+    }
+
+    private fun FetchWithKey(Address: String): JsonObject {
+        val Response: HttpResponse<String> = Send(HttpRequest.newBuilder(URI.create(Address)).header(KEY_HEADER, PersonalViewerModule.Key.Value));
+        when (Response.statusCode()) {
+            OK -> return Parse(Response);
+            FORBIDDEN -> throw ProfileProblem("Hypixel didn't accept your API key.");
+            TOO_MANY -> throw ProfileProblem("Too many lookups. Try again in " + Response.headers().firstValue(RESET_HEADER).orElse(DEFAULT_RESET) + "s.");
+            else -> throw ProfileProblem("Hypixel's API answered with error " + Response.statusCode() + ".");
+        }
+    }
+
+    private fun RankColor(PlayerID: String): String {
+        return try {
+            NameStyle.RankColor(JsonUtil.Branch(FetchWithKey(RANK_URL + PlayerID), "player") ?: JsonObject());
+        } catch (Problem: Exception) {
+            JiggleClient.LOGGER.warn("Could not load a rank: {}", Problem.toString());
+            NameStyle.NO_RANK;
+        };
+    }
+
+    private fun Museum(Source: WorthSource): JsonObject? {
+        val ProfileID: String = Source.ProfileID ?: return null;
+        return try {
+            JsonUtil.Branch(FetchWithKey(MUSEUM_URL + ProfileID), "members", Source.PlayerID);
+        } catch (Problem: Exception) {
+            JiggleClient.LOGGER.warn("Could not load a museum: {}", Problem.toString());
+            null;
+        };
+    }
+
+    @Synchronized
+    private fun Prices(): NetworthCalculator {
+        val Known: NetworthCalculator? = Calculator;
+        if (Known != null && System.currentTimeMillis() - PricedAt < PRICE_MILLIS) return Known;
+        val ItemList: JsonObject = Items ?: FetchPublic(ITEMS_URL, "Couldn't load the item list from Hypixel.");
+        val Loaded: NetworthCalculator = NetworthCalculator(PriceTable(FetchPublic(PRICES_URL, "Couldn't load the item prices."), ItemList));
+        Items = ItemList;
+        Calculator = Loaded;
+        PricedAt = System.currentTimeMillis();
+        return Loaded;
+    }
+
+    private fun FetchPublic(Address: String, Failure: String): JsonObject {
+        val Response: HttpResponse<String> = Send(HttpRequest.newBuilder(URI.create(Address)));
+        if (Response.statusCode() != OK) throw ProfileProblem(Failure);
+        return Parse(Response);
+    }
+
+    private fun LoadTables(): List<SkillTable> {
+        val Loaded: List<SkillTable> = ProfileParser.Tables(FetchPublic(SKILLS_URL, "Couldn't load the skill levels from Hypixel."));
+        Tables = Loaded;
+        return Loaded;
+    }
+
+    private fun Send(Request: HttpRequest.Builder): HttpResponse<String> {
+        return HTTP.send(Request.timeout(TIMEOUT).header("User-Agent", "Minecraft-Mod").GET().build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private fun Parse(Response: HttpResponse<String>): JsonObject {
+        return JsonParser.parseString(Response.body()).asJsonObject;
+    }
+
+    private fun Explain(Problem: Exception): String {
+        if (Problem is ProfileProblem) return Problem.message ?: "";
+        JiggleClient.LOGGER.warn("Could not load a profile: {}", Problem.toString());
+        return if (Problem is IOException) "Couldn't reach the API. Check your connection." else "Couldn't read that profile.";
+    }
+}

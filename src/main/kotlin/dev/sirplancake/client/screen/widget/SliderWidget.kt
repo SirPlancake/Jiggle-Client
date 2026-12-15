@@ -8,16 +8,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ARGB;
 import kotlin.math.roundToInt;
 
-class SliderWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget() {
+class SliderWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, Label: (Int) -> String = Int::toString, private val OnChange: (Int) -> Unit) : BaseWidget() {
     companion object {
         const val HEIGHT: Int = 28;
         private const val TRACK_HEIGHT: Int = 6;
         private const val THUMB_SIZE: Int = 18;
-        private const val BOX_WIDTH: Int = 52;
+        private const val BOX_WIDTH: Int = 64;
         private const val BOX_GAP: Int = 12;
     }
 
-    private val Number: NumberInputWidget = NumberInputWidget(Minimum, Maximum, Value) {
+    private val Number: NumberInputWidget = NumberInputWidget(Minimum, Maximum, Value, Label) {
         Typed: Int -> Set(Typed);
     };
     private var Dragging: Boolean = false;

@@ -25,7 +25,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.lwjgl.glfw.GLFW;
 
-class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(JiggleClient.NAME)) {
+class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = false) : Screen(Component.literal(JiggleClient.NAME)) {
     companion object {
         private const val CANVAS_WIDTH: Int = 990;
         private const val CANVAS_HEIGHT: Int = 576;
@@ -39,10 +39,9 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         private const val TITLE_CENTER: Float = 0.32f;
         private const val VERSION_CENTER: Float = 0.88f;
         private const val VERSION_SHRINK: Float = 0.8f;
-        private const val DEMO: Int = 3;
         private const val MODULE_COLUMNS: Int = 2;
         private const val PAGE_SHARE: Float = 0.8f;
-        private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Automation", "Misc"), Module.MISCELLANEOUS to listOf("Automation"));
+        private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Other"), Module.FISHING to listOf("Other"), Module.MISCELLANEOUS to listOf("Rendering", "Automation", "Other"));
         private const val HOVER_RATE: Float = 16.0f;
         private const val SEARCH_TEXT: String = "Search";
         private const val EMPTY_TEXT: String = "There are no settings here yet.";
@@ -56,7 +55,7 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         private var Selected: Int = 0;
     }
 
-    private val Items: List<SidebarItem> = listOf(SidebarItem("Dungeons", "castle"), SidebarItem("Slayers", "swords"), SidebarItem("Miscellaneous", "grid"), SidebarItem("Demo UI", "puzzle"));
+    private val Items: List<SidebarItem> = if (ShowDemo) listOf(SidebarItem("Demo UI", "puzzle")) else listOf(SidebarItem("Dungeons", "castle"), SidebarItem("Fishing", "fish"), SidebarItem("Miscellaneous", "grid"));
     private val EditButton: SidebarItem = SidebarItem("Edit GUI", "move", true);
     private val Demo: TabPanel = TabPanel(DemoRows.Create {
         Next: SettingsPage -> ShowPage(Next);
@@ -133,7 +132,7 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         DrawTitle(Graphics);
         val Hovered: SidebarItem? = ItemAt(MouseX.toDouble(), MouseY.toDouble());
         Items.forEachIndexed {
-            Index: Int, Item: SidebarItem -> Item.Draw(Graphics, Item == Hovered, Index == Selected && Query.isBlank(), Opacity);
+            Index: Int, Item: SidebarItem -> Item.Draw(Graphics, Item == Hovered, Index == Current() && Query.isBlank(), Opacity);
         };
         val OverEdit: Boolean = EditButton.Bounds.Contains(MouseX.toDouble(), MouseY.toDouble());
         EditButton.Draw(Graphics, OverEdit, false, Opacity);
@@ -206,7 +205,7 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         }
         val Pressed: SidebarItem? = ItemAt(Event.x(), Event.y());
         if (Event.button() == 0 && Pressed != null) {
-            Selected = Items.indexOf(Pressed);
+            if (!ShowDemo) Selected = Items.indexOf(Pressed);
             SearchField.SetText("");
             SearchField.Focused = false;
             Query = "";
@@ -296,7 +295,11 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
 
     private fun Panel(): TabPanel? {
         if (Query.isNotBlank()) return null;
-        return if (Selected == DEMO) Demo else Panels[Selected];
+        return if (ShowDemo) Demo else Panels[Selected];
+    }
+
+    private fun Current(): Int {
+        return if (ShowDemo) 0 else Selected;
     }
 
     private fun BuildPanels(): Map<Int, TabPanel> {
@@ -319,7 +322,9 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         }) {
             ShowPage(SettingsPage(Module.Name, Module.Settings()));
         };
-        return SettingRow.Fixed(Module.Name, Widget, ModuleWidget.WIDTH, ModuleWidget.HEIGHT);
+        val Row: SettingRow = SettingRow.Fixed(Module.Name, Widget, ModuleWidget.WIDTH, ModuleWidget.HEIGHT);
+        Row.Dangerous = Module.Dangerous;
+        return Row;
     }
 
     private fun ItemAt(PointX: Double, PointY: Double): SidebarItem? {
@@ -334,7 +339,7 @@ class ConfigScreen(private val Parent: Screen?) : Screen(Component.literal(Jiggl
         val Height: Int = ToGuiPixels(SEARCH_HEIGHT);
         Panels = BuildPanels();
         Shown = if (Wanted.isEmpty()) listOf() else ModuleManager.MODULES.map(::ModuleRow).filter {
-            Row: ModuleRow -> Row.Matches(Wanted) || Items[Row.Category].Name.contains(Wanted, true);
+            Row: ModuleRow -> Row.Matches(Wanted) || Items.getOrNull(Row.Category)?.Name?.contains(Wanted, true) == true;
         };
         Shown.forEachIndexed {
             Index: Int, Row: ModuleRow -> Row.Bounds = Box(Main.Left + Gap, Main.Top + Gap + (Height + Gap / 2) * Index, Main.Width - Gap * 2, Height);

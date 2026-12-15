@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import kotlin.math.roundToInt;
 
 object RenderUtil {
@@ -16,6 +17,8 @@ object RenderUtil {
     private const val SAMPLES: Int = 4;
     private const val HEIGHT_PER_SCALE: Float = 540.0f;
     private const val WIDTH_PER_SCALE: Float = 960.0f;
+    private const val ITEM_SIZE: Float = 16.0f;
+    private const val ITEM_OPACITY: Float = 0.5f;
     private const val CONTENT_SCALE: Float = 1.2f;
     private val CIRCLES: MutableMap<Int, Identifier> = HashMap();
     private val ICONS: MutableMap<String, Identifier> = HashMap();
@@ -99,6 +102,15 @@ object RenderUtil {
 
     fun TextHeight(Scale: Float): Int {
         return (CAP_HEIGHT * Scale).roundToInt();
+    }
+
+    fun Item(Graphics: GuiGraphicsExtractor, Stack: ItemStack, Left: Int, Top: Int, Size: Int, Opacity: Float) {
+        if (Opacity < ITEM_OPACITY) return;
+        Graphics.pose().pushMatrix();
+        Graphics.pose().translate(Left.toFloat(), Top.toFloat());
+        Graphics.pose().scale(Size / ITEM_SIZE, Size / ITEM_SIZE);
+        Graphics.item(Stack, 0, 0);
+        Graphics.pose().popMatrix();
     }
 
     fun Icon(Graphics: GuiGraphicsExtractor, Name: String, Left: Int, Top: Int, Width: Int, Height: Int, BaseSize: Int, Color: Int) {

@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 object HUDManager {
-    val ELEMENTS: List<HUDElement> = listOf();
+    val ELEMENTS: List<HUDElement> = listOf(DungeonScoreHUD);
 
     fun Register() {
         for (Element: HUDElement in ELEMENTS) {

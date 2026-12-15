@@ -10,6 +10,7 @@ import dev.sirplancake.client.hud.HUDElement;
 import dev.sirplancake.client.hud.HUDManager;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.module.ModuleManager;
+import dev.sirplancake.client.module.misc.other.PersonalViewerModule;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -25,12 +26,14 @@ object ConfigManager {
     private const val Y: String = "y";
     private const val SIZE: String = "size";
     private val FILE: Path = FabricLoader.getInstance().configDir.resolve(JiggleClient.MOD_ID + ".json");
+    private val OLD_KEY_FILE: Path = FILE.resolveSibling(JiggleClient.MOD_ID + "-api-key.txt");
     private val GSON: Gson = GsonBuilder().setPrettyPrinting().create();
     private var Saved: String = "";
 
     fun Register() {
         Load();
         Saved = Snapshot();
+        MoveOldKey();
         ClientTickEvents.END_CLIENT_TICK.register {
             _: Minecraft -> SaveIfChanged();
         };
@@ -48,6 +51,18 @@ object ConfigManager {
             };
         } catch (Problem: Exception) {
             JiggleClient.LOGGER.warn("Could not load the config", Problem);
+        }
+    }
+
+    private fun MoveOldKey() {
+        if (!Files.exists(OLD_KEY_FILE)) return;
+        try {
+            if (PersonalViewerModule.Key.Value.isEmpty()) PersonalViewerModule.Key.Value = Files.readString(OLD_KEY_FILE).trim();
+            Saved = "";
+            SaveIfChanged();
+            if (Files.readString(FILE) == Saved) Files.delete(OLD_KEY_FILE);
+        } catch (Problem: Exception) {
+            JiggleClient.LOGGER.warn("Could not move the API key into the config", Problem);
         }
     }
 
@@ -85,18 +100,26 @@ object ConfigManager {
         Data.get(ENABLED)?.let {
             Value: JsonElement -> Module.Enabled = Value.asBoolean;
         };
-        Module.Stored.forEach {
+        ReadSettings(Module.Stored, Data);
+    }
+
+    private fun ReadSettings(Options: List<Setting<*>>, Data: JsonObject) {
+        Options.forEach {
             Stored: Setting<*> -> Data.get(Stored.Key)?.let(Stored::Read);
         };
+    }
+
+    private fun WriteSettings(Options: List<Setting<*>>, Data: JsonObject): JsonObject {
+        Options.forEach {
+            Stored: Setting<*> -> Data.add(Stored.Key, Stored.Write());
+        };
+        return Data;
     }
 
     private fun WriteModule(Module: Module): JsonObject {
         val Data: JsonObject = JsonObject();
         Data.addProperty(ENABLED, Module.Enabled);
-        Module.Stored.forEach {
-            Stored: Setting<*> -> Data.add(Stored.Key, Stored.Write());
-        };
-        return Data;
+        return WriteSettings(Module.Stored, Data);
     }
 
     private fun ReadElement(Element: HUDElement, Data: JsonObject?) {

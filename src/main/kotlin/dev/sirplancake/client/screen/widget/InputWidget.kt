@@ -17,10 +17,12 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         private const val RADIUS: Int = 6;
         private const val PADDING: Int = 10;
         private const val BLINK_MILLISECONDS: Long = 500;
+        private const val DOT: String = "•";
     }
 
     var Centered: Boolean = false;
     var Framed: Boolean = true;
+    var Hidden: Boolean = false;
     var Placeholder: String = "";
     private val Highlight: Transition = Transition();
     private var Caret: Int = Value.length;
@@ -55,7 +57,7 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         Graphics.enableScissor(X + Inset, Y, X + Width - Inset, Y + Height);
         if (HasSelection()) Graphics.fill(PositionOf(SelectionStart()), TextY - Scale.roundToInt() * 2, PositionOf(SelectionEnd()), TextY + RenderUtil.TextHeight(Scale) + Scale.roundToInt() * 2, Fade(ThemeUtil.ACCENT));
         if (Value.isEmpty()) RenderUtil.Text(Graphics, Placeholder, TextX, TextY, Fade(ThemeUtil.MUTED_FOREGROUND), Scale);
-        RenderUtil.Text(Graphics, Value, TextX, TextY, Fade(ThemeUtil.FOREGROUND), Scale);
+        RenderUtil.Text(Graphics, Shown(), TextX, TextY, Fade(ThemeUtil.FOREGROUND), Scale);
         if (Focused && !HasSelection() && System.currentTimeMillis() / BLINK_MILLISECONDS % 2 == 0L) {
             val CaretX: Int = PositionOf(Caret);
             Graphics.fill(CaretX, TextY - Scale.roundToInt(), CaretX + maxOf(1, (Scale / 2).roundToInt()), TextY + RenderUtil.TextHeight(Scale) + Scale.roundToInt(), Fade(ThemeUtil.FOREGROUND));
@@ -95,6 +97,10 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         }
     }
 
+    private fun Shown(): String {
+        return if (Hidden) DOT.repeat(Value.length) else Value;
+    }
+
     private fun PressShortcut(Key: Int) {
         val Clipboard: KeyboardHandler = Minecraft.getInstance().keyboardHandler;
         val Chosen: String = Value.substring(SelectionStart(), SelectionEnd());
@@ -103,8 +109,8 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
                 Anchor = 0;
                 Caret = Value.length;
             }
-            GLFW.GLFW_KEY_C -> if (HasSelection()) Clipboard.clipboard = Chosen;
-            GLFW.GLFW_KEY_X -> if (HasSelection()) {
+            GLFW.GLFW_KEY_C -> if (HasSelection() && !Hidden) Clipboard.clipboard = Chosen;
+            GLFW.GLFW_KEY_X -> if (HasSelection() && !Hidden) {
                 Clipboard.clipboard = Chosen;
                 Replace("");
             }
@@ -153,19 +159,19 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
     }
 
     private fun PositionOf(Index: Int): Int {
-        return TextLeft() + RenderUtil.TextWidth(Value.substring(0, Index), RenderUtil.TextScale());
+        return TextLeft() + RenderUtil.TextWidth(Shown().substring(0, Index), RenderUtil.TextScale());
     }
 
     private fun TextLeft(): Int {
-        return if (Centered) X + (Width - RenderUtil.TextWidth(Value, RenderUtil.TextScale())) / 2 else X + RenderUtil.ScalePixels(PADDING) - Offset;
+        return if (Centered) X + (Width - RenderUtil.TextWidth(Shown(), RenderUtil.TextScale())) / 2 else X + RenderUtil.ScalePixels(PADDING) - Offset;
     }
 
     private fun FollowCaret() {
         val Scale: Float = RenderUtil.TextScale();
         val View: Int = Width - RenderUtil.ScalePixels(PADDING) * 2;
-        val CaretX: Int = RenderUtil.TextWidth(Value.substring(0, Caret), Scale);
+        val CaretX: Int = RenderUtil.TextWidth(Shown().substring(0, Caret), Scale);
         if (CaretX - Offset > View) Offset = CaretX - View;
         if (CaretX < Offset) Offset = CaretX;
-        Offset = Offset.coerceIn(0, maxOf(0, RenderUtil.TextWidth(Value, Scale) - View));
+        Offset = Offset.coerceIn(0, maxOf(0, RenderUtil.TextWidth(Shown(), Scale) - View));
     }
 }
