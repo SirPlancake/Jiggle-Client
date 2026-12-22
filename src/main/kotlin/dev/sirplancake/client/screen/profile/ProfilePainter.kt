@@ -1,0 +1,197 @@
+package dev.sirplancake.client.screen.profile;
+
+import dev.sirplancake.client.profile.LevelProgress;
+import dev.sirplancake.client.profile.NameStyle;
+import dev.sirplancake.client.util.NumberUtil;
+import dev.sirplancake.client.util.RainbowUtil;
+import dev.sirplancake.client.util.RenderUtil;
+import dev.sirplancake.client.util.ThemeUtil;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.item.ItemStack;
+import kotlin.math.roundToInt;
+
+class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Left: Int, private val Top: Int, val Width: Int, val Height: Int, private val Opacity: Float, val Player: PlayerFigure, private val MouseX: Int, private val MouseY: Int) {
+    companion object {
+        const val GAP: Int = 10;
+        const val PADDING: Int = 14;
+        const val SMALL: Float = 0.8f;
+        const val GOLD: Int = 0xFFEAB308.toInt();
+        const val HIDDEN: String = "Hidden";
+        private const val HIDDEN_ICON: Int = 26;
+        private const val HIDDEN_SIZE: Float = 1.3f;
+        private const val HEADING_HEIGHT: Int = 36;
+        private const val RADIUS: Int = 6;
+        private const val BAR_HEIGHT: Int = 8;
+        private const val MARKER_WIDTH: Int = 4;
+        private const val MARKER_HEIGHT: Int = 16;
+        private const val ICON_SIZE: Int = 28;
+        private const val COMPACT_ICON: Int = 28;
+        private const val COMPACT_SPACE: Int = 38;
+        private const val COMPACT_NAME: Int = 7;
+        private const val COMPACT_BAR: Int = 9;
+        private const val SLOT_ICON: Int = 34;
+        private const val SLOT_EDGE: Int = 5;
+        private const val SLOT_TINT: Float = 0.55f;
+        private const val FIGURE_OPACITY: Float = 0.5f;
+        private const val ELLIPSIS: String = "...";
+    }
+
+    private val Unit: Float = RenderUtil.TextScale() / 2.0f;
+    var Hint: List<String>? = null
+        private set;
+    var Picked: (() -> WorthModal)? = null
+        private set;
+
+    fun Text(Shown: String, X: Int, CenterY: Int, Color: Int = ThemeUtil.FOREGROUND, Size: Float = 1.0f) {
+        val Scale: Float = RenderUtil.TextScale() * Size;
+        RenderUtil.Text(Graphics, Shown, RealX(X), RealY(CenterY) - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(Color, Opacity), Scale);
+    }
+
+    fun TextRight(Shown: String, Right: Int, CenterY: Int, Color: Int = ThemeUtil.FOREGROUND, Size: Float = 1.0f) {
+        Text(Shown, Right - TextWidth(Shown, Size), CenterY, Color, Size);
+    }
+
+    fun Rainbow(Shown: String, X: Int, CenterY: Int, Size: Float = 1.0f) {
+        val Scale: Float = RenderUtil.TextScale() * Size;
+        RainbowUtil.Text(Graphics, Shown, RealX(X), RealY(CenterY) - RenderUtil.TextHeight(Scale) / 2, Opacity, Scale);
+    }
+
+    fun Share(X: Int, CenterY: Int, BarWidth: Int, Part: Double) {
+        val Done: Int = (BarWidth * Part).roundToInt().coerceIn(BAR_HEIGHT, BarWidth);
+        Fill(X, CenterY - BAR_HEIGHT / 2, BarWidth, BAR_HEIGHT, BAR_HEIGHT / 2, ThemeUtil.BORDER);
+        RainbowBar(X, CenterY, Done);
+    }
+
+    fun TextWidth(Shown: String, Size: Float = 1.0f): Int {
+        return (RenderUtil.TextWidth(Shown, RenderUtil.TextScale() * Size) / Unit).roundToInt();
+    }
+
+    fun Fit(Shown: String, Space: Int, Size: Float = 1.0f): String {
+        if (TextWidth(Shown, Size) <= Space) return Shown;
+        val Kept: Int = (Shown.length downTo 1).firstOrNull {
+            Length: Int -> TextWidth(Shown.take(Length).trimEnd() + ELLIPSIS, Size) <= Space;
+        } ?: 0;
+        return Shown.take(Kept).trimEnd() + ELLIPSIS;
+    }
+
+    fun Card(X: Int, Y: Int, CardWidth: Int, Height: Int) {
+        RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + CardWidth), RealY(Y + Height), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(ThemeUtil.BORDER, Opacity), RenderUtil.WithAlpha(ThemeUtil.CARD, Opacity));
+    }
+
+    fun Fill(X: Int, Y: Int, FillWidth: Int, Height: Int, Radius: Int, Color: Int) {
+        RenderUtil.RoundedFill(Graphics, RealX(X), RealY(Y), RealX(X + FillWidth), RealY(Y + Height), RenderUtil.ScalePixels(Radius), RenderUtil.WithAlpha(Color, Opacity));
+    }
+
+    fun Heading(Shown: String, Y: Int): Int {
+        val CenterY: Int = Y + HEADING_HEIGHT / 2;
+        Fill(0, CenterY - MARKER_HEIGHT / 2, MARKER_WIDTH, MARKER_HEIGHT, MARKER_WIDTH / 2, ThemeUtil.RING);
+        Text(Shown, MARKER_WIDTH + GAP, CenterY);
+        return Y + HEADING_HEIGHT;
+    }
+
+    fun <T> Grid(Values: List<T>, Columns: Int, Height: Int, Y: Int, DrawCell: (T, Int, Int, Int) -> kotlin.Unit): Int {
+        Values.forEachIndexed {
+            Index: Int, Value: T ->
+            val Column: Int = Index % Columns;
+            val CellLeft: Int = (Width + GAP) * Column / Columns;
+            DrawCell(Value, CellLeft, Y + (Height + GAP) * (Index / Columns), (Width + GAP) * (Column + 1) / Columns - GAP - CellLeft);
+        };
+        return Y + (Height + GAP) * ((Values.size + Columns - 1) / Columns);
+    }
+
+    fun LevelText(Shown: String, Right: Int, CenterY: Int, Progress: LevelProgress) {
+        if (Progress.Complete) {
+            Rainbow(Shown, Right - TextWidth(Shown), CenterY);
+            return;
+        }
+        TextRight(Shown, Right, CenterY, if (Progress.Maxed) GOLD else ThemeUtil.FOREGROUND);
+    }
+
+    private fun RainbowBar(X: Int, CenterY: Int, BarWidth: Int) {
+        val BarTop: Int = CenterY - BAR_HEIGHT / 2;
+        RainbowUtil.Bar(Graphics, RealX(X), RealY(BarTop), RealX(X + BarWidth), RealY(BarTop + BAR_HEIGHT), Opacity);
+    }
+
+    private fun Bar(X: Int, CenterY: Int, BarWidth: Int, Progress: LevelProgress) {
+        if (Progress.Complete) {
+            RainbowBar(X, CenterY, BarWidth);
+            return;
+        }
+        val BarTop: Int = CenterY - BAR_HEIGHT / 2;
+        val Done: Int = (BarWidth * Progress.Share).roundToInt();
+        Fill(X, BarTop, BarWidth, BAR_HEIGHT, BAR_HEIGHT / 2, ThemeUtil.BORDER);
+        if (Done > 0) Fill(X, BarTop, maxOf(Done, BAR_HEIGHT), BAR_HEIGHT, BAR_HEIGHT / 2, if (Progress.Maxed) GOLD else ThemeUtil.RING);
+    }
+
+    fun Item(Stack: ItemStack, X: Int, Y: Int, Size: Int = ICON_SIZE) {
+        RenderUtil.Item(Graphics, Stack, RealX(X), RealY(Y), RenderUtil.ScalePixels(Size), Opacity);
+    }
+
+    fun PlayerTitle(Level: Int?): String {
+        return if (Level == null) Player.RankColor + Player.Name else NameStyle.Title(Level, Player.RankColor, Player.Name);
+    }
+
+    fun Hidden(X: Int, Y: Int, AreaWidth: Int, Height: Int) {
+        val Left: Int = X + (AreaWidth - HIDDEN_ICON - GAP - TextWidth(HIDDEN, HIDDEN_SIZE)) / 2;
+        val CenterY: Int = Y + Height / 2;
+        val Box: Int = RenderUtil.ScalePixels(HIDDEN_ICON);
+        Card(X, Y, AreaWidth, Height);
+        RenderUtil.Icon(Graphics, "warning", RealX(Left), RealY(CenterY) - Box / 2, Box, Box, HIDDEN_ICON, RenderUtil.WithAlpha(GOLD, Opacity));
+        Text(HIDDEN, Left + HIDDEN_ICON + GAP, CenterY, ThemeUtil.MUTED_FOREGROUND, HIDDEN_SIZE);
+    }
+
+    fun Figure(X: Int, Y: Int, FigureWidth: Int, Height: Int) {
+        if (Opacity < FIGURE_OPACITY) return;
+        val Scale: Int = Minecraft.getInstance().window.guiScale;
+        RenderUtil.EndHighResolution(Graphics);
+        Player.Draw(Graphics, RealX(X) / Scale, RealY(Y) / Scale, (FigureWidth * Unit / Scale).toInt(), (Height * Unit / Scale).toInt());
+        RenderUtil.BeginHighResolution(Graphics);
+    }
+
+    fun Compact(Name: String, Icon: ItemStack, Experience: Double, Progress: LevelProgress, X: Int, Y: Int, RowWidth: Int, Height: Int) {
+        val Inner: Int = X + COMPACT_SPACE;
+        val Right: Int = X + RowWidth;
+        val Level: String = Progress.Level.toString();
+        val NameY: Int = Y + Height / 2 - COMPACT_NAME;
+        Item(Icon, X, Y + (Height - COMPACT_ICON) / 2, COMPACT_ICON);
+        Text(Name, Inner, NameY);
+        LevelText(Level, Right, NameY, Progress);
+        Bar(Inner, Y + Height / 2 + COMPACT_BAR, Right - Inner, Progress);
+        if (Hovered(X, Y, RowWidth, Height)) Hint = listOf(Detail(Experience, Progress));
+    }
+
+    fun Slot(Stack: ItemStack, Count: Int, Color: Int, X: Int, Y: Int, Size: Int, Open: () -> WorthModal, Rows: () -> List<String>) {
+        val Over: Boolean = Hovered(X, Y, Size, Size);
+        val Inset: Int = (Size - SLOT_ICON) / 2;
+        val Border: Int = ARGB.srgbLerp(if (Over) 1.0f else SLOT_TINT, ThemeUtil.BORDER, Color);
+        RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + Size), RealY(Y + Size), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(if (Over) ThemeUtil.HOVER_SURFACE else ThemeUtil.CARD, Opacity));
+        Item(Stack, X + Inset, Y + Inset, SLOT_ICON);
+        if (Count > 1) TextRight(NumberUtil.Compact(Count), X + Size - SLOT_EDGE, Y + Size - SLOT_EDGE * 2, ThemeUtil.FOREGROUND, SMALL);
+        if (!Over) return;
+        Hint = Rows();
+        Picked = Open;
+    }
+
+    fun Explain(X: Int, Y: Int, AreaWidth: Int, Height: Int, Rows: () -> List<String>) {
+        if (Hovered(X, Y, AreaWidth, Height)) Hint = Rows();
+    }
+
+    private fun Hovered(X: Int, Y: Int, AreaWidth: Int, Height: Int): Boolean {
+        return MouseX >= RealX(X) && MouseX < RealX(X + AreaWidth) && MouseY >= RealY(Y) && MouseY < RealY(Y + Height);
+    }
+
+    private fun Detail(Experience: Double, Progress: LevelProgress): String {
+        if (Progress.Maxed) return NumberUtil.Short(Experience) + " XP";
+        return NumberUtil.Short(Progress.Current) + " / " + NumberUtil.Short(Progress.Needed) + " XP";
+    }
+
+    private fun RealX(X: Int): Int {
+        return Left + (X * Unit).roundToInt();
+    }
+
+    private fun RealY(Y: Int): Int {
+        return Top + (Y * Unit).roundToInt();
+    }
+}

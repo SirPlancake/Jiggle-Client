@@ -1,0 +1,34 @@
+# Changelog
+
+## Next
+
+## 1.0.0
+
+The first release of Jiggle Client, for Minecraft 26.2, 26.3 and 26.4. Every feature is off until you turn it on.
+
+### Dungeons
+
+- Solvers for Tic Tac Toe, Three Weirdos, Boulder, Ice Fill, Ice Path, Water Board, Higher or Lower, Creeper Beams, Quiz and Teleport Maze
+- Terminal Solver for all six Floor 7 terminals
+- Simon Says, Lights Device and Arrow Align solvers
+- Dungeon Map with the blood route, secrets, your team and the score
+- Starred Mob, Entity, Door and Spirit ESP, plus Terminal Waypoints and Fuck Diorite
+- Chat messages for score, crypts, the Prince, the Mimic, leaps, Spirit Bears and Melody
+- Auto Terminals, Auto Loadout and Auto Close Chests
+
+### Mining
+
+- Powder Chest ESP and Titanium ESP
+
+### Miscellaneous
+
+- Auto Experiments, Museum Crafter and Auto Clicker
+- Arrow Tracer, Hide Players, Hide Potion UI and Enchant List
+- Personal Viewer and Lag Detector
+
+### Updating
+
+- `/jc update` downloads the latest version for your Minecraft and installs it when you close the game
+- A chat message tells you when a new version is out
+
+Anything that clicks or plays for you carries a higher risk of a ban.

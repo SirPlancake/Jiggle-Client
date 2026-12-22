@@ -1,0 +1,130 @@
+name: Build & Release
+run-name: Build & Release (${{ inputs.bump }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        default: Patch
+        options:
+          - Patch
+          - Minor
+          - Major
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Set the version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          Current=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          if ! [[ "$Current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::mod_version is '$Current', expected something like 1.0.0."
+            exit 1
+          fi
+          Next="$Current"
+          if [ -n "$(git tag --list 'v*')" ]; then
+            IFS=. read -r Major Minor Patch <<< "$Current"
+            case "$BUMP" in
+              Major) Next="$((Major + 1)).0.0" ;;
+              Minor) Next="$Major.$((Minor + 1)).0" ;;
+              *) Next="$Major.$Minor.$((Patch + 1))" ;;
+            esac
+          fi
+          if git rev-parse -q --verify "refs/tags/v$Next" > /dev/null; then
+            echo "::error::v$Next already exists."
+            exit 1
+          fi
+          sed -i "s/^mod_version=.*/mod_version=$Next/" gradle.properties
+          echo "number=$Next" >> "$GITHUB_OUTPUT"
+          echo "minecraft=$(ls versions/*/gradle.properties | xargs -n 1 dirname | xargs -n 1 basename | sort -V | xargs)" >> "$GITHUB_OUTPUT"
+
+      - name: Write the release notes
+        env:
+          VERSION: ${{ steps.version.outputs.number }}
+          MINECRAFT: ${{ steps.version.outputs.minecraft }}
+        run: |
+          Section() {
+            awk -v Title="## $1" '{ sub(/\r$/, "") } $0 == Title { Found = 1; next } /^## / { Found = 0 } Found' CHANGELOG.md
+          }
+          Notes=$(Section "$VERSION")
+          if [ -z "$Notes" ]; then
+            Notes=$(Section "Next")
+            if [ -z "$(echo "$Notes" | tr -d '[:space:]')" ]; then Notes="- Small fixes and improvements"; fi
+            awk -v Version="$VERSION" -v Notes="$Notes" '{ sub(/\r$/, "") } /^## / { Skip = 0 } $0 == "## Next" { print "## Next\n\n## " Version "\n"; Text = Notes; sub(/^\n+/, "", Text); print Text "\n"; Skip = 1; next } !Skip' CHANGELOG.md > CHANGELOG.new
+            mv CHANGELOG.new CHANGELOG.md
+          fi
+          {
+            echo "## What's new"
+            echo "$Notes"
+            echo
+            echo "## Installing"
+            echo
+            echo "Download the jar that matches your Minecraft version:"
+            echo
+            for Line in $MINECRAFT; do echo "- Minecraft $Line: \`JiggleClient-$VERSION+$Line.jar\`"; done
+            echo
+            echo "You also need Java 25, Fabric Loader, [Fabric API](https://modrinth.com/mod/fabric-api) and [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)."
+            echo
+            echo "Put the jar in your \`mods\` folder. If you already have Jiggle Client, type \`/jc update\` in game, then close the game to install it."
+          } > "$RUNNER_TEMP/notes.md"
+
+      - name: Build
+        run: bash ./gradlew build --no-daemon --console=plain
+
+      - name: Save the version
+        env:
+          VERSION: ${{ steps.version.outputs.number }}
+          MINECRAFT: ${{ steps.version.outputs.minecraft }}
+        run: |
+          mkdir -p build/release
+          Oldest=${MINECRAFT%% *}
+          Builds="{}"
+          for Line in $MINECRAFT; do
+            Jar="JiggleClient-$VERSION+$Line.jar"
+            cp "build/libs/$Jar" build/release/
+            Hash=$(sha256sum "build/release/$Jar" | cut -d ' ' -f 1)
+            Builds=$(jq -c --arg Line "$Line" --arg File "$Jar" --arg Hash "$Hash" '.[$Line] = {file: $File, sha256: $Hash}' <<< "$Builds")
+          done
+          jq -n --arg Version "$VERSION" --arg Oldest "$Oldest" --argjson Builds "$Builds" '{version: $Version} + $Builds[$Oldest] + {builds: $Builds}' > build/release/update.json
+          cat build/release/update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradle.properties CHANGELOG.md
+          git diff --cached --quiet || git commit -m "Release v$VERSION"
+          git push origin HEAD:main
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          gh release create "v$VERSION" build/release/* \
+            --target "$(git rev-parse HEAD)" \
+            --title "Jiggle Client v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"

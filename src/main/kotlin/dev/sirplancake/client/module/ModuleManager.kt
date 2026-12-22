@@ -1,0 +1,54 @@
+package dev.sirplancake.client.module;
+
+import dev.sirplancake.client.module.dungeons.automation.AutoCloseChestsModule;
+import dev.sirplancake.client.module.dungeons.automation.AutoLoadoutModule;
+import dev.sirplancake.client.module.dungeons.automation.AutoTerminalsModule;
+import dev.sirplancake.client.module.dungeons.esp.DoorESPModule;
+import dev.sirplancake.client.module.dungeons.esp.EntityESPModule;
+import dev.sirplancake.client.module.dungeons.esp.StarredMobESPModule;
+import dev.sirplancake.client.module.dungeons.solver.TerminalSolverModule;
+import dev.sirplancake.client.module.mining.render.PowderChestESPModule;
+import dev.sirplancake.client.module.mining.render.TitaniumHighlightModule;
+import dev.sirplancake.client.module.misc.automation.AutoClickerModule;
+import dev.sirplancake.client.module.dungeons.message.BearMessageModule;
+import dev.sirplancake.client.module.dungeons.message.CryptsMessageModule;
+import dev.sirplancake.client.module.dungeons.message.LeapMessageModule;
+import dev.sirplancake.client.module.dungeons.message.MelodyMessageModule;
+import dev.sirplancake.client.module.dungeons.message.MimicMessageModule;
+import dev.sirplancake.client.module.dungeons.message.PrinceMessageModule;
+import dev.sirplancake.client.module.dungeons.message.ScoreMessageModule;
+import dev.sirplancake.client.module.dungeons.misc.DungeonMapModule;
+import dev.sirplancake.client.module.dungeons.misc.FuckDioriteModule;
+import dev.sirplancake.client.module.dungeons.misc.SpiritESPModule;
+import dev.sirplancake.client.module.dungeons.misc.TerminalWaypointsModule;
+import dev.sirplancake.client.module.dungeons.solver.ArrowAlignModule;
+import dev.sirplancake.client.module.dungeons.solver.BlazeModule;
+import dev.sirplancake.client.module.dungeons.solver.BoulderModule;
+import dev.sirplancake.client.module.dungeons.solver.CreeperBeamsModule;
+import dev.sirplancake.client.module.dungeons.solver.IceFillModule;
+import dev.sirplancake.client.module.dungeons.solver.IcePathModule;
+import dev.sirplancake.client.module.dungeons.solver.LightsDeviceModule;
+import dev.sirplancake.client.module.dungeons.solver.QuizModule;
+import dev.sirplancake.client.module.dungeons.solver.SimonSaysModule;
+import dev.sirplancake.client.module.dungeons.solver.TeleportMazeModule;
+import dev.sirplancake.client.module.dungeons.solver.ThreeWeirdosModule;
+import dev.sirplancake.client.module.dungeons.solver.TicTacToeModule;
+import dev.sirplancake.client.module.dungeons.solver.WaterBoardModule;
+import dev.sirplancake.client.module.misc.automation.AutoExperimentsModule;
+import dev.sirplancake.client.module.misc.automation.MuseumCrafterModule;
+import dev.sirplancake.client.module.misc.other.LagDetectorModule;
+import dev.sirplancake.client.module.misc.other.PersonalViewerModule;
+import dev.sirplancake.client.module.misc.render.ArrowTracerModule;
+import dev.sirplancake.client.module.misc.render.EnchantListModule;
+import dev.sirplancake.client.module.misc.render.HideEffectsModule;
+import dev.sirplancake.client.module.misc.render.HidePlayersModule;
+
+object ModuleManager {
+    val MODULES: List<Module> = listOf(TicTacToeModule, ThreeWeirdosModule, BoulderModule, IceFillModule, IcePathModule, WaterBoardModule, BlazeModule, CreeperBeamsModule, QuizModule, TeleportMazeModule, TerminalSolverModule, SimonSaysModule, LightsDeviceModule, ArrowAlignModule, DungeonMapModule, StarredMobESPModule, EntityESPModule, DoorESPModule, TerminalWaypointsModule, FuckDioriteModule, ScoreMessageModule, CryptsMessageModule, PrinceMessageModule, LeapMessageModule, AutoLoadoutModule, SpiritESPModule, MimicMessageModule, BearMessageModule, MelodyMessageModule, AutoTerminalsModule, AutoCloseChestsModule, PowderChestESPModule, TitaniumHighlightModule, AutoExperimentsModule, MuseumCrafterModule, AutoClickerModule, ArrowTracerModule, HidePlayersModule, HideEffectsModule, EnchantListModule, PersonalViewerModule, LagDetectorModule);
+
+    fun Register() {
+        MODULES.forEach {
+            Module: Module -> Module.Register();
+        };
+    }
+}

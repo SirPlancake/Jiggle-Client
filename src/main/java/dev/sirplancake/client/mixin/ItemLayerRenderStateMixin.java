@@ -1,0 +1,14 @@
+package dev.sirplancake.client.mixin;
+
+import dev.sirplancake.client.module.misc.render.HidePlayersModule;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+@Mixin(targets = "net.minecraft.client.renderer.item.ItemStackRenderState$LayerRenderState")
+public class ItemLayerRenderStateMixin {
+    @ModifyArg(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitItem"), index = 5)
+    private int[] OnSubmitItem(int[] Tints) {
+        return HidePlayersModule.INSTANCE.MarkItem(Tints);
+    }
+}

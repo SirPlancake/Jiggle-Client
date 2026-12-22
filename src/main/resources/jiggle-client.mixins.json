@@ -1,0 +1,37 @@
+{
+  "required": true,
+  "package": "dev.sirplancake.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ArmorStandMixin",
+    "BlockStateBaseMixin",
+    "ChatScreenMixin",
+    "ClientCommonPacketListenerMixin",
+    "ClientLevelMixin",
+    "ClientPacketListenerMixin",
+    "ContainerScreenAccessor",
+    "ContainerScreenMixin",
+    "EffectsInInventoryMixin",
+    "EntityRendererMixin",
+    "FramerateLimitTrackerMixin",
+    "GuiGraphicsExtractorAccessor",
+    "GuiMixin",
+    "HoveredSlotAccessor",
+    "ItemFeatureRendererMixin",
+    "ItemLayerRenderStateMixin",
+    "LivingEntityMixin",
+    "LivingEntityRendererMixin",
+    "MinecraftAccessor",
+    "MinecraftMixin",
+    "OptionsMixin",
+    "RenderTypesMixin",
+    "ScreenAccessor",
+    "ScreenMixin",
+    "SubmitNodeCollectionMixin",
+    "TitleScreenMixin",
+    "WindowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

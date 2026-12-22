@@ -1,0 +1,28 @@
+package dev.sirplancake.client.util.hypixel;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.LivingEntity;
+
+object DeadMobs {
+    private const val DEATH_EVENT: Byte = 3;
+    private val Seen: MutableSet<Int> = mutableSetOf();
+    private var LastLevel: ClientLevel? = null;
+
+    fun OnEntityEvent(Target: LivingEntity, Event: Byte) {
+        if (Event != DEATH_EVENT) return;
+        CheckLevel();
+        Seen.add(Target.id);
+    }
+
+    fun IsDead(Target: LivingEntity): Boolean {
+        CheckLevel();
+        return Target.isRemoved || Target.isDeadOrDying || Target.id in Seen;
+    }
+
+    private fun CheckLevel() {
+        val Level: ClientLevel? = Minecraft.getInstance().level;
+        if (Level !== LastLevel) Seen.clear();
+        LastLevel = Level;
+    }
+}

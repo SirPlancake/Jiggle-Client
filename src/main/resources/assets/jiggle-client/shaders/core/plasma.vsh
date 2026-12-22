@@ -1,0 +1,27 @@
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+layout(std140) uniform DynamicTransforms {
+    mat4 ModelViewMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+    mat4 TextureMat;
+};
+layout(std140) uniform Projection {
+    mat4 ProjMat;
+};
+
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec2 UV0;
+
+layout(location = 0) out vec2 surface;
+layout(location = 1) out float phase;
+
+void main() {
+    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+
+    float aspect = abs(ProjMat[1][1] / ProjMat[0][0]);
+    surface = gl_Position.xy * vec2(aspect, 1.0);
+
+    phase = UV0.x * 6.28318530718;
+}

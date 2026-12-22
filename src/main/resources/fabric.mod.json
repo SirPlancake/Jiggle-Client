@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "jiggle-client",
+  "version": "${version}",
+  "name": "Jiggle Client",
+  "description": "A client mod for Hypixel SkyBlock.",
+  "authors": ["SirPlancake"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [{"adapter": "kotlin", "value": "dev.sirplancake.client.JiggleClient"}]
+  },
+  "mixins": [
+    "jiggle-client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0"
+  }
+}

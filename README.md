@@ -1,0 +1,156 @@
+<div align="center">
+
+# Jiggle Client
+
+A Fabric client mod for Hypixel SkyBlock on Minecraft 26.2, 26.3 and 26.4.
+
+<img src=".github/images/title-screen.png" alt="Jiggle Client title screen" width="720">
+
+</div>
+
+## Requirements
+
+| Needed | Version |
+| --- | --- |
+| Minecraft | 26.2, 26.3, 26.4 or 26.4.1 |
+| Java | 25 or newer |
+| [Fabric Loader](https://fabricmc.net/use/installer/) | 0.20.1 or newer |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | 0.161.1+26.2, 0.170.0+26.3 or 0.170.1+26.4.1, or newer |
+| [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | 1.14.4+kotlin.2.5.0 or newer |
+
+**Optional**
+
+- [Mod Menu](https://modrinth.com/mod/modmenu) adds a mods button to the main menu.
+- [Skyblocker](https://modrinth.com/mod/skyblocker-liap) or NotEnoughUpdates is needed for Museum Crafter, which reads its item list.
+- A [Hypixel API key](https://developer.hypixel.net/) is needed for Personal Viewer and Museum Crafter.
+
+## Installing
+
+1. Install Fabric Loader for your Minecraft version.
+2. Put Fabric API and Fabric Language Kotlin in your `mods` folder.
+3. Download the jar for your Minecraft version from [Releases](https://github.com/SirPlancake/Jiggle-Client/releases/latest) and put it in the same folder. The version is at the end of its name, and the `26.4` jar also works on 26.4.1.
+4. Start the game and press **Right Shift** to open the menu.
+
+Every feature is off until you turn it on.
+
+## Previews
+
+### Terminal Solver
+
+| Correct all the panes | Click in order |
+| :---: | :---: |
+| <img src=".github/images/terminal-panes.gif" alt="Correct all the panes terminal" width="400"> | <img src=".github/images/terminal-numbers.gif" alt="Click in order terminal" width="400"> |
+
+| Change all to same color | Melody |
+| :---: | :---: |
+| <img src=".github/images/terminal-same-color.gif" alt="Change all to same color terminal" width="400"> | <img src=".github/images/terminal-melody.gif" alt="Melody terminal" width="400"> |
+
+| What starts with | Select all the color items |
+| :---: | :---: |
+| <img src=".github/images/terminal-letter.gif" alt="What starts with terminal" width="400"> | <img src=".github/images/terminal-color.gif" alt="Select all the color items terminal" width="400"> |
+
+### Dungeon Map
+
+<img src=".github/images/dungeon-map.png" alt="Dungeon Map" width="360">
+
+### Settings menu
+
+<img src=".github/images/menu.png" alt="Settings menu" width="720">
+
+## Features
+
+⚠️ marks features that click or play for you. They carry a higher risk of a ban.
+
+### Dungeon solvers
+
+| Feature | What it does |
+| --- | --- |
+| Tic Tac Toe | Highlights the button that wins or draws. |
+| Three Weirdos | Highlights the NPC and chest that hold the reward. |
+| Boulder | Highlights the button for the next boulder to push. |
+| Ice Fill | Draws a path that crosses every ice block once. |
+| Ice Path | Highlights the silverfish and draws the way to the exit. |
+| Water Board | Shows which levers to flip and when, with a countdown. |
+| Higher or Lower | Highlights the blazes in the order to kill them. |
+| Creeper Beams | Pairs up the lanterns whose beam runs through the creeper. |
+| Quiz | Highlights the right answer to Oruo's questions. |
+| Teleport Maze | Works out which pad leads to the end. |
+| Terminal Solver | Shows Floor 7 terminals as a clean grid of what to click. |
+| Simon Says | Shows which button to press next. |
+| Lights Device | Shows which levers still have to be flipped. |
+| Arrow Align | Shows how many clicks each arrow needs. |
+
+### Dungeon rendering
+
+| Feature | What it does |
+| --- | --- |
+| Dungeon Map | Shows the dungeon, blood route, secrets, your team and the score. |
+| Starred Mob ESP | Highlights starred mobs and minibosses in your room. |
+| Entity ESP | Highlights floor bosses, secret bats and teammates. |
+| Door ESP | Highlights doorways, coloured by what is behind them. |
+| Spirit ESP | Highlights the Spirit Bear and Spirit Bow on F4 and M4. |
+| Terminal Waypoints | Marks the terminals, levers and device left in Goldor's section. |
+| Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |
+
+### Dungeon messages
+
+Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear spawns and Melody progress.
+
+### Dungeon automation
+
+| Feature | What it does |
+| --- | --- |
+| Auto Terminals ⚠️ | Clicks Floor 7 terminals, by itself or as you hover the answers. |
+| Auto Loadout ⚠️ | Equips loadouts at the start, the boss and when Necron spawns. |
+| Auto Close Chests ⚠️ | Closes secret chests as soon as they open. |
+
+### Mining
+
+| Feature | What it does |
+| --- | --- |
+| Powder Chest ESP | Highlights treasure chests you uncover while powder mining. |
+| Titanium ESP | Highlights titanium in the Dwarven Mines, Glacite Tunnels and Mineshafts. |
+
+### Miscellaneous
+
+| Feature | What it does |
+| --- | --- |
+| Auto Experiments ⚠️ | Plays Chronomatron, Ultrasequencer and Superpairs for you. |
+| Museum Crafter ⚠️ | Buys materials and crafts missing Museum items up to a milestone and coin limit. |
+| Auto Clicker ⚠️ | Clicks at a set speed while you hold use or attack. |
+| Arrow Tracer | Shows where your arrow will fly and land. |
+| Hide Players | Makes nearby players see-through, or hides them. |
+| Hide Potion UI | Hides the potion effects next to your inventory. |
+| Enchant List | Shows enchants as a list, one on each line. |
+| Personal Viewer | Shows a player's SkyBlock profile and networth. |
+| Lag Detector | Shows when the server stops responding and for how long. |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/jc config` | Opens the menu. |
+| `/jc gui` | Moves and resizes the on-screen elements. |
+| `/jc pv [player]` or `/pv [player]` | Opens Personal Viewer. |
+| `/jc museum` | Shows the Museum Crafter plan. |
+| `/jc museum start`, `stop` | Starts or stops Museum Crafter. |
+| `/jc museum forget` | Clears the items it remembers crafting. |
+| `/jc update` | Downloads the latest release for your Minecraft version and installs it when you close the game. |
+
+## Building
+
+You need JDK 25.
+
+```
+./gradlew build
+```
+
+This builds a jar for every Minecraft version and saves them in `build/libs`. To start the game with the mod, run `./gradlew :26.4:runClient` with the version you want.
+
+Shared code is in `src/main`. The few parts that differ between Minecraft versions are in `versions`.
+
+To publish a version, open **Actions**, choose **Build & Release** and press **Run workflow**. It raises the version, builds the jars and publishes the release and its tag.
+
+## License
+
+You can use and modify this mod, but you must credit **SirPlancake** by keeping the copyright notice from [LICENSE](LICENSE) in your copy.
