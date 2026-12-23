@@ -103,6 +103,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | --- | --- |
 | Auto Terminals ⚠️ | Clicks Floor 7 terminals, by itself or as you hover the answers. |
 | Auto Loadout ⚠️ | Equips loadouts at the start, the boss and when Necron spawns. |
+| Auto GFS ⚠️ | Refills pearls, leaps and superboom from your sacks when the run starts. |
 | Auto Close Chests ⚠️ | Closes secret chests as soon as they open. |
 
 ### Mining
