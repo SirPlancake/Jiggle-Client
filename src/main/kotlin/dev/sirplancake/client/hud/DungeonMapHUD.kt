@@ -238,7 +238,7 @@ object DungeonMapHUD : HUDElement {
     }
 
     private fun Status(Target: Room, Info: RoomInfo?): String {
-        val Secrets: String? = if (Info != null && Info.Secrets > 0) (DungeonMap.SecretsFound(Target) ?: 0).toString() + "/" + Info.Secrets else null;
+        val Secrets: String? = if (Info != null && Info.Secrets > 0) DungeonMap.SecretsFound(Target, Info) + "/" + Info.Secrets else null;
         val Mark: String? = when (Target.State) {
             RoomState.CLEARED, RoomState.COMPLETE -> TICK;
             RoomState.FAILED -> CROSS;

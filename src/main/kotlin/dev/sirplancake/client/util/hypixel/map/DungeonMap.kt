@@ -36,7 +36,7 @@ object DungeonMap {
     };
     private val Solid: BooleanArray = BooleanArray(CELLS);
     private var Paper: PaperMap = PaperMap();
-    private val Found: MutableMap<String, Int> = mutableMapOf();
+    private var Counter: SecretCounter = SecretCounter();
     private var LastLevel: ClientLevel? = null;
     private var Ticks: Int = 0;
     private var Asked: Int? = null;
@@ -63,9 +63,8 @@ object DungeonMap {
         return ((Position - MIDDLE) / BLOCKS).toFloat();
     }
 
-    fun SecretsFound(Target: Room): Int? {
-        val Info: RoomInfo = Target.Info ?: return null;
-        return if (Target.State == RoomState.COMPLETE) Info.Secrets else Found[Info.Name];
+    fun SecretsFound(Target: Room, Info: RoomInfo): String {
+        return Counter.Shown(Target, Info);
     }
 
     fun IsCleared(Cell: Int): Boolean {
@@ -103,6 +102,7 @@ object DungeonMap {
         Picture = Build();
         FollowPlayer(Game);
         DungeonTeam.Update(Game, Markers);
+        Counter.Follow(Picture.Rooms, Markers ?: listOf(), StandingIn, DungeonScore.SecretsFound());
     }
 
     private fun FollowPlayer(Game: Minecraft) {
@@ -220,7 +220,7 @@ object DungeonMap {
         val Player: LocalPlayer = Minecraft.getInstance().player ?: return;
         val Info: RoomInfo = InfoAt(Player) ?: return;
         if (Info !== StandingIn || System.currentTimeMillis() - EnteredAt < ROOM_GRACE_MILLIS) return;
-        if (Match.groupValues[2].toInt() == Info.Secrets) Found[Info.Name] = Match.groupValues[1].toInt();
+        if (Match.groupValues[2].toInt() == Info.Secrets) Counter.Hear(Info, Match.groupValues[1].toInt());
     }
 
     private fun InfoAt(Player: LocalPlayer): RoomInfo? {
@@ -237,7 +237,7 @@ object DungeonMap {
         Solid.fill(false);
         StandingIn = null;
         Paper = PaperMap();
-        Found.clear();
+        Counter = SecretCounter();
         DungeonTeam.Clear();
         Doors = Grid();
         Picture = MapPicture(listOf(), Doors, listOf(), SIZE, SIZE);
