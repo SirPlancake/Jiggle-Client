@@ -2,6 +2,8 @@
 
 ## Next
 
+## 1.0.4
+
 - Custom Chat: a cleaner chat you can move and resize with `/jc gui`, with smooth scrolling and stacked repeats
 - Custom Chat: tabs for All, Party, Guild, Co-op and Private that also send there. Press Tab to switch while chat is open
 - Custom Chat: right click a message to copy it, message or invite the player, or open their profile
