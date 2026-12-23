@@ -7,6 +7,7 @@ plugins {
 
 val modVersion = property("mod_version").toString()
 val minecraftVersion = property("minecraft_version").toString()
+val fabricApiMinimum = property("fabric_api_minimum").toString()
 val sharedSource = rootDir.resolve("src/main")
 val hasDevMods = hasProperty("sodium_version")
 
@@ -105,7 +106,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
-    val props = mapOf("version" to modVersion, "minecraft" to minecraftVersion)
+    val props = mapOf("version" to modVersion, "minecraft" to minecraftVersion, "fabric_api" to fabricApiMinimum)
     inputs.properties(props)
     filesMatching("fabric.mod.json") {
         expand(props)

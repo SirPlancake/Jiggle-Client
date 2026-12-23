@@ -2,6 +2,8 @@
 
 ## Next
 
+- The game now tells you to update Fabric API when yours is too old, instead of crashing
+
 ## 1.0.0
 
 The first release of Jiggle Client, for Minecraft 26.2, 26.3 and 26.4. Every feature is off until you turn it on.
