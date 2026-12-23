@@ -5,12 +5,15 @@ import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
 import dev.sirplancake.client.screen.widget.SwitchWidget;
+import dev.sirplancake.client.util.TitleUtil;
 import dev.sirplancake.client.util.hypixel.Dungeon;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 
-object ScoreMessageModule : MessageModule("score_message", "Score Message", "Announces when the run reaches 270 and 300 score.") {
+object ScoreMessageModule : MessageModule("score_message", "Score Message", "Announces when the run reaches 270 and 300 score.", TitleOn = true) {
     private const val CHECK_TICKS: Int = 5;
     private const val GOOD_SCORE: Int = 270;
     private const val BEST_SCORE: Int = 300;
@@ -18,14 +21,14 @@ object ScoreMessageModule : MessageModule("score_message", "Score Message", "Ann
 
     private val Score270: BooleanSetting = BooleanSetting("score_270", true);
     private val Score300: BooleanSetting = BooleanSetting("score_300", true);
-    override val Stored: List<Setting<*>> = listOf(Score270, Score300, SendTo);
+    override val Stored: List<Setting<*>> = listOf(Score270, Score300, ShowTitle, SendChat, SendTo);
 
     private var Reached: Int = 0;
     private var Run: Int = 0;
     private val Recent: ArrayDeque<Int> = ArrayDeque();
 
     override fun Settings(): Map<String, List<SettingRow>> {
-        return linkedMapOf("Messages" to listOf(
+        return linkedMapOf("Scores" to listOf(
             Switch("270 Score", Score270),
             Switch("300 Score", Score300)
         )) + super.Settings();
@@ -60,6 +63,8 @@ object ScoreMessageModule : MessageModule("score_message", "Score Message", "Ann
         };
         if (Goal <= Reached) return;
         Reached = Goal;
+        val Rank: String = if (Goal == BEST_SCORE) "S+" else "S";
+        Title(Component.literal("Score Reached").withStyle(ChatFormatting.GREEN), TitleUtil.Line("Dungeon score is ", Goal.toString() + " (" + Rank + ")", Color = ChatFormatting.LIGHT_PURPLE));
         Send("Reached " + Goal + " score!", true);
     }
 }

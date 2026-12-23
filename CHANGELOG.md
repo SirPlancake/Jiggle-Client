@@ -2,6 +2,8 @@
 
 ## Next
 
+- Score Message: a Score Reached title shows 270 (S) or 300 (S+)
+
 ## 1.0.2
 
 - Spirit ESP: a Bear Spawning title counts down to the next Spirit Bear, with a ding you can turn off
