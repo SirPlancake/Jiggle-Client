@@ -53,12 +53,13 @@ object ScoreMessageModule : MessageModule("score_message", "Score Message", "Ann
         if (Recent.size > STEADY_CHECKS) Recent.removeFirst();
         if (Recent.size < STEADY_CHECKS) return;
         val Score: Int = Recent.min();
-        if (Score >= BEST_SCORE && Reached < BEST_SCORE) Announce(BEST_SCORE, Score300);
-        if (Score >= GOOD_SCORE && Reached < GOOD_SCORE) Announce(GOOD_SCORE, Score270);
-    }
-
-    private fun Announce(Score: Int, Option: BooleanSetting) {
-        Reached = Score;
-        if (Option.Value) Send("Reached " + Score + " score!", true);
+        val Goal: Int = when {
+            Score >= BEST_SCORE && Score300.Value -> BEST_SCORE;
+            Score >= GOOD_SCORE && Score270.Value -> GOOD_SCORE;
+            else -> return;
+        };
+        if (Goal <= Reached) return;
+        Reached = Goal;
+        Send("Reached " + Goal + " score!", true);
     }
 }

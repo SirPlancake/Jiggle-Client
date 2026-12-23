@@ -7,6 +7,7 @@
 - Door ESP: doors to the Fairy Room are light pink
 - Ice Path only highlights the puzzle's silverfish, not others in the dungeon
 - Party messages are sent again when Hypixel rejects them or they never show up in chat
+- The 270 score message no longer depends on the 300 one being on
 - The game now tells you to update Fabric API when yours is too old, instead of crashing
 
 ## 1.0.0
