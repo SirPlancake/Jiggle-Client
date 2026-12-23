@@ -2,6 +2,8 @@
 
 ## Next
 
+- Door ESP settings now have one section for switches and one for colors, so the names are no longer cut off
+
 ## 1.0.1
 
 - Door ESP: the next locked door turns green when your team has the key and red when it doesn't

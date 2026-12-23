@@ -82,20 +82,19 @@ object DoorESPModule : Module {
     }
 
     override fun Settings(): Map<String, List<SettingRow>> {
-        return linkedMapOf("Doors" to listOf(
+        return linkedMapOf("Options" to listOf(
             SettingRows.Toggle("My Room Only", RoomOnly),
+            SettingRows.Toggle("Blood Rush Tracer", BloodRush)
+        ), "Colors" to listOf(
+            SettingRows.Color("Key Color", KeyColor),
+            SettingRows.Color("No Key Color", NoKeyColor),
             SettingRows.Color("Open Color", OpenColor),
             SettingRows.Color("Closed Color", ClosedColor),
-            SettingRows.Color("Wither Color", WitherColor)
-        ), "Rooms" to listOf(
+            SettingRows.Color("Wither Color", WitherColor),
             SettingRows.Color("Blood Color", BloodColor),
             SettingRows.Color("Fairy Color", FairyColor),
             SettingRows.Color("Puzzle Color", PuzzleColor),
             SettingRows.Color("Miniboss Color", MinibossColor)
-        ), "Keys" to listOf(
-            SettingRows.Toggle("Blood Rush Tracer", BloodRush),
-            SettingRows.Color("Key Color", KeyColor),
-            SettingRows.Color("No Key Color", NoKeyColor)
         ));
     }
 
