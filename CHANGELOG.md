@@ -9,6 +9,7 @@
 - Custom Chat: switches to hide ability spam, Autopet, kill combos, sacks, stash reminders and lobby messages
 - Dungeon Map: counts secrets your teammates find in other rooms, and shows `?` or `+` when it can't tell which room they were in
 - Starred Mob ESP no longer highlights dead Shadow Assassins
+- Lag Detector: the message ends with a gray `!`
 
 ## 1.0.3
 

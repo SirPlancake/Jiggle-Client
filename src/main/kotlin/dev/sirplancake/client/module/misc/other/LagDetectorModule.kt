@@ -100,7 +100,8 @@ object LagDetectorModule : Module {
 
     private fun Text(Silent: Long): MutableComponent {
         return Component.literal("No response for ").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(Silent.toString() + "ms").withStyle(ChatFormatting.RED));
+            .append(Component.literal(Silent.toString() + "ms").withStyle(ChatFormatting.RED))
+            .append(Component.literal("!").withStyle(ChatFormatting.GRAY));
     }
 
     private fun Hide(Game: Minecraft) {
