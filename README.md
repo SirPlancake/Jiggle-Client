@@ -87,7 +87,7 @@ Every feature is off until you turn it on.
 | Dungeon Map | Shows the dungeon, blood route, secrets, your team and the score. |
 | Starred Mob ESP | Highlights starred mobs and minibosses in your room. |
 | Entity ESP | Highlights floor bosses, secret bats and teammates. |
-| Door ESP | Highlights doorways, coloured by what is behind them. |
+| Door ESP | Highlights doorways, coloured by what is behind them, and leads you to the next locked door on the way to Blood. |
 | Spirit ESP | Highlights the Spirit Bear and Spirit Bow on F4 and M4. |
 | Terminal Waypoints | Marks the terminals, levers and device left in Goldor's section. |
 | Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |

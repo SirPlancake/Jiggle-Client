@@ -2,6 +2,9 @@
 
 ## Next
 
+- Door ESP: the next locked door turns green when your team has the key and red when it doesn't
+- Door ESP: a Blood Rush tracer leads you to the next locked door on the way to Blood
+- Door ESP: doors to the Fairy Room are light pink
 - The game now tells you to update Fabric API when yours is too old, instead of crashing
 
 ## 1.0.0
