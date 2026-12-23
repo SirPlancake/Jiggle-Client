@@ -1,8 +1,11 @@
 package dev.sirplancake.client.module.dungeons.message;
 
+import dev.sirplancake.client.util.TitleUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 
 object MelodyMessageModule : MessageModule("melody_message", "Melody Message", "Announces your progress through the Melody terminal.", "F7/M7") {
     private const val TITLE: String = "click the button on time";
@@ -30,7 +33,7 @@ object MelodyMessageModule : MessageModule("melody_message", "Melody Message", "
         for (Index: Int in Stage + 1 until SLOTS.size) {
             if (!IsDone(Open, SLOTS[Index])) continue;
             Stage = Index;
-            Send(Progress(Index + 1));
+            Announce(Index + 1);
         }
     }
 
@@ -38,7 +41,7 @@ object MelodyMessageModule : MessageModule("melody_message", "Melody Message", "
         val Name: String = Minecraft.getInstance().player?.name?.string ?: return;
         if (System.currentTimeMillis() - SeenAt > FINISH_MILLIS || !Text.startsWith(Name + ACTIVATED)) return;
         SeenAt = 0;
-        Send(Progress(PARTS));
+        Announce(PARTS);
     }
 
     private fun IsDone(Open: AbstractContainerScreen<*>, Index: Int): Boolean {
@@ -46,7 +49,8 @@ object MelodyMessageModule : MessageModule("melody_message", "Melody Message", "
         return BuiltInRegistries.ITEM.getKey(Open.menu.getSlot(Index).item.item).path == DONE;
     }
 
-    private fun Progress(Part: Int): String {
-        return "Melody (" + Part + "/" + PARTS + ")";
+    private fun Announce(Part: Int) {
+        Title(Component.literal("Melody").withStyle(ChatFormatting.LIGHT_PURPLE), TitleUtil.Line("Progress is ", Part.toString() + "/" + PARTS));
+        Send("Melody (" + Part + "/" + PARTS + ")");
     }
 }

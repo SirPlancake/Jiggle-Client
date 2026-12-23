@@ -3,6 +3,7 @@
 ## Next
 
 - Score Message: a Score Reached title shows 270 (S) or 300 (S+)
+- Dungeon messages: every message can also show as a title, and the title and chat message have separate switches
 
 ## 1.0.2
 
