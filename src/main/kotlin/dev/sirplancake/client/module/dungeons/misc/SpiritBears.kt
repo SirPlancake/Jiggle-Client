@@ -48,17 +48,19 @@ object SpiritBears {
 
     private fun Tick(Game: Minecraft) {
         val Level: ClientLevel? = Game.level;
-        Active = Level != null && BearMessageModule.Enabled && InFight();
+        Active = Level != null && (BearMessageModule.Enabled || SpiritESPModule.WantsTitle()) && InFight();
         if (Level == null || !Active) {
             Kills.clear();
             Lights = SpiritLights();
             BearOut = false;
             Called = false;
+            SpiritTitle.Stop();
             return;
         }
         Level.entitiesForRendering().filterIsInstance<Mob>().filter(Mob::isDeadOrDying).forEach(::Count);
         val Filled: Boolean = Ticks++ % SCAN_TICKS == 0 && Lights.JustFilled(Level);
         if (Filled || Kills.size >= BearMessageModule.MobsNeeded()) Call();
+        if (SpiritESPModule.WantsTitle()) SpiritTitle.Tick(Game, SpiritESPModule.BearShade()) else SpiritTitle.Stop();
     }
 
     private fun Count(Target: LivingEntity) {
@@ -70,6 +72,7 @@ object SpiritBears {
         Called = true;
         JiggleClient.LOGGER.info("Spirit Bear soon: {} kills counted, {}", Kills.size, Lights.Summary());
         BearMessageModule.OnSoon();
+        SpiritESPModule.OnSoon();
     }
 
     private fun Hear(Text: String) {
@@ -77,6 +80,7 @@ object SpiritBears {
             JiggleClient.LOGGER.info("Spirit Bear spawned: {} kills counted, {}", Kills.size, Lights.Summary());
             Lights.OnBearSpawned();
             BearOut = true;
+            SpiritTitle.Stop();
         }
         if (Text != KILLED) return;
         Kills.clear();

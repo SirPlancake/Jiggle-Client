@@ -2,6 +2,7 @@
 
 ## Next
 
+- Spirit ESP: a Bear Spawning title counts down to the next Spirit Bear, with a ding you can turn off
 - Door ESP settings now have one section for switches and one for colors, so the names are no longer cut off
 
 ## 1.0.1

@@ -43,7 +43,7 @@ object SpiritESPModule : Module {
 
     override val ID: String = "spirit_esp";
     override val Name: String = "Spirit ESP";
-    override val Description: String = "Highlights the Spirit Bear and Spirit Bow and clears mobs off the bow in the F4 and M4 boss fight.";
+    override val Description: String = "Highlights the Spirit Bear and Spirit Bow, counts down to the next bear and clears mobs off the bow in the F4 and M4 boss fight.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
     override val Floors: String = "F4/M4";
@@ -57,10 +57,12 @@ object SpiritESPModule : Module {
     private val SpotColor: IntSetting = IntSetting("spot_color", 0x5500FF50);
     private val HideMobs: BooleanSetting = BooleanSetting("hide_mobs", true);
     private val HideRadius: IntSetting = IntSetting("hide_radius", 5);
+    private val SpawnTitle: BooleanSetting = BooleanSetting("spawn_title", true);
+    private val SpawnDing: BooleanSetting = BooleanSetting("spawn_ding", true);
     private val AutoPull: BooleanSetting = BooleanSetting("auto_pull", false);
     private val SwitchToBow: BooleanSetting = BooleanSetting("switch_to_bow", false);
     private val SwitchBack: BooleanSetting = BooleanSetting("switch_back", false);
-    override val Stored: List<Setting<*>> = listOf(ShowBear, BearColor, ShowBow, BowColor, Tracer, ShowSpot, SpotColor, HideMobs, HideRadius, AutoPull, SwitchToBow, SwitchBack);
+    override val Stored: List<Setting<*>> = listOf(ShowBear, BearColor, ShowBow, BowColor, Tracer, ShowSpot, SpotColor, HideMobs, HideRadius, SpawnTitle, SpawnDing, AutoPull, SwitchToBow, SwitchBack);
 
     private class Target(val Body: Entity, val Color: Int);
 
@@ -83,16 +85,30 @@ object SpiritESPModule : Module {
             Color("Bear Color", BearColor),
             Switch("Spirit Bow", ShowBow),
             Color("Bow Color", BowColor),
-            Switch("Tracer", Tracer)
-        ), "Boss Room" to listOf(
+            Switch("Tracer", Tracer),
             Switch("Block Markers", ShowSpot),
-            Color("High Block", SpotColor),
+            Color("High Block", SpotColor)
+        ), "Boss Room" to listOf(
+            Switch("Spawn Title", SpawnTitle),
+            Switch("Spawn Ding", SpawnDing),
             Switch("Hide Mobs Near Bow", HideMobs),
             Slider("Hide Radius", HideRadius, MIN_RADIUS, MAX_RADIUS),
             Switch("Auto Charge Bow", AutoPull).Danger(),
             Switch("Switch To Bow", SwitchToBow).Danger(),
             Switch("Switch Back To AOTV", SwitchBack).Danger()
         ));
+    }
+
+    fun WantsTitle(): Boolean {
+        return Enabled && SpawnTitle.Value;
+    }
+
+    fun BearShade(): Int {
+        return BearColor.Value;
+    }
+
+    fun OnSoon() {
+        if (WantsTitle()) SpiritTitle.Start(SpawnDing.Value);
     }
 
     fun Hidden(Target: Entity): Boolean {
