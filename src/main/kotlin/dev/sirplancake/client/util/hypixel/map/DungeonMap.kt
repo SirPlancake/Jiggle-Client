@@ -68,6 +68,12 @@ object DungeonMap {
         return if (Target.State == RoomState.COMPLETE) Info.Secrets else Found[Info.Name];
     }
 
+    fun IsCleared(Cell: Int): Boolean {
+        return Picture.Rooms.any {
+            Target: Room -> Cell in Target.Cells && (Target.State == RoomState.CLEARED || Target.State == RoomState.COMPLETE);
+        };
+    }
+
     private fun Tick(Game: Minecraft) {
         val World: ClientLevel? = Game.level;
         if (World !== LastLevel) {

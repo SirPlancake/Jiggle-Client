@@ -7,6 +7,7 @@
 - Custom Chat: right click a message to copy it, message or invite the player, or open their profile
 - Custom Chat: search with Ctrl+F, and keep up to 3000 messages that survive switching servers and restarting
 - Custom Chat: switches to hide ability spam, Autopet, kill combos, sacks, stash reminders and lobby messages
+- Starred Mob ESP no longer highlights dead Shadow Assassins
 
 ## 1.0.3
 

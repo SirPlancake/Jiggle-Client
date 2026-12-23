@@ -17,7 +17,7 @@ object DeadMobs {
 
     fun IsDead(Target: LivingEntity): Boolean {
         CheckLevel();
-        return Target.isRemoved || Target.isDeadOrDying || Target.id in Seen;
+        return Target.isRemoved || Target.isDeadOrDying || Target.id in Seen || ShadowAssassins.IsDead(Target);
     }
 
     private fun CheckLevel() {
