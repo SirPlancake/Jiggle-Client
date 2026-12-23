@@ -15,16 +15,11 @@ object ChatTarget {
     const val GLOBAL: String = "Global";
     const val ONLY_ME: String = "Only Me";
     private const val PREFIX: String = "[JC] ";
-    private const val COOLDOWN: String = "This command is on cooldown!";
-    private const val GAP_MILLIS: Long = 1200L;
-    private const val EXPIRE_MILLIS: Long = 15000L;
     private val OPTIONS: List<String> = listOf(PARTY, GLOBAL, ONLY_ME);
     private val COMMANDS: Map<String, String> = mapOf(PARTY to "pc ", GLOBAL to "ac ");
-    private val Waiting: ArrayDeque<Message> = ArrayDeque();
-    private var Last: Message? = null;
-    private var SentAt: Long = 0;
-
-    private class Message(val Command: String, val MadeAt: Long);
+    private val Queue: ChatQueue = ChatQueue(PREFIX) {
+        Command: String -> Minecraft.getInstance().player?.connection?.sendCommand(Command);
+    };
 
     fun Register() {
         ClientTickEvents.END_CLIENT_TICK.register {
@@ -54,35 +49,16 @@ object ChatTarget {
             ChatUtil.Send(Text);
             return;
         }
-        val Added: Message = Message(Command + PREFIX + Text, System.currentTimeMillis());
-        if (Urgent) Waiting.addFirst(Added) else Waiting.addLast(Added);
+        Queue.Add(Command, Text, Urgent, System.currentTimeMillis());
         Flush();
     }
 
     private fun Flush() {
-        val Now: Long = System.currentTimeMillis();
-        Waiting.removeAll {
-            Item: Message -> Now - Item.MadeAt > EXPIRE_MILLIS;
-        };
-        if (Now - SentAt < GAP_MILLIS) return;
-        val Player: LocalPlayer = Minecraft.getInstance().player ?: return;
-        val Next: Message = Waiting.removeFirstOrNull() ?: return;
-        Last = Next;
-        SentAt = Now;
-        Player.connection.sendCommand(Next.Command);
+        if (Minecraft.getInstance().player != null) Queue.Flush(System.currentTimeMillis());
     }
 
     private fun Hear(Text: String) {
-        val Sent: Message = Last ?: return;
-        if (Text.contains(COOLDOWN)) Retry();
-        else if (Text.contains(PREFIX + Sent.Command.substringAfter(PREFIX))) Last = null;
-    }
-
-    private fun Retry() {
-        val Rejected: Message = Last ?: return;
-        Last = null;
-        if (System.currentTimeMillis() - SentAt > GAP_MILLIS) return;
-        Waiting.addFirst(Rejected);
-        SentAt = System.currentTimeMillis();
+        val Player: LocalPlayer = Minecraft.getInstance().player ?: return;
+        Queue.Hear(Text, Player.name.string, System.currentTimeMillis());
     }
 }
