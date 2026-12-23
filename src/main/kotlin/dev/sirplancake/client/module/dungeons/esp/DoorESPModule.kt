@@ -37,11 +37,16 @@ object DoorESPModule : Module {
     private const val BLOOD_KEY: String = "RIGHT CLICK on the BLOOD DOOR to open it.";
     private const val BLOOD_OPENED: String = "The BLOOD DOOR has been opened!";
     private val WITHER_OPENED: Regex = Regex("^(\\[[^]]+] )?\\w+ opened a WITHER door!$");
+    private const val GOLDOR_START: String = "[BOSS] Goldor: Who dares trespass into my domain?";
+    private const val GATE_BROKEN: String = "The gate has been destroyed!";
+    private const val CORE_OPENED: String = "The Core entrance is opening!";
+    private const val NO_GATES: Int = -1;
+    private val GATES: List<AABB> = listOf(AABB(95.0, 114.0, 122.0, 106.0, 135.0, 125.0), AABB(18.0, 114.0, 127.0, 20.0, 135.0, 139.0), AABB(1.0, 114.0, 49.0, 15.0, 135.0, 52.0));
     private val CODES: Regex = Regex("§.");
 
     override val ID: String = "door_esp";
     override val Name: String = "Door ESP";
-    override val Description: String = "Highlights dungeon doorways through walls and leads you to the next locked door on the way to Blood.";
+    override val Description: String = "Highlights dungeon doorways through walls and leads you to the next locked door on the way to Blood. Shows which of Goldor's gates are broken on F7 and M7.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
     override var Enabled: Boolean = false;
@@ -56,7 +61,10 @@ object DoorESPModule : Module {
     private val BloodRush: BooleanSetting = BooleanSetting("blood_rush", true);
     private val KeyColor: IntSetting = IntSetting("key_color", 0x5000FF50);
     private val NoKeyColor: IntSetting = IntSetting("no_key_color", 0x50FF4040);
-    override val Stored: List<Setting<*>> = listOf(RoomOnly, OpenColor, ClosedColor, WitherColor, BloodColor, FairyColor, PuzzleColor, MinibossColor, BloodRush, KeyColor, NoKeyColor);
+    private val GateESP: BooleanSetting = BooleanSetting("gates", true);
+    private val GateColor: IntSetting = IntSetting("gate_color", 0x50FF4040);
+    private val BrokenGateColor: IntSetting = IntSetting("broken_gate_color", 0x5000FF50);
+    override val Stored: List<Setting<*>> = listOf(RoomOnly, OpenColor, ClosedColor, WitherColor, BloodColor, FairyColor, PuzzleColor, MinibossColor, BloodRush, KeyColor, NoKeyColor, GateESP, GateColor, BrokenGateColor);
 
     private class Mark(val Area: AABB, val Color: Int);
 
@@ -68,6 +76,7 @@ object DoorESPModule : Module {
     private var Next: Door? = null;
     private var HasWitherKey: Boolean = false;
     private var HasBloodKey: Boolean = false;
+    private var BrokenGates: Int = NO_GATES;
 
     override fun Register() {
         ClientTickEvents.END_CLIENT_TICK.register {
@@ -84,7 +93,8 @@ object DoorESPModule : Module {
     override fun Settings(): Map<String, List<SettingRow>> {
         return linkedMapOf("Options" to listOf(
             SettingRows.Toggle("My Room Only", RoomOnly),
-            SettingRows.Toggle("Blood Rush Tracer", BloodRush)
+            SettingRows.Toggle("Blood Rush Tracer", BloodRush),
+            SettingRows.Toggle("Goldor Gates", GateESP)
         ), "Colors" to listOf(
             SettingRows.Color("Key Color", KeyColor),
             SettingRows.Color("No Key Color", NoKeyColor),
@@ -94,12 +104,17 @@ object DoorESPModule : Module {
             SettingRows.Color("Blood Color", BloodColor),
             SettingRows.Color("Fairy Color", FairyColor),
             SettingRows.Color("Puzzle Color", PuzzleColor),
-            SettingRows.Color("Miniboss Color", MinibossColor)
+            SettingRows.Color("Miniboss Color", MinibossColor),
+            SettingRows.Color("Gate Color", GateColor),
+            SettingRows.Color("Broken Gate", BrokenGateColor)
         ));
     }
 
     private fun Hear(Text: String) {
         when {
+            Text == GOLDOR_START -> BrokenGates = 0;
+            Text == CORE_OPENED -> BrokenGates = NO_GATES;
+            Text == GATE_BROKEN -> if (BrokenGates != NO_GATES) BrokenGates++;
             Text.startsWith(WITHER_KEY) -> HasWitherKey = true;
             Text.startsWith(BLOOD_KEY) -> HasBloodKey = true;
             Text == BLOOD_OPENED -> {
@@ -125,6 +140,7 @@ object DoorESPModule : Module {
             Doors = DungeonMap.Grid();
             HasWitherKey = false;
             HasBloodKey = false;
+            BrokenGates = NO_GATES;
         }
         LastLevel = Level;
         if (!Enabled || Level == null || Self == null || !Dungeon.IsDungeon() || DungeonScore.InBoss) {
@@ -210,7 +226,13 @@ object DoorESPModule : Module {
         return if (Target.Opened) OpenColor.Value else ClosedColor.Value;
     }
 
+    private fun RenderGates(Context: WorldContext) {
+        if (!Enabled || !GateESP.Value || BrokenGates == NO_GATES) return;
+        for (Index: Int in GATES.indices) WorldRenderUtil.WallBox(Context, GATES[Index], if (Index < BrokenGates) BrokenGateColor.Value else GateColor.Value);
+    }
+
     private fun Render(Context: WorldContext) {
+        RenderGates(Context);
         for (Item: Mark in Marks) WorldRenderUtil.WallBox(Context, Item.Area, Item.Color);
         val Target: Door = Next ?: return;
         if (BloodRush.Value) WorldRenderUtil.PointTracer(Context, AreaOf(Target).center, LockColor(Target), true);

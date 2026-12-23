@@ -7,6 +7,7 @@
 - Custom Chat: right click a message to copy it, message or invite the player, or open their profile
 - Custom Chat: search with Ctrl+F, and keep up to 3000 messages that survive switching servers and restarting
 - Custom Chat: switches to hide ability spam, Autopet, kill combos, sacks, stash reminders and lobby messages
+- Door ESP: Goldor's gates show red until they are broken, then green
 - Necron Spot: highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight
 - Dungeon Map: counts secrets your teammates find in other rooms, and shows `?` or `+` when it can't tell which room they were in
 - Starred Mob ESP no longer highlights dead Shadow Assassins

@@ -87,7 +87,7 @@ Every feature is off until you turn it on.
 | Dungeon Map | Shows the dungeon, blood route, secrets, your team and the score. |
 | Starred Mob ESP | Highlights starred mobs and minibosses in your room. |
 | Entity ESP | Highlights floor bosses, secret bats and teammates. |
-| Door ESP | Highlights doorways, coloured by what is behind them, and leads you to the next locked door on the way to Blood. |
+| Door ESP | Highlights doorways, coloured by what is behind them, and leads you to the next locked door on the way to Blood. On F7 and M7 it shows which of Goldor's gates are broken. |
 | Spirit ESP | Highlights the Spirit Bear and Spirit Bow on F4 and M4. |
 | Terminal Waypoints | Marks the terminals, levers and device left in Goldor's section. |
 | Necron Spot | Highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight. |
