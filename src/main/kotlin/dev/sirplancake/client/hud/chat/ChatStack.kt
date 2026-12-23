@@ -1,4 +1,4 @@
-package dev.sirplancake.client.hud;
+package dev.sirplancake.client.hud.chat;
 
 import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import net.minecraft.ChatFormatting;

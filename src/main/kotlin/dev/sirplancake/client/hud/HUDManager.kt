@@ -1,5 +1,6 @@
 package dev.sirplancake.client.hud;
 
+import dev.sirplancake.client.hud.chat.ChatHUD;
 import dev.sirplancake.client.JiggleClient;
 import dev.sirplancake.client.screen.GUIEditScreen;
 import dev.sirplancake.client.util.RenderUtil;

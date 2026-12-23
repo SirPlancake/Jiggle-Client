@@ -3,6 +3,7 @@ package dev.sirplancake.client.module.misc.render;
 import dev.sirplancake.client.config.BooleanSetting;
 import dev.sirplancake.client.config.IntSetting;
 import dev.sirplancake.client.config.Setting;
+import dev.sirplancake.client.hud.chat.ChatHistory;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
@@ -16,6 +17,8 @@ object CustomChatModule : Module {
     private const val MAX_SIZE: Int = 200;
     private const val SHORTEST_TIME: Int = 3;
     private const val LONGEST_TIME: Int = 60;
+    private const val LEAST_HISTORY: Int = 100;
+    private const val MOST_HISTORY: Int = 3000;
 
     override val ID: String = "custom_chat";
     override val Name: String = "Custom Chat";
@@ -28,26 +31,48 @@ object CustomChatModule : Module {
     val OpenLines: IntSetting = IntSetting("open_lines", 16);
     val ClosedLines: IntSetting = IntSetting("closed_lines", 9);
     val Seconds: IntSetting = IntSetting("seconds", 10);
+    val History: IntSetting = IntSetting("history", 1000);
     val Background: IntSetting = IntSetting("background", 0xBF09090B.toInt());
     val Accent: IntSetting = IntSetting("accent", 0xFFA855F7.toInt());
+    val Tabs: BooleanSetting = BooleanSetting("tabs", true);
+    val KeepHistory: BooleanSetting = BooleanSetting("keep_history", true);
     val Animations: BooleanSetting = BooleanSetting("animations", true);
     val Highlight: BooleanSetting = BooleanSetting("highlight", true);
     val Stack: BooleanSetting = BooleanSetting("stack", true);
-    override val Stored: List<Setting<*>> = listOf(TextSize, Width, OpenLines, ClosedLines, Seconds, Background, Accent, Animations, Highlight, Stack);
+    val HideAbilities: BooleanSetting = BooleanSetting("hide_abilities", false);
+    val HideAutopet: BooleanSetting = BooleanSetting("hide_autopet", false);
+    val HideCombos: BooleanSetting = BooleanSetting("hide_combos", false);
+    val HideSacks: BooleanSetting = BooleanSetting("hide_sacks", false);
+    val HideStash: BooleanSetting = BooleanSetting("hide_stash", false);
+    val HideLobby: BooleanSetting = BooleanSetting("hide_lobby", false);
+    override val Stored: List<Setting<*>> = listOf(TextSize, Width, OpenLines, ClosedLines, Seconds, History, Background, Accent, Tabs, KeepHistory, Animations, Highlight, Stack, HideAbilities, HideAutopet, HideCombos, HideSacks, HideStash, HideLobby);
+
+    override fun Register() {
+        ChatHistory.Register();
+    }
 
     override fun Settings(): Map<String, List<SettingRow>> {
-        return linkedMapOf("Size" to listOf(
+        return linkedMapOf("Look" to listOf(
             SettingRows.Slider("Text Size", TextSize, MIN_SIZE, MAX_SIZE),
             SettingRows.Slider("Width", Width, MIN_WIDTH, MAX_WIDTH),
             SettingRows.Slider("Lines Open", OpenLines, MIN_LINES, MAX_LINES),
             SettingRows.Slider("Lines Closed", ClosedLines, MIN_LINES, MAX_LINES),
-            SettingRows.Slider("Seconds Shown", Seconds, SHORTEST_TIME, LONGEST_TIME)
-        ), "Look" to listOf(
+            SettingRows.Slider("Seconds Shown", Seconds, SHORTEST_TIME, LONGEST_TIME),
+            SettingRows.Slider("Messages Kept", History, LEAST_HISTORY, MOST_HISTORY),
             SettingRows.Color("Background", Background),
-            SettingRows.Color("Accent", Accent),
+            SettingRows.Color("Accent", Accent)
+        ), "Messages" to listOf(
+            SettingRows.Toggle("Channel Tabs", Tabs),
+            SettingRows.Toggle("Save History", KeepHistory),
             SettingRows.Toggle("Animations", Animations),
             SettingRows.Toggle("Highlight Hovered", Highlight),
-            SettingRows.Toggle("Stack Repeats", Stack)
+            SettingRows.Toggle("Stack Repeats", Stack),
+            SettingRows.Toggle("Hide Ability Spam", HideAbilities),
+            SettingRows.Toggle("Hide Autopet", HideAutopet),
+            SettingRows.Toggle("Hide Kill Combos", HideCombos),
+            SettingRows.Toggle("Hide Sacks", HideSacks),
+            SettingRows.Toggle("Hide Stash Reminders", HideStash),
+            SettingRows.Toggle("Hide Lobby Messages", HideLobby)
         ));
     }
 }

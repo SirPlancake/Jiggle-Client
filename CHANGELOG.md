@@ -3,6 +3,10 @@
 ## Next
 
 - Custom Chat: a cleaner chat you can move and resize with `/jc gui`, with smooth scrolling and stacked repeats
+- Custom Chat: tabs for All, Party, Guild, Co-op and Private that also send there. Press Tab to switch while chat is open
+- Custom Chat: right click a message to copy it, message or invite the player, or open their profile
+- Custom Chat: search with Ctrl+F, and keep up to 3000 messages that survive switching servers and restarting
+- Custom Chat: switches to hide ability spam, Autopet, kill combos, sacks, stash reminders and lobby messages
 
 ## 1.0.3
 

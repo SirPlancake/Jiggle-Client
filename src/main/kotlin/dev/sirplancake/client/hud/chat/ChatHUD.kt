@@ -1,17 +1,22 @@
-package dev.sirplancake.client.hud;
+package dev.sirplancake.client.hud.chat;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import dev.sirplancake.client.hud.HUDElement;
 import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import dev.sirplancake.client.screen.GUIEditScreen;
 import dev.sirplancake.client.util.AnimationUtil;
+import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.TextAlignment;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -27,7 +32,17 @@ object ChatHUD : HUDElement {
     private const val LINE: Float = 10.0f;
     private const val PADDING: Float = 5.0f;
     private const val RADIUS: Float = 5.0f;
-    private const val INPUT_SPACE: Int = 17;
+    private const val INPUT_HEIGHT: Float = 16.0f;
+    private const val LABEL_GAP: Float = 5.0f;
+    private const val HINT_GAP: Float = 7.0f;
+    private const val CAP_HEIGHT: Float = 7.0f;
+    private const val DIVIDER: Int = 0x1FFFFFFF;
+    private const val NOTICE_MILLISECONDS: Long = 1200;
+    private const val MARK_MILLISECONDS: Long = 1800;
+    private const val SEARCH_LABEL: String = "Search";
+    private const val SEARCH_HINT: String = "Type to find messages";
+    private const val NOTHING: String = "No messages here yet";
+    private const val NOT_FOUND: String = "No messages found";
     private const val SCROLLBAR: Float = 2.0f;
     private const val SHORTEST_THUMB: Float = 8.0f;
     private const val PILL_HEIGHT: Float = 13.0f;
@@ -56,7 +71,13 @@ object ChatHUD : HUDElement {
     private var Opened: Float = 0.0f;
     private var Newest: GuiMessage.Line? = null;
     private var LastFrame: Long = System.nanoTime();
-    private var Layout: Int = 0;
+    private var Layout: List<Any> = listOf();
+    private var Drawn: List<GuiMessage.Line> = listOf();
+    private var Notice: String = "";
+    private var NoticeUntil: Long = 0;
+    private var Marked: GuiMessage? = null;
+    private var MarkedUntil: Long = 0;
+    private var PillShown: Boolean = false;
 
     override val ID: String = "custom_chat";
     override val Label: String = "Chat";
@@ -78,7 +99,7 @@ object ChatHUD : HUDElement {
     }
 
     override fun Bounds(): IntArray {
-        return intArrayOf(TextWidth() + Scaled(PADDING) * 2, BoxHeight(CustomChatModule.OpenLines.Value));
+        return intArrayOf(TextWidth() + Scaled(PADDING) * 2, BoxHeight(CustomChatModule.OpenLines.Value) + HeaderHeight() + Scaled(INPUT_HEIGHT));
     }
 
     override fun Top(): Int {
@@ -96,7 +117,7 @@ object ChatHUD : HUDElement {
 
     override fun Resize(Width: Int, Height: Int) {
         val Wide: Int = ((Width - Scaled(PADDING) * 2) / Unit()).roundToInt();
-        val Lines: Int = ((Height - Scaled(PADDING) * 2).toFloat() / LineHeight()).roundToInt();
+        val Lines: Int = ((Height - Scaled(PADDING) * 2 - HeaderHeight() - Scaled(INPUT_HEIGHT)).toFloat() / LineHeight()).roundToInt();
         CustomChatModule.Width.Value = Wide.coerceIn(CustomChatModule.MIN_WIDTH, CustomChatModule.MAX_WIDTH);
         CustomChatModule.OpenLines.Value = Lines.coerceIn(CustomChatModule.MIN_LINES, CustomChatModule.MAX_LINES);
     }
@@ -108,26 +129,38 @@ object ChatHUD : HUDElement {
     override fun Preview(Graphics: GuiGraphicsExtractor, Left: Int, Top: Int) {
         val Game: Minecraft = Minecraft.getInstance();
         val Bounds: IntArray = Bounds();
-        DrawPanel(Graphics, Left, Top, Left + Bounds[0], Top + Bounds[1], 1.0f);
+        val Right: Int = Left + Bounds[0];
+        val Bottom: Int = Top + Bounds[1] - Scaled(INPUT_HEIGHT);
+        DrawPanel(Graphics, Left, Top, Right, Top + Bounds[1], 1.0f);
+        if (CustomChatModule.Tabs.Value) ChatTabs.Draw(Graphics, Left, Top, Right, -1, -1, 1.0f, 0.0f);
+        DrawInput(Graphics, Left, Bottom, Right, 1.0f);
         val Renderer: ActiveTextCollector = Graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE);
         val Lines: List<FormattedCharSequence> = SAMPLES.flatMap {
             Sample: String -> Game.font.split(Component.literal(Sample), CustomChatModule.Width.Value);
         }.takeLast(CustomChatModule.OpenLines.Value);
         Lines.asReversed().forEachIndexed {
             Index: Int, Line: FormattedCharSequence ->
-            val LineTop: Float = (Top + Bounds[1] - Scaled(PADDING) - (Index + 1) * LineHeight()).toFloat();
+            val LineTop: Float = (Bottom - Scaled(PADDING) - (Index + 1) * LineHeight()).toFloat();
             DrawLine(Renderer, Graphics.pose(), Renderer.defaultParameters(), Line, Left + Scaled(PADDING), LineTop, 1.0f);
         };
     }
 
     @JvmStatic
-    fun Sync(): Boolean {
+    fun Sync(Messages: MutableList<GuiMessage>): Boolean {
         val Enabled: Boolean = CustomChatModule.Enabled;
-        val Current: Int = if (Enabled) CustomChatModule.Width.Value else 0;
-        val Changed: Boolean = Layout != Current;
+        val Added: Boolean = Enabled && ChatHistory.Load(Messages);
+        val Current: List<Any> = if (Enabled) listOf(CustomChatModule.Width.Value, ChatSpam.Active(), Viewed(), Query()) else listOf();
+        val Changed: Boolean = Added || Layout != Current;
         Layout = Current;
         if (Changed) Minecraft.getInstance().gui.hud.chat.rescaleChat();
         return Enabled;
+    }
+
+    @JvmStatic
+    fun Shows(Message: GuiMessage): Boolean {
+        if (!CustomChatModule.Enabled) return true;
+        val Text: String = HypixelUtil.Clean(Message.content().string);
+        return !ChatSpam.Hides(Text) && Viewed().Matches(Text) && Text.contains(Query(), true);
     }
 
     @JvmStatic
@@ -146,6 +179,8 @@ object ChatHUD : HUDElement {
         if (Game.gui.screen() is GUIEditScreen) return;
         val Seconds: Float = AnimationUtil.SecondsSince(LastFrame);
         LastFrame = System.nanoTime();
+        Drawn = Lines;
+        if (Focused) ChatChannels.Read();
         Follow(Lines, Scroll);
         View = Ease(View, Scroll.toFloat(), SLIDE_RATE, Seconds);
         Opened = Ease(Opened, if (Focused) 1.0f else 0.0f, OPEN_RATE, Seconds);
@@ -157,25 +192,87 @@ object ChatHUD : HUDElement {
         Height = if (Strength < SETTLED) Goal else Ease(Height, Goal, OPEN_RATE, Seconds);
         if (Strength < SETTLED || Height < SETTLED) return;
         val Left: Int = Left();
-        val Bottom: Int = PanelBottom(Focused);
+        val Floor: Int = PanelBottom(false);
+        val Bottom: Int = Floor - (Scaled(INPUT_HEIGHT) * Opened).roundToInt();
         val Top: Int = Bottom - Scaled(PADDING) * 2 - (Height * LineHeight()).roundToInt();
+        val Header: Int = Top - (HeaderHeight() * Opened).roundToInt();
         val Right: Int = Left + Bounds()[0];
         RenderUtil.BeginHighResolution(Graphics);
-        DrawPanel(Graphics, Left, Top, Right, Bottom, Strength);
+        DrawPanel(Graphics, Left, Header, Right, Floor, Strength);
+        if (Focused && CustomChatModule.Tabs.Value) ChatTabs.Draw(Graphics, Left, Header, Right, MouseX(), MouseY(), Opened, Seconds);
+        if (Focused) DrawInput(Graphics, Left, Bottom, Right, Opened);
+        if (Focused && Lines.isEmpty()) DrawEmpty(Graphics, Game, (Left + Right) / 2, (Top + Bottom) / 2);
         Graphics.enableScissor(Left, Top + Scaled(PADDING), Right, Bottom - Scaled(PADDING));
-        if (Focused && CustomChatModule.Highlight.Value) DrawHovered(Graphics, Game, Lines, Left, Top, Right, Bottom);
+        if (Focused) DrawMarked(Graphics, Lines, Left, Right, Bottom);
+        if (Focused && CustomChatModule.Highlight.Value && !ChatMenu.IsOpen()) DrawHovered(Graphics, Lines, Left, Right, Bottom);
         DrawLines(Graphics, Game, Lines, Left, Bottom, Focused, Insertions, Ages);
         Graphics.disableScissor();
         if (Focused) DrawScrollbar(Graphics, Lines.size, Top, Right, Bottom);
-        if (Focused && Unread && Scroll > 0) DrawUnread(Graphics, Game, Right, Bottom);
+        PillShown = Focused && Unread && Scroll > 0;
+        val Told: Boolean = System.currentTimeMillis() < NoticeUntil;
+        if (Focused && (Told || PillShown)) DrawPill(Graphics, Game, if (Told) Notice else UNREAD, Right, Bottom);
         RenderUtil.EndHighResolution(Graphics);
+    }
+
+    fun Notify(Text: String) {
+        Notice = Text;
+        NoticeUntil = System.currentTimeMillis() + NOTICE_MILLISECONDS;
+    }
+
+    fun Reveal(Message: GuiMessage) {
+        val Chat: ChatComponent = Minecraft.getInstance().gui.hud.chat;
+        ChatInput.EndSearch();
+        ChatChannels.Select(ChatChannel.ALL);
+        Layout = listOf(CustomChatModule.Width.Value, ChatSpam.Active(), Viewed(), Query());
+        Chat.rescaleChat();
+        val Index: Int = Drawn.indexOfFirst {
+            Line: GuiMessage.Line -> Line.parent() === Message;
+        };
+        Chat.scrollChat(maxOf(0, Index - CustomChatModule.OpenLines.Value / 2));
+        Marked = Message;
+        MarkedUntil = System.currentTimeMillis() + MARK_MILLISECONDS;
+    }
+
+    @JvmStatic
+    fun Click(Event: MouseButtonEvent): Boolean {
+        if (!CustomChatModule.Enabled) return false;
+        val PointX: Int = RenderUtil.ToRealPixels(Event.x());
+        val PointY: Int = RenderUtil.ToRealPixels(Event.y());
+        if (ChatMenu.IsOpen()) {
+            ChatMenu.Click(PointX, PointY);
+            return true;
+        }
+        if (Event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+            ChatMenu.Open(MessageAt(PointX, PointY) ?: return false, PointX, PointY);
+            return true;
+        }
+        if (Event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
+        if (CustomChatModule.Tabs.Value && PointY in Top()..<Top() + HeaderHeight() && ChatTabs.Click(Left(), Left() + Bounds()[0], PointX)) return true;
+        if (!PillShown || !OverPill(PointX, PointY)) return false;
+        Minecraft.getInstance().gui.hud.chat.resetChatScroll();
+        return true;
+    }
+
+    @JvmStatic
+    fun DrawMenu(Graphics: GuiGraphicsExtractor) {
+        if (!CustomChatModule.Enabled || !ChatMenu.IsOpen()) return;
+        Graphics.nextStratum();
+        RenderUtil.BeginHighResolution(Graphics);
+        ChatMenu.Draw(Graphics, MouseX(), MouseY());
+        RenderUtil.EndHighResolution(Graphics);
+    }
+
+    private fun OverPill(PointX: Int, PointY: Int): Boolean {
+        val Right: Int = Left() + Bounds()[0] - Scaled(PADDING) * 2;
+        val Bottom: Int = PanelBottom(true) - Scaled(PADDING);
+        return PointX in Right - PillHalf(UNREAD) * 2..<Right && PointY in Bottom - Scaled(PILL_HEIGHT)..<Bottom;
     }
 
     @JvmStatic
     fun Capture(Collector: ActiveTextCollector, Lines: List<GuiMessage.Line>) {
         val Pixel: Float = 1.0f / Minecraft.getInstance().window.guiScale;
         val Bottom: Int = PanelBottom(true);
-        val Tall: Int = Bounds()[1];
+        val Tall: Int = BoxHeight(CustomChatModule.OpenLines.Value);
         val Area: ScreenRectangle = ScreenRectangle((Left() * Pixel).toInt(), ((Bottom - Tall) * Pixel).toInt(), (Bounds()[0] * Pixel).toInt(), (Tall * Pixel).toInt());
         val Pose: Matrix3x2f = Matrix3x2f().scale(Pixel, Pixel);
         val Parameters: ActiveTextCollector.Parameters = ActiveTextCollector.Parameters(Pose, 1.0f, Area);
@@ -185,7 +282,7 @@ object ChatHUD : HUDElement {
     }
 
     private fun DrawLines(Graphics: GuiGraphicsExtractor, Game: Minecraft, Lines: List<GuiMessage.Line>, Left: Int, Bottom: Int, Focused: Boolean, Insertions: Boolean, Ages: (GuiMessage.Line) -> Float) {
-        val Effects: GuiGraphicsExtractor.HoveredTextEffects = if (Focused) GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR else GuiGraphicsExtractor.HoveredTextEffects.NONE;
+        val Effects: GuiGraphicsExtractor.HoveredTextEffects = if (Focused && !ChatMenu.IsOpen()) GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR else GuiGraphicsExtractor.HoveredTextEffects.NONE;
         val Renderer: ActiveTextCollector = Graphics.textRenderer(Effects) {
             Hovered: Style -> if (Insertions && Hovered.insertion != null) Graphics.requestCursor(CursorTypes.POINTING_HAND);
         };
@@ -208,16 +305,21 @@ object ChatHUD : HUDElement {
         RenderUtil.RoundedFill(Graphics, Left, Top, Right, Bottom, Scaled(RADIUS), RenderUtil.WithAlpha(CustomChatModule.Background.Value, Strength));
     }
 
-    private fun DrawHovered(Graphics: GuiGraphicsExtractor, Game: Minecraft, Lines: List<GuiMessage.Line>, Left: Int, Top: Int, Right: Int, Bottom: Int) {
-        val Screen: Window = Game.window;
-        val MouseX: Double = Game.mouseHandler.getScaledXPos(Screen) * Screen.guiScale;
-        val MouseY: Double = Game.mouseHandler.getScaledYPos(Screen) * Screen.guiScale;
-        if (MouseX < Left || MouseX >= Right || MouseY < Top + Scaled(PADDING) || MouseY >= Bottom - Scaled(PADDING)) return;
-        val Index: Int = floor((Bottom - Scaled(PADDING) - MouseY) / LineHeight() + View).toInt();
-        val Hovered: GuiMessage = Lines.getOrNull(Index)?.parent() ?: return;
+    private fun DrawHovered(Graphics: GuiGraphicsExtractor, Lines: List<GuiMessage.Line>, Left: Int, Right: Int, Bottom: Int) {
+        val Hovered: GuiMessage = MessageAt(MouseX(), MouseY()) ?: return;
+        DrawMark(Graphics, Lines, Hovered, Left, Right, Bottom);
+    }
+
+    private fun DrawMarked(Graphics: GuiGraphicsExtractor, Lines: List<GuiMessage.Line>, Left: Int, Right: Int, Bottom: Int) {
+        val Message: GuiMessage = Marked ?: return;
+        if (System.currentTimeMillis() < MarkedUntil) DrawMark(Graphics, Lines, Message, Left, Right, Bottom) else Marked = null;
+    }
+
+    private fun DrawMark(Graphics: GuiGraphicsExtractor, Lines: List<GuiMessage.Line>, Hovered: GuiMessage, Left: Int, Right: Int, Bottom: Int) {
         val Rows: List<Int> = Lines.indices.filter {
             Row: Int -> Lines[Row].parent() === Hovered;
         };
+        if (Rows.isEmpty()) return;
         val Margin: Int = Scaled(PADDING) / 4;
         val RowsTop: Int = RowTop(Rows.last(), Bottom).roundToInt();
         val RowsBottom: Int = RowTop(Rows.first() - 1, Bottom).roundToInt();
@@ -240,13 +342,62 @@ object ChatHUD : HUDElement {
         RenderUtil.RoundedFill(Graphics, BarLeft, ThumbTop, BarLeft + Wide, ThumbTop + Thumb, Wide / 2, RenderUtil.WithAlpha(CustomChatModule.Accent.Value, Opened));
     }
 
-    private fun DrawUnread(Graphics: GuiGraphicsExtractor, Game: Minecraft, Right: Int, Bottom: Int) {
-        val Half: Int = ((Game.font.width(UNREAD) / 2.0f + PILL_PADDING) * Unit()).roundToInt();
+    private fun DrawPill(Graphics: GuiGraphicsExtractor, Game: Minecraft, Label: String, Right: Int, Bottom: Int) {
+        val Half: Int = PillHalf(Label);
         val Tall: Int = Scaled(PILL_HEIGHT);
         val PillTop: Int = Bottom - Scaled(PADDING) - Tall;
         val Center: Int = Right - Scaled(PADDING) * 2 - Half;
         RenderUtil.RoundedFill(Graphics, Center - Half, PillTop, Center + Half, PillTop + Tall, Tall / 2, RenderUtil.WithAlpha(CustomChatModule.Accent.Value, Opened));
-        RenderUtil.CenteredText(Graphics, Game.font, UNREAD, Center.toFloat(), PillTop + Tall / 2.0f, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opened), Unit());
+        RenderUtil.CenteredText(Graphics, Game.font, Label, Center.toFloat(), PillTop + Tall / 2.0f, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opened), Unit());
+    }
+
+    private fun PillHalf(Label: String): Int {
+        return ((Minecraft.getInstance().font.width(Label) / 2.0f + PILL_PADDING) * Unit()).roundToInt();
+    }
+
+    private fun DrawInput(Graphics: GuiGraphicsExtractor, Left: Int, Top: Int, Right: Int, Opacity: Float) {
+        val Channel: ChatChannel = ChatChannels.Active();
+        val Label: String = if (ChatInput.Searching) SEARCH_LABEL else ChatChannels.Label();
+        val Color: Int = if (ChatInput.Searching) CustomChatModule.Accent.Value else Channel.Color;
+        val Hint: String = if (ChatInput.Searching) SEARCH_HINT else ChatChannels.Hint();
+        val Inset: Int = Scaled(PADDING);
+        val TextTop: Int = Top + (Scaled(INPUT_HEIGHT) - Scaled(CAP_HEIGHT)) / 2;
+        val TextLeft: Int = Left + Inset + RenderUtil.TextWidth(Label, Unit()) + Scaled(LABEL_GAP);
+        Graphics.fill(Left + Inset, Top, Right - Inset, Top + Scaled(1.0f) / 2 + 1, RenderUtil.WithAlpha(DIVIDER, Opacity));
+        RenderUtil.Text(Graphics, Label, Left + Inset, TextTop, RenderUtil.WithAlpha(Color, Opacity), Unit());
+        if (ChatInput.Text().isEmpty()) RenderUtil.Text(Graphics, Hint, TextLeft + Scaled(HINT_GAP), TextTop, RenderUtil.WithAlpha(ThemeUtil.ACCENT, Opacity), Unit());
+        ChatInput.Place(TextLeft, TextTop, Right - Inset, Unit());
+    }
+
+    private fun DrawEmpty(Graphics: GuiGraphicsExtractor, Game: Minecraft, CenterX: Int, CenterY: Int) {
+        RenderUtil.CenteredText(Graphics, Game.font, if (Query().isEmpty()) NOTHING else NOT_FOUND, CenterX.toFloat(), CenterY.toFloat(), RenderUtil.WithAlpha(ThemeUtil.ACCENT, Opened), Unit());
+    }
+
+    private fun Viewed(): ChatChannel {
+        return if (ChatInput.IsOpen()) ChatChannels.Active() else ChatChannel.ALL;
+    }
+
+    private fun Query(): String {
+        return if (ChatInput.IsOpen()) ChatInput.Query() else "";
+    }
+
+    private fun MouseX(): Int {
+        val Game: Minecraft = Minecraft.getInstance();
+        return (Game.mouseHandler.getScaledXPos(Game.window) * Game.window.guiScale).toInt();
+    }
+
+    private fun MouseY(): Int {
+        val Game: Minecraft = Minecraft.getInstance();
+        return (Game.mouseHandler.getScaledYPos(Game.window) * Game.window.guiScale).toInt();
+    }
+
+    private fun MessageAt(PointX: Int, PointY: Int): GuiMessage? {
+        val Left: Int = Left();
+        val Bottom: Int = PanelBottom(true);
+        val High: Int = Bottom - BoxHeight(CustomChatModule.OpenLines.Value) + Scaled(PADDING);
+        if (PointX < Left || PointX >= Left + Bounds()[0] || PointY < High || PointY >= Bottom - Scaled(PADDING)) return null;
+        val Index: Int = floor((Bottom - Scaled(PADDING) - PointY) / LineHeight().toFloat() + View).toInt();
+        return Drawn.getOrNull(Index)?.parent();
     }
 
     private fun Follow(Lines: List<GuiMessage.Line>, Scroll: Int) {
@@ -260,7 +411,7 @@ object ChatHUD : HUDElement {
         if (Added < 0) View = Scroll.toFloat() else View += if (Scroll > 0) Added else minOf(Added, LONGEST_SLIDE);
     }
 
-    private fun Ease(Current: Float, Goal: Float, Rate: Float, Seconds: Float): Float {
+    fun Ease(Current: Float, Goal: Float, Rate: Float, Seconds: Float): Float {
         if (!CustomChatModule.Animations.Value || abs(Goal - Current) < SETTLED) return Goal;
         return AnimationUtil.Approach(Current, Goal, Rate, Seconds);
     }
@@ -286,9 +437,12 @@ object ChatHUD : HUDElement {
     }
 
     private fun PanelBottom(Focused: Boolean): Int {
-        val Screen: Window = Minecraft.getInstance().window;
         val Bottom: Int = Top() + Bounds()[1];
-        return if (Focused) minOf(Bottom, Screen.height - INPUT_SPACE * Screen.guiScale) else Bottom;
+        return if (Focused) Bottom - Scaled(INPUT_HEIGHT) else Bottom;
+    }
+
+    private fun HeaderHeight(): Int {
+        return if (CustomChatModule.Tabs.Value) Scaled(ChatTabs.HEIGHT) else 0;
     }
 
     private fun BoxHeight(Lines: Int): Int {
@@ -303,11 +457,11 @@ object ChatHUD : HUDElement {
         return Scaled(LINE);
     }
 
-    private fun Scaled(Value: Float): Int {
+    fun Scaled(Value: Float): Int {
         return maxOf(1, (Value * Unit()).roundToInt());
     }
 
-    private fun Unit(): Float {
+    fun Unit(): Float {
         return Minecraft.getInstance().window.guiScale * Size / PERCENT;
     }
 }

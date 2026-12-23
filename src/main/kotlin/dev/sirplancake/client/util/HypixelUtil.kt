@@ -82,7 +82,7 @@ object HypixelUtil {
         return Minecraft.getInstance().level?.scoreboard?.getDisplayObjective(DisplaySlot.SIDEBAR);
     }
 
-    private fun Clean(Text: String): String {
+    fun Clean(Text: String): String {
         return HIDDEN.replace(COLOR_CODE.replace(Text, ""), "").trim();
     }
 

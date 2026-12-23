@@ -1,8 +1,11 @@
 package dev.sirplancake.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.sirplancake.client.hud.ChatHUD;
-import dev.sirplancake.client.hud.ChatStack;
+import dev.sirplancake.client.hud.chat.ChatHUD;
+import dev.sirplancake.client.hud.chat.ChatChannels;
+import dev.sirplancake.client.hud.chat.ChatHistory;
+import dev.sirplancake.client.hud.chat.ChatStack;
 import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import java.util.List;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -29,12 +32,14 @@ public abstract class ChatComponentMixin {
 
     @Shadow public abstract boolean isChatFocused();
 
+    @Shadow public abstract void rescaleChat();
+
     @Inject(method = {
         "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
         "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"
     }, at = @At("HEAD"), cancellable = true)
     private void OnDraw(CallbackInfo Info, @Local(argsOnly = true) GuiGraphicsExtractor Graphics, @Local(argsOnly = true) ChatComponent.DisplayMode Mode, @Local(argsOnly = true) boolean Insertions) {
-        if (!ChatHUD.Sync() || Restricted(Mode)) return;
+        if (!ChatHUD.Sync(allMessages) || Restricted(Mode)) return;
         ChatHUD.DrawChat(Graphics, trimmedMessages, chatScrollbarPos, newMessageSinceScroll, Mode.foreground, Insertions);
         Info.cancel();
     }
@@ -46,8 +51,30 @@ public abstract class ChatComponentMixin {
         Info.cancel();
     }
 
+    @Inject(method = "addMessageToDisplayQueue", at = @At("HEAD"), cancellable = true)
+    private void OnDisplay(GuiMessage Message, CallbackInfo Info) {
+        if (!ChatHUD.Shows(Message)) Info.cancel();
+    }
+
+    @ModifyExpressionValue(method = {"addMessageToDisplayQueue", "addMessageToQueue"}, at = @At(value = "CONSTANT", args = "intValue=100"), require = 0)
+    private int OnLimit(int Limit) {
+        return ChatHistory.Limit(Limit);
+    }
+
+    @Inject(method = "clearMessages", at = @At("HEAD"))
+    private void OnClear(boolean Leaving, CallbackInfo Info) {
+        ChatHistory.Hold(allMessages, Leaving);
+    }
+
+    @Inject(method = "clearMessages", at = @At("RETURN"))
+    private void OnCleared(boolean Leaving, CallbackInfo Info) {
+        ChatHistory.Restore(allMessages);
+        rescaleChat();
+    }
+
     @ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true)
     private Component OnAdd(Component Content) {
+        ChatChannels.INSTANCE.Hear(Content.getString());
         return ChatStack.Merge(Content, allMessages, trimmedMessages, chatScrollbarPos);
     }
 
