@@ -67,6 +67,12 @@ object DungeonMap {
         return Counter.Shown(Target, Info);
     }
 
+    fun NameAt(Spot: PaperMap.Marker): String? {
+        val Column: Int = Spot.X.roundToInt();
+        val Row: Int = Spot.Z.roundToInt();
+        return if (Column in 0 until SIZE && Row in 0 until SIZE) Infos[Row * SIZE + Column]?.Name else null;
+    }
+
     fun IsCleared(Cell: Int): Boolean {
         return Picture.Rooms.any {
             Target: Room -> Cell in Target.Cells && (Target.State == RoomState.CLEARED || Target.State == RoomState.COMPLETE);

@@ -1,6 +1,7 @@
 package dev.sirplancake.client.util.hypixel.map;
 
 import dev.sirplancake.client.util.AnimationUtil;
+import dev.sirplancake.client.util.hypixel.DungeonScore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -31,6 +32,12 @@ object DungeonTeam {
     fun Clear() {
         Members.clear();
         Strangers = listOf();
+    }
+
+    fun RoomOf(Name: String): String? {
+        if (DungeonScore.InBoss) return null;
+        val Place: PaperMap.Marker = Members[Name]?.Target ?: return null;
+        return DungeonMap.NameAt(Place);
     }
 
     fun Update(Game: Minecraft, Markers: List<PaperMap.Marker>?) {

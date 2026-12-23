@@ -13,7 +13,11 @@ object DungeonParty {
     private var ReadAt: Long = 0L;
 
     fun ClassOf(Target: Entity): String? {
-        return Classes()[Target.name.string];
+        return ClassOf(Target.name.string);
+    }
+
+    fun ClassOf(Name: String): String? {
+        return Classes()[Name];
     }
 
     fun IsPerson(Target: Entity): Boolean {

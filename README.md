@@ -91,6 +91,7 @@ Every feature is off until you turn it on.
 | Spirit ESP | Highlights the Spirit Bear and Spirit Bow on F4 and M4. |
 | Terminal Waypoints | Marks the terminals, levers and device left in Goldor's section. |
 | Necron Spot | Highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight. |
+| Leap Menu | Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen or press 1 to 4. |
 | Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |
 
 ### Dungeon messages
