@@ -5,6 +5,7 @@
   "client": [
     "ArmorStandMixin",
     "BlockStateBaseMixin",
+    "ChatComponentMixin",
     "ChatScreenMixin",
     "ClientCommonPacketListenerMixin",
     "ClientLevelMixin",

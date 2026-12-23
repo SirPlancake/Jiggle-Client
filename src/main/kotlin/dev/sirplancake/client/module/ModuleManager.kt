@@ -39,12 +39,13 @@ import dev.sirplancake.client.module.misc.automation.MuseumCrafterModule;
 import dev.sirplancake.client.module.misc.other.LagDetectorModule;
 import dev.sirplancake.client.module.misc.other.PersonalViewerModule;
 import dev.sirplancake.client.module.misc.render.ArrowTracerModule;
+import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import dev.sirplancake.client.module.misc.render.EnchantListModule;
 import dev.sirplancake.client.module.misc.render.HideEffectsModule;
 import dev.sirplancake.client.module.misc.render.HidePlayersModule;
 
 object ModuleManager {
-    val MODULES: List<Module> = listOf(TicTacToeModule, ThreeWeirdosModule, BoulderModule, IceFillModule, IcePathModule, WaterBoardModule, BlazeModule, CreeperBeamsModule, QuizModule, TeleportMazeModule, TerminalSolverModule, SimonSaysModule, LightsDeviceModule, ArrowAlignModule, DungeonMapModule, StarredMobESPModule, EntityESPModule, DoorESPModule, TerminalWaypointsModule, FuckDioriteModule, ScoreMessageModule, CryptsMessageModule, PrinceMessageModule, LeapMessageModule, AutoLoadoutModule, SpiritESPModule, MimicMessageModule, BearMessageModule, MelodyMessageModule, AutoTerminalsModule, AutoCloseChestsModule, PowderChestESPModule, TitaniumHighlightModule, AutoExperimentsModule, MuseumCrafterModule, AutoClickerModule, ArrowTracerModule, HidePlayersModule, HideEffectsModule, EnchantListModule, PersonalViewerModule, LagDetectorModule);
+    val MODULES: List<Module> = listOf(TicTacToeModule, ThreeWeirdosModule, BoulderModule, IceFillModule, IcePathModule, WaterBoardModule, BlazeModule, CreeperBeamsModule, QuizModule, TeleportMazeModule, TerminalSolverModule, SimonSaysModule, LightsDeviceModule, ArrowAlignModule, DungeonMapModule, StarredMobESPModule, EntityESPModule, DoorESPModule, TerminalWaypointsModule, FuckDioriteModule, ScoreMessageModule, CryptsMessageModule, PrinceMessageModule, LeapMessageModule, AutoLoadoutModule, SpiritESPModule, MimicMessageModule, BearMessageModule, MelodyMessageModule, AutoTerminalsModule, AutoCloseChestsModule, PowderChestESPModule, TitaniumHighlightModule, AutoExperimentsModule, MuseumCrafterModule, AutoClickerModule, ArrowTracerModule, HidePlayersModule, HideEffectsModule, CustomChatModule, EnchantListModule, PersonalViewerModule, LagDetectorModule);
 
     fun Register() {
         MODULES.forEach {

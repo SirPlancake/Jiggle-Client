@@ -11,6 +11,15 @@ interface HUDElement {
     var X: Double;
     var Y: Double;
     var Size: Int;
+    val Resizable: Boolean
+        get() = false;
+
+    fun Editable(): Boolean {
+        return true;
+    }
+
+    fun Resize(Width: Int, Height: Int) {
+    }
 
     fun Visible(): Boolean;
 

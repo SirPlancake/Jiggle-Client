@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 object HUDManager {
-    val ELEMENTS: List<HUDElement> = listOf(DungeonMapHUD);
+    val ELEMENTS: List<HUDElement> = listOf(DungeonMapHUD, ChatHUD);
 
     fun Register() {
         for (Element: HUDElement in ELEMENTS) {
@@ -19,8 +19,12 @@ object HUDManager {
         }
     }
 
+    fun Editable(): List<HUDElement> {
+        return ELEMENTS.filter(HUDElement::Editable);
+    }
+
     fun ElementAt(X: Int, Y: Int): HUDElement? {
-        return ELEMENTS.lastOrNull {
+        return Editable().lastOrNull {
             Element: HUDElement -> Element.Contains(X, Y);
         };
     }

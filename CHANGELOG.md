@@ -2,6 +2,8 @@
 
 ## Next
 
+- Custom Chat: a cleaner chat you can move and resize with `/jc gui`, with smooth scrolling and stacked repeats
+
 ## 1.0.3
 
 - Score Message: a Score Reached title shows 270 (S) or 300 (S+)

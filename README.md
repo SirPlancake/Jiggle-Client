@@ -120,6 +120,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Auto Clicker ⚠️ | Clicks at a set speed while you hold use or attack. |
 | Arrow Tracer | Shows where your arrow will fly and land. |
 | Hide Players | Makes nearby players see-through, or hides them. |
+| Custom Chat | Replaces the chat with a cleaner one you can move and resize. |
 | Hide Potion UI | Hides the potion effects next to your inventory. |
 | Enchant List | Shows enchants as a list, one on each line. |
 | Personal Viewer | Shows a player's SkyBlock profile and networth. |
