@@ -14,6 +14,8 @@ import dev.sirplancake.client.util.EntityHighlightUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.WorldRenderUtil;
 import dev.sirplancake.client.util.hypixel.Dungeon;
+import dev.sirplancake.client.util.hypixel.map.CurrentRoom;
+import dev.sirplancake.client.util.hypixel.map.RoomInfo;
 import dev.sirplancake.client.version.WorldContext;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -26,6 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 object IcePathModule : Module {
+    private const val ROOM: String = "Ice Path";
     private const val SIZE: Int = 19;
     private const val ORIGIN: Int = 8;
     private const val BOARD_Y: Int = 67;
@@ -83,26 +86,36 @@ object IcePathModule : Module {
     private fun Tick(Game: Minecraft) {
         val Level: ClientLevel? = Game.level;
         val Player: LocalPlayer? = Game.player;
-        val Found: Silverfish? = if (Enabled && Level != null && Player != null && HypixelUtil.IsDungeon()) FindFish(Level, Player) else null;
+        val Ready: Boolean = Enabled && Level != null && Player != null && HypixelUtil.IsDungeon() && InPuzzle(Level, Player);
+        if (!Ready) Clear();
+        val Found: Silverfish? = if (Ready) FindFish(Level, Player) else null;
         if (Found !== Fish) Fish?.let(EntityHighlightUtil::Remove);
         Fish = Found;
         if (Found == null || Level == null) {
-            Clear();
+            FishCell = NO_CELL;
+            Path = listOf();
             return;
         }
         EntityHighlightUtil.Set(Found, HighlightColor.Value, ThroughWalls.Value);
         Track(Level, Found);
     }
 
+    private fun InPuzzle(Level: ClientLevel, Player: LocalPlayer): Boolean {
+        val Here: Int = CurrentRoom.CellOf(Player);
+        if (Here == CurrentRoom.OUTSIDE) return false;
+        val Info: RoomInfo? = CurrentRoom.InfoAt(Level, Here);
+        return Info == null || Info.Name == ROOM;
+    }
+
+    private fun Enter(Level: ClientLevel, MinX: Int, MinZ: Int) {
+        if (MinX == RoomX && MinZ == RoomZ) return;
+        Clear();
+        RoomX = MinX;
+        RoomZ = MinZ;
+        Turn = PickTurn(Level);
+    }
+
     private fun Track(Level: ClientLevel, Found: Silverfish) {
-        val MinX: Int = Dungeon.RoomCorner(Found.x);
-        val MinZ: Int = Dungeon.RoomCorner(Found.z);
-        if (MinX != RoomX || MinZ != RoomZ) {
-            Clear();
-            RoomX = MinX;
-            RoomZ = MinZ;
-        }
-        if (Turn == NO_TURN) Turn = PickTurn(Level);
         val Cell: Int = CellOf(Found.blockPosition());
         if (Cell == NO_CELL || Cell == FishCell) return;
         FishCell = Cell;
@@ -180,9 +193,20 @@ object IcePathModule : Module {
         val MinX: Int = Dungeon.RoomCorner(Player.x);
         val MinZ: Int = Dungeon.RoomCorner(Player.z);
         val Area: AABB = AABB(MinX.toDouble(), BOARD_Y - SEARCH_BELOW, MinZ.toDouble(), (MinX + ROOM_SIZE).toDouble(), BOARD_Y + SEARCH_ABOVE, (MinZ + ROOM_SIZE).toDouble());
-        return Level.getEntitiesOfClass(Silverfish::class.java, Area) {
+        val Nearby: List<Silverfish> = Level.getEntitiesOfClass(Silverfish::class.java, Area) {
             Candidate: Silverfish -> Candidate.isAlive;
-        }.firstOrNull();
+        };
+        if (Nearby.isEmpty()) {
+            Clear();
+            return null;
+        }
+        Enter(Level, MinX, MinZ);
+        val OnBoard: List<Silverfish> = Nearby.filter {
+            Candidate: Silverfish -> CellOf(Candidate.blockPosition()) != NO_CELL;
+        };
+        return OnBoard.firstOrNull {
+            Candidate: Silverfish -> Candidate === Fish;
+        } ?: OnBoard.firstOrNull();
     }
 
     private fun Render(Context: WorldContext) {
