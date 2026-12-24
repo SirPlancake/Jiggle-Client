@@ -12,6 +12,7 @@
 - Auto Experiments waits up to 6 seconds for a bottle's levels, so a slow Bazaar purchase no longer ends the run
 - `/jc museum stop` also stops Museum Crafter while it's still loading
 - Hide Players costs less FPS in busy places when Only In Dungeons is on
+- The profile viewer no longer shows a Foraging level above 50 that the player hasn't unlocked
 
 ## 1.0.4
 

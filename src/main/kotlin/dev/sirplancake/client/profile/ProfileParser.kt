@@ -11,10 +11,12 @@ import dev.sirplancake.client.util.JsonUtil.Whole;
 object ProfileParser {
     private const val FARMING: String = "FARMING";
     private const val TAMING: String = "TAMING";
+    private const val FORAGING: String = "FORAGING";
     private const val BASE_CAP: Int = 50;
     private const val SLAYER_TIERS: Int = 5;
     private const val LAST_FLOOR: Int = 7;
     private val COSMETIC: Set<String> = setOf("RUNECRAFTING", "SOCIAL");
+    private val FORAGING_LOGS: Map<String, Double> = mapOf("FIG_LOG" to 150_000.0, "MANGROVE_LOG" to 150_000.0, "HELIX_LOG" to 250_000.0);
     private val MODES: Map<String, String> = mapOf("ironman" to "Ironman", "island" to "Stranded", "bingo" to "Bingo");
     private val CLASSES: List<String> = listOf("healer", "mage", "berserk", "archer", "tank");
     private val SLAYER_TOTALS: List<Double> = listOf(10.0, 30.0, 250.0, 1500.0, 5000.0, 20000.0, 100000.0, 400000.0, 1000000.0);
@@ -47,7 +49,7 @@ object ProfileParser {
     }
 
     private fun Profile(Root: JsonObject, Member: JsonObject, PlayerID: String, Tables: List<SkillTable>): SkyBlockProfile {
-        val Skills: List<SkillStat> = Skills(Member, Tables);
+        val Skills: List<SkillStat> = Skills(Root, Member, Tables);
         val Bank: Double? = Bank(Root, Member);
         return SkyBlockProfile(
             Text(Root, "cute_name") ?: "Unknown",
@@ -74,12 +76,12 @@ object ProfileParser {
         return if (Balances.isEmpty()) null else Balances.sum();
     }
 
-    private fun Skills(Member: JsonObject, Tables: List<SkillTable>): List<SkillStat> {
+    private fun Skills(Root: JsonObject, Member: JsonObject, Tables: List<SkillTable>): List<SkillStat> {
         if (Find(Member, "player_data", "experience") == null) return listOf();
         return Tables.map {
             Table: SkillTable ->
             val Experience: Double = Number(Member, "player_data", "experience", "SKILL_" + Table.ID) ?: 0.0;
-            SkillStat(Table.ID, Table.Name, Experience, Leveling.FromTotals(Experience, Table.Totals, Cap(Member, Table)));
+            SkillStat(Table.ID, Table.Name, Experience, Leveling.FromTotals(Experience, Table.Totals, Cap(Root, Member, Table)));
         };
     }
 
@@ -92,13 +94,26 @@ object ProfileParser {
         return if (Levels.isEmpty()) null else Levels.average();
     }
 
-    private fun Cap(Member: JsonObject, Table: SkillTable): Int {
+    private fun Cap(Root: JsonObject, Member: JsonObject, Table: SkillTable): Int {
         val Raised: Int = when (Table.ID) {
             FARMING -> Whole(Member, "jacobs_contest", "perks", "farming_level_cap");
             TAMING -> Find(Member, "pets_data", "pet_care", "pet_types_sacrificed")?.asJsonArray?.size() ?: 0;
+            FORAGING -> Whole(Member, "player_data", "experience", "SKILL_FORAGING_extra_level_cap") + LogUnlocks(Root, Member);
             else -> return Table.Cap;
         };
         return minOf(Table.Cap, BASE_CAP + Raised);
+    }
+
+    private fun LogUnlocks(Root: JsonObject, Member: JsonObject): Int {
+        if (Find(Member, "collection") == null) return FORAGING_LOGS.size;
+        val Members: List<JsonObject> = Root.getAsJsonObject("members").entrySet().mapNotNull {
+            Entry: Map.Entry<String, JsonElement> -> Entry.value as? JsonObject;
+        };
+        return FORAGING_LOGS.count {
+            (Log: String, Needed: Double) -> Members.sumOf {
+                Player: JsonObject -> Number(Player, "collection", Log) ?: 0.0;
+            } >= Needed;
+        };
     }
 
     private fun Dungeons(Member: JsonObject): DungeonStats {
