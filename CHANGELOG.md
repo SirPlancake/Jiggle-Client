@@ -58,6 +58,7 @@
 - Auto Experiments: stops waiting for the table after a minute, and no longer clicks in other menus called Rewards
 - Boulder no longer freezes the game for several seconds after wrong pushes
 - Water Board no longer solves with wrong walls when part of the room loads late
+- Full Map only asks the server for extra chunks while you're in a dungeon, not everywhere on Hypixel
 
 ## 1.0.4
 

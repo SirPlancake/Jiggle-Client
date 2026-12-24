@@ -19,11 +19,14 @@ object DungeonMap {
     const val CELLS: Int = SIZE * SIZE;
     private const val UPDATE_TICKS: Int = 5;
     private const val FAR_CHUNKS: Int = 16;
+    private const val WARP_MILLIS: Long = 30000L;
+    private const val SIDEBAR_MILLIS: Long = 10000L;
     private const val ROOM_GRACE_MILLIS: Long = 1500L;
     private const val BLOCKS: Double = 32.0;
     private const val MIDDLE: Double = -184.5;
     private val SECRETS: Regex = Regex("(\\d+)/(\\d+) Secrets");
     private val CODES: Regex = Regex("§.");
+    private val WARP: Regex = Regex("^(\\[[^]]+] )?\\w+ entered (MM )?The Catacombs, .+!$", RegexOption.MULTILINE);
     private val FLOOR_SIZES: Map<Char, Pair<Int, Int>> = mapOf('E' to Pair(4, 4), '1' to Pair(4, 5), '2' to Pair(5, 5), '3' to Pair(5, 5), '4' to Pair(6, 5));
 
     var Picture: MapPicture = MapPicture(listOf(), listOf(), listOf(), SIZE, SIZE)
@@ -39,7 +42,9 @@ object DungeonMap {
     private var Counter: SecretCounter = SecretCounter();
     private var LastLevel: ClientLevel? = null;
     private var Ticks: Int = 0;
-    private var Asked: Int? = null;
+    private var Far: Boolean = false;
+    private var InRun: Boolean = false;
+    private var ExpectedUntil: Long = 0L;
     private var StandingIn: RoomInfo? = null;
     private var EnteredAt: Long = 0L;
     private var Shown: Boolean = false;
@@ -51,13 +56,15 @@ object DungeonMap {
         ClientReceiveMessageEvents.GAME.register {
             Message: Component, Overlay: Boolean -> if (Overlay && Picture.Rooms.isNotEmpty()) HearSecrets(Message.string.replace(CODES, ""));
         };
+        ClientReceiveMessageEvents.GAME.register {
+            Message: Component, Overlay: Boolean -> if (!Overlay) HearChat(Message.string.replace(CODES, ""));
+        };
     }
 
     @JvmStatic
     fun ViewDistance(Chosen: Int): Int {
-        if (!ShowsAll()) return Chosen;
-        val Elsewhere: Boolean = Minecraft.getInstance().connection != null && !HypixelUtil.IsHypixel();
-        return if (Elsewhere) Chosen else maxOf(Chosen, FAR_CHUNKS);
+        if (Minecraft.getInstance().connection == null) Far = false;
+        return if (Far) maxOf(Chosen, FAR_CHUNKS) else Chosen;
     }
 
     fun ToCell(Position: Double): Float {
@@ -88,21 +95,41 @@ object DungeonMap {
         val World: ClientLevel? = Game.level;
         if (World !== LastLevel) {
             LastLevel = World;
-            Asked = null;
             Reset();
+            if (World != null) ExpectRun();
         }
-        if (World == null || Ticks++ % UPDATE_TICKS != 0) return;
+        if (World == null) return;
         AskForChunks(Game);
+        if (Ticks++ % UPDATE_TICKS != 0) return;
         if (!Dungeon.IsDungeon() || DungeonScore.InBoss) return;
         Update(Game, World);
     }
 
     private fun AskForChunks(Game: Minecraft) {
-        if (!DungeonMapModule.Enabled && Asked == null) return;
+        val Wanted: Boolean = ShowsAll() && HypixelUtil.IsHypixel() && IsRun();
+        if (Wanted == Far) return;
+        val Before: Int = Game.options.buildPlayerInformation().viewDistance();
+        Far = Wanted;
         val Information: ClientInformation = Game.options.buildPlayerInformation();
-        if (Information.viewDistance() == Asked) return;
-        Asked = Information.viewDistance();
-        Game.connection?.send(ServerboundClientInformationPacket(Information));
+        if (Information.viewDistance() != Before) Game.connection?.send(ServerboundClientInformationPacket(Information));
+    }
+
+    private fun HearChat(Text: String) {
+        if (WARP.containsMatchIn(Text)) ExpectedUntil = System.currentTimeMillis() + WARP_MILLIS;
+    }
+
+    private fun ExpectRun() {
+        val Now: Long = System.currentTimeMillis();
+        InRun = false;
+        ExpectedUntil = if (Now < ExpectedUntil) Now + SIDEBAR_MILLIS else 0L;
+    }
+
+    private fun IsRun(): Boolean {
+        if (!InRun && Dungeon.IsDungeon()) {
+            InRun = true;
+            ExpectedUntil = 0L;
+        }
+        return InRun || System.currentTimeMillis() < ExpectedUntil;
     }
 
     private fun Update(Game: Minecraft, World: ClientLevel) {
