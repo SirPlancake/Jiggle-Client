@@ -45,6 +45,7 @@
 - Lag Detector no longer wipes a server title or dungeon alert that arrives as a lag spike ends
 - `/jc` on its own opens the menu
 - Terminal Waypoints: no longer skips a section when Hypixel sends the message for its last device twice
+- Necron Spot: Through Walls is now off by default and has a warning badge. A setting you already saved stays as it is
 
 ## 1.0.4
 

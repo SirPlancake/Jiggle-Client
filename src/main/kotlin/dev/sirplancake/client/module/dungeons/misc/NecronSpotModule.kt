@@ -29,7 +29,7 @@ object NecronSpotModule : Module {
     override val Tab: String = "Rendering";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
-    private val ThroughWalls: BooleanSetting = BooleanSetting("through_walls", true);
+    private val ThroughWalls: BooleanSetting = BooleanSetting("through_walls", false);
     private val SpotColor: IntSetting = IntSetting("color", 0x55A855F7);
     override val Stored: List<Setting<*>> = listOf(ThroughWalls, SpotColor);
 
@@ -46,7 +46,7 @@ object NecronSpotModule : Module {
 
     override fun Settings(): Map<String, List<SettingRow>> {
         return linkedMapOf("Highlight" to listOf(
-            SettingRows.Toggle("Through Walls", ThroughWalls),
+            SettingRows.Toggle("Through Walls", ThroughWalls).Danger(),
             SettingRows.Color("Color", SpotColor)
         ));
     }

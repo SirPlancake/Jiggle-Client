@@ -358,7 +358,7 @@ object WaterBoardModule : Module {
         var Closed: Int = 0;
         for (Gate: Int in GATE_Z.indices) {
             val Spot: BlockPos = Room.ToActual(BlockPos(GATE_X, GATE_Y, GATE_Z[Gate]));
-            if (!Level.hasChunk(Spot.x shr 4, Spot.z shr 4)) return null;
+            if (!Level.chunkSource.hasChunk(Spot.x shr 4, Spot.z shr 4)) return null;
             if (!Level.getBlockState(Spot).isAir) Closed = Closed or (1 shl Gate);
         }
         return Closed;
