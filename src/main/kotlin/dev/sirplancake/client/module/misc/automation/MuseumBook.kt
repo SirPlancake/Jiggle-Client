@@ -19,7 +19,9 @@ class MuseumBook(private val Root: Path) {
         private val FOLDERS: List<String> = listOf("skyblocker/item-repo", "notenoughupdates/repo");
         private val VARIANT: Regex = Regex("-(\\d+)$");
         private val DAMAGE: Regex = Regex(":(\\d+)$");
-        private val SET_WORDS: Regex = Regex(" (Armor|Set|Equipment|Outfit|Suit)$");
+        private val SET_WORDS: Regex = Regex("^(armor|equipment|set) of (the )?| (armor|set|equipment|outfit|suit)$");
+        private val POSSESSIVE: Regex = Regex("['’]s\\b");
+        private val SYMBOLS: Regex = Regex("[^\\p{L}\\p{N}]+");
         private val PLAIN_RARITY: Regex = Regex("(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC)");
         private val CODES: Regex = Regex("§.");
 
@@ -45,6 +47,16 @@ class MuseumBook(private val Root: Path) {
     private val Variants: Map<String, String> = JsonUtil.Branch(Constants, "mapped_ids")?.entrySet()?.associate {
         Entry: Map.Entry<String, JsonElement> -> Entry.key to Entry.value.asString;
     } ?: mapOf();
+
+    private val Titles: Map<String, String> = JsonUtil.Branch(Constants, "set_exceptions")?.entrySet()?.associate {
+        Entry: Map.Entry<String, JsonElement> -> Entry.value.asString to Entry.key;
+    } ?: mapOf();
+    private val SetTitles: Map<String, String> = Sets.keySet().associateWith {
+        ID: String -> Words(JsonUtil.Pretty(Titles[ID] ?: ID));
+    };
+    private val PieceTitles: Map<String, String> by lazy {
+        Sets.keySet().associateWith(::SharedName);
+    };
 
     fun Base(ID: String): String {
         return Variants[ID] ?: ID;
@@ -92,17 +104,52 @@ class MuseumBook(private val Root: Path) {
     }
 
     fun Entry(Shown: String): String? {
-        val Found: List<String> = Experience.keys.filter {
-            ID: String -> Matches(ID, Shown);
-        };
-        return Found.firstOrNull {
-            ID: String -> !Sets.has(ID);
-        } ?: Found.firstOrNull();
+        return Experience.keys.firstOrNull {
+            ID: String -> !Sets.has(ID) && Matches(ID, Shown);
+        } ?: SetNamed(Shown);
     }
 
     fun Matches(ID: String, Shown: String): Boolean {
         if (!Sets.has(ID)) return HypixelUtil.Clean(ItemName(ID)) == HypixelUtil.Clean(Shown);
-        return JsonUtil.Pretty(ID).replace(SET_WORDS, "").equals(Shown.trim().replace(SET_WORDS, ""), true);
+        return SetNamed(Shown) == ID;
+    }
+
+    private fun SetNamed(Shown: String): String? {
+        val Full: String = Words(Shown);
+        val Short: String = Full.replace(SET_WORDS, "");
+        return Only(SetTitles) {
+            Title: String -> Title == Full;
+        } ?: Only(SetTitles) {
+            Title: String -> Title == Short;
+        } ?: Only(SetTitles) {
+            Title: String -> Title.replace(SET_WORDS, "") == Short;
+        } ?: Only(PieceTitles) {
+            Title: String -> Title == Full || Title == Short;
+        };
+    }
+
+    private fun Only(Names: Map<String, String>, Fits: (String) -> Boolean): String? {
+        return Names.filterValues(Fits).keys.singleOrNull();
+    }
+
+    private fun Words(Text: String): String {
+        return HypixelUtil.Clean(Text).lowercase().replace(POSSESSIVE, "").replace(SYMBOLS, " ").trim();
+    }
+
+    private fun SharedName(ID: String): String {
+        val Names: List<List<String>> = Pieces(ID).map {
+            Piece: String -> Words(ItemName(Piece)).split(' ');
+        };
+        if (Names.size == 1) return Names.first().joinToString(" ");
+        val Start: List<String> = Names.reduce(::SharedStart);
+        val End: List<String> = Names.map(List<String>::reversed).reduce(::SharedStart).reversed();
+        return (Start + End).joinToString(" ");
+    }
+
+    private fun SharedStart(First: List<String>, Second: List<String>): List<String> {
+        return First.zip(Second).takeWhile {
+            (One: String, Other: String) -> One == Other;
+        }.map(Pair<String, String>::first);
     }
 
     fun Recipe(ID: String): MuseumRecipe? {
