@@ -1,5 +1,6 @@
 package dev.sirplancake.client.module.dungeons.solver;
 
+import dev.sirplancake.client.config.BooleanSetting;
 import dev.sirplancake.client.config.IntSetting;
 import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.module.Module;
@@ -33,7 +34,8 @@ object LightsDeviceModule : Module {
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
     private val LeverColor: IntSetting = IntSetting("lever_color", 0x5500FF50);
-    override val Stored: List<Setting<*>> = listOf(LeverColor);
+    private val ThroughWalls: BooleanSetting = BooleanSetting("through_walls", false);
+    override val Stored: List<Setting<*>> = listOf(LeverColor, ThroughWalls);
 
     private var Levers: List<BlockPos> = listOf();
 
@@ -47,7 +49,10 @@ object LightsDeviceModule : Module {
     }
 
     override fun Settings(): Map<String, List<SettingRow>> {
-        return linkedMapOf("Highlight" to listOf(SettingRows.Color("Lever Color", LeverColor)));
+        return linkedMapOf("Highlight" to listOf(
+            SettingRows.Color("Lever Color", LeverColor),
+            SettingRows.Toggle("Through Walls", ThroughWalls).Danger()
+        ));
     }
 
     private fun Tick(Game: Minecraft) {
@@ -77,6 +82,6 @@ object LightsDeviceModule : Module {
 
     private fun Render(Context: WorldContext) {
         val Level: ClientLevel = Minecraft.getInstance().level ?: return;
-        for (Spot: BlockPos in Levers) WorldRenderUtil.BlockBox(Context, Level, Spot, LeverColor.Value);
+        for (Spot: BlockPos in Levers) WorldRenderUtil.BlockBox(Context, Level, Spot, LeverColor.Value, ThroughWalls.Value);
     }
 }

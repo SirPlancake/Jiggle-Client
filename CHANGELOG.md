@@ -8,6 +8,7 @@
 - Settings that couldn't be saved are saved again a few seconds later and when the game closes
 - Lights Device: no longer skips a middle lever when a neighboring lever already lights its lamp
 - Networth in the profile viewer now counts armor and equipment sets stored in your loadouts, and tools in your farming and hunting toolkits
+- Lights Device: a Through Walls option, off by default. Until now it always showed levers through walls
 
 ## 1.0.4
 
