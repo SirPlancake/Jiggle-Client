@@ -88,6 +88,7 @@
 - Terminal Solver: a new terminal no longer shows leftover boxes from an earlier one when the game reuses its window number
 - Terminal Solver: "Click in order!" shows the finished numbers again if the terminal starts over
 - Creeper Beams pairs the right lanterns when three beams that run close together are in the same room
+- Leap Menu: number keys also work while Roughly Enough Items' search box is active, and no longer type into it
 
 ## 1.0.4
 
