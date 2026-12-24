@@ -33,6 +33,7 @@ class SkyBlockProfile(
     val Hidden: Boolean = Skills.isEmpty() && Purse == null && Level.Level == 0 && Level.Current <= 0.0;
     var Worth: Networth? = null;
     var WorthProblem: String? = null;
+    var RetryAt: Long = Long.MAX_VALUE;
 
     fun Title(): String {
         return if (Mode == null) Name else Name + " (" + Mode + ")";

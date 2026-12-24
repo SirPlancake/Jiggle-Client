@@ -33,6 +33,7 @@ object HypixelAPI {
     private const val TOO_MANY: Int = 429;
     private const val CACHE_MILLIS: Long = 300_000L;
     private const val PRICE_MILLIS: Long = 900_000L;
+    private const val RETRY_MILLIS: Long = 5000L;
     private val TIMEOUT: Duration = Duration.ofSeconds(15);
     private val NAME: Regex = Regex("\\w{1,16}");
     private val HTTP: HttpClient by lazy {
@@ -62,22 +63,33 @@ object HypixelAPI {
     }
 
     fun LoadWorth(Profile: SkyBlockProfile) {
-        if (Profile.Worth != null) return;
+        if (Profile.Worth != null && System.currentTimeMillis() < Profile.RetryAt) return;
         Profile.WorthProblem = null;
+        Profile.RetryAt = Long.MAX_VALUE;
         Run({
-            Prices().Calculate(Profile.Source, Museum(Profile.Source));
+            val Calculator: NetworthCalculator = Prices();
+            val Donated: Result<JsonObject?> = Museum(Profile.Source);
+            Calculator.Calculate(Profile.Source, Donated.getOrNull()) to Donated.isFailure;
         }, {
-            Result: Networth -> Profile.Worth = Result;
+            (Worth: Networth, Missed: Boolean) ->
+            Profile.Worth = Worth;
+            if (Missed) RetryLater(Profile);
         }, {
-            Reason: String -> Profile.WorthProblem = Reason;
+            Reason: String ->
+            Profile.WorthProblem = Reason;
+            RetryLater(Profile);
         });
+    }
+
+    private fun RetryLater(Profile: SkyBlockProfile) {
+        Profile.RetryAt = System.currentTimeMillis() + RETRY_MILLIS;
     }
 
     fun <T> LoadMuseum(Name: String, Work: (WorthSource, JsonObject, JsonObject) -> T, OnLoaded: (T) -> Unit, OnFailed: (String) -> Unit) {
         Run({
             CACHE.remove(Name.lowercase());
             val Profile: SkyBlockProfile = Find(Name).Profiles.firstOrNull(SkyBlockProfile::Selected) ?: throw ProfileProblem("Couldn't find your selected profile.");
-            val Donated: JsonObject = Museum(Profile.Source) ?: throw ProfileProblem("Your Museum isn't available. Turn on the Museum API in your SkyBlock settings.");
+            val Donated: JsonObject = Museum(Profile.Source).getOrNull() ?: throw ProfileProblem("Your Museum isn't available. Turn on the Museum API in your SkyBlock settings.");
             Work(Profile.Source, Donated, FetchPublic(BAZAAR_URL, "Couldn't load the Bazaar prices."));
         }, OnLoaded, OnFailed);
     }
@@ -147,13 +159,12 @@ object HypixelAPI {
         };
     }
 
-    private fun Museum(Source: WorthSource): JsonObject? {
-        val ProfileID: String = Source.ProfileID ?: return null;
-        return try {
+    private fun Museum(Source: WorthSource): Result<JsonObject?> {
+        val ProfileID: String = Source.ProfileID ?: return Result.success(null);
+        return runCatching {
             JsonUtil.Branch(FetchWithKey(MUSEUM_URL + ProfileID), "members", Source.PlayerID);
-        } catch (Problem: Exception) {
-            JiggleClient.LOGGER.warn("Could not load a museum: {}", Problem.toString());
-            null;
+        }.onFailure {
+            Problem: Throwable -> JiggleClient.LOGGER.warn("Could not load a museum: {}", Problem.toString());
         };
     }
 

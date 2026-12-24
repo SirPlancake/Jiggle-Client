@@ -51,6 +51,7 @@
 - Auto Experiments: Chronomatron gets the last note right after a lag spike, and stops instead of guessing when it missed one
 - Leap Menu now shows which room your teammates are in even when Dungeon Map is off
 - The profile viewer and Museum Crafter no longer wait forever when a download stalls
+- If the museum couldn't be loaded, looking the player up again tries it again
 
 ## 1.0.4
 
