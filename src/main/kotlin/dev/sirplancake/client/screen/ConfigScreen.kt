@@ -108,7 +108,7 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
         SearchField.Framed = false;
         SearchField.Placeholder = SEARCH_TEXT;
         SearchField.SetBounds(FieldLeft, RenderUtil.ToRealPixels(Search.Top.toDouble()), RenderUtil.ToRealPixels((Search.Right - Gap).toDouble()) - FieldLeft, RenderUtil.ToRealPixels(Search.Height.toDouble()));
-        ShowRows();
+        if (Panels.isEmpty()) ShowRows();
     }
 
     override fun setInitialFocus() {
