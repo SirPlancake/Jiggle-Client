@@ -54,7 +54,7 @@ object Terminals {
     private val CYCLE: List<String> = listOf("red", "orange", "yellow", "green", "blue");
     private val COLOR_ALIASES: Map<String, String> = mapOf("silver" to "light_gray", "light_grey" to "light_gray", "grey" to "gray");
     private val DYE_COLORS: Map<String, String> = mapOf("ink_sac" to "black", "bone_meal" to "white", "cocoa_beans" to "brown", "lapis_lazuli" to "blue");
-    private var NumbersWindow: Int = -1;
+    private var NumbersMenu: WeakReference<AbstractContainerMenu> = WeakReference(null);
     private var NumbersDone: Int = 0;
     private val NumberClicks: MutableMap<Int, Pair<String, Int>> = mutableMapOf();
     private var GlintMenu: WeakReference<AbstractContainerMenu> = WeakReference(null);
@@ -145,8 +145,8 @@ object Terminals {
     }
 
     private fun NumbersDone(Menu: AbstractContainerMenu): Int {
-        if (Menu.containerId != NumbersWindow) {
-            NumbersWindow = Menu.containerId;
+        if (NumbersMenu.get() !== Menu) {
+            NumbersMenu = WeakReference(Menu);
             NumbersDone = 0;
             NumberClicks.clear();
         }

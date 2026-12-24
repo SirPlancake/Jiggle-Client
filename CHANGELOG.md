@@ -19,6 +19,7 @@
 - `/jc update` no longer installs a version your Fabric API, Fabric Language Kotlin or loader is too old for, and tells you what to update first
 - Museum Crafter keeps count of the materials it has used, so it no longer buys materials for items it can't finish
 - Terminal Solver: "What starts with" shows items that always glint, such as Nether Stars and Enchanted Books, until you click them
+- Terminal Solver: "Click in order!" always starts at the first number, also when the game reuses an earlier window number
 
 ## 1.0.4
 
