@@ -133,6 +133,7 @@ object AutoExperimentsModule : Module {
     private var NeedBottles: Boolean = false;
     private var BottleClicked: Boolean = false;
     private var BudgetUsed: Boolean = false;
+    private var BuyingFailed: Boolean = false;
     private var LastBuyAt: Long = 0L;
     private var LevelBeforeBuy: Int = 0;
     private var LevelGoal: Int = 0;
@@ -265,6 +266,7 @@ object AutoExperimentsModule : Module {
         NeedBottles = false;
         BottleClicked = BottleClicked && Now - LastBuyAt < LEVEL_WAIT;
         BudgetUsed = false;
+        BuyingFailed = false;
         LevelGoal = 0;
         Purchases = 0;
         Log("started");
@@ -602,7 +604,8 @@ object AutoExperimentsModule : Module {
         val Cost: String? = ExperimentMenu.Lore(Stack).firstNotNullOfOrNull {
             Line: String -> START_COST.find(Line)?.groupValues?.get(1);
         };
-        return ExperimentMenu.Name(Stack) + " needs " + (Cost ?: "more") + " levels and the bottle budget is used, so " + Chosen + " was not played.";
+        val Reason: String = if (BuyingFailed) "" else " and the bottle budget is used";
+        return ExperimentMenu.Name(Stack) + " needs " + (Cost ?: "more") + " levels" + Reason + ", so " + Chosen + " was not played.";
     }
 
     private fun Play(CanClick: Boolean, Now: Long) {
@@ -805,15 +808,17 @@ object AutoExperimentsModule : Module {
     }
 
     private fun CanBuyBottles(): Boolean {
-        return Bottles.Value && (BottleClicked || (!BudgetUsed && CoinsSpent < BudgetCoins() && Purchases < BOTTLE_LIMIT));
+        return Bottles.Value && (BottleClicked || (!BudgetUsed && CoinsSpent < BudgetCoins()));
     }
 
     private fun StopBuying(Why: String) {
         Say(Why);
+        BuyingFailed = true;
         LeaveBottles();
     }
 
     private fun StopOnBudget(Why: String) {
+        if (BuyingFailed) return Done(Why);
         val Said: Boolean = BudgetSaid == Budget.Value;
         BudgetSaid = Budget.Value;
         Done(if (Said) null else Why);
