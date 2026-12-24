@@ -87,6 +87,7 @@ object TerminalWaypointsModule : Module {
     private val Done: MutableSet<Job> = mutableSetOf();
     private val Heard: MutableMap<Job, Long> = mutableMapOf();
     private val LeverStart: MutableMap<Job, Boolean> = mutableMapOf();
+    private var LastCompleted: String = "";
     private var Section: Int = 0;
     private var RunLevel: ClientLevel? = null;
 
@@ -126,6 +127,8 @@ object TerminalWaypointsModule : Module {
             return;
         }
         val Match: MatchResult = COMPLETED.find(Text) ?: return;
+        if (Text == LastCompleted) return;
+        LastCompleted = Text;
         val (Name: String, Kind: String, Count: String, Total: String) = Match.destructured;
         Finish(Name, Kind);
         if (Count == Total) Section = if (Section == LAST_SECTION) 0 else Section + 1;
@@ -186,6 +189,7 @@ object TerminalWaypointsModule : Module {
 
     private fun Clear() {
         Section = 0;
+        LastCompleted = "";
         Done.clear();
         Heard.clear();
         LeverStart.clear();

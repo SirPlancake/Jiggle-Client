@@ -44,6 +44,7 @@
 - Copy Message in Custom Chat no longer copies the "(x3)" counter
 - Lag Detector no longer wipes a server title or dungeon alert that arrives as a lag spike ends
 - `/jc` on its own opens the menu
+- Terminal Waypoints: no longer skips a section when Hypixel sends the message for its last device twice
 
 ## 1.0.4
 
