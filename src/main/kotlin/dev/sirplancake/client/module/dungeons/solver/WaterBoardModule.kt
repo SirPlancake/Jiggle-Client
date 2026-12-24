@@ -205,8 +205,7 @@ object WaterBoardModule : Module {
             Drain();
             return false;
         }
-        Layout = Read.Layout;
-        SlotIn = Read.SlotIn;
+        Use(Read);
         Idle = 0;
         for (Lever: Int in LEVERS.indices) Powered[Lever] = IsPowered(Level.getBlockState(Room.ToActual(LEVERS[Lever])));
         if (SourceOn) {
@@ -224,9 +223,13 @@ object WaterBoardModule : Module {
     private fun Verify(Level: ClientLevel, Room: RoomFrame) {
         val Read: Board = ReadBoard(Level, Room) ?: return;
         if (Read.SlotIn.contentEquals(SlotIn) && Read.Layout.SlotCell.contentEquals(Layout?.SlotCell)) return;
+        Use(Read);
+        Planned = -1;
+    }
+
+    private fun Use(Read: Board) {
         Layout = Read.Layout;
         SlotIn = Read.SlotIn;
-        Planned = -1;
     }
 
     private fun Wait(Level: ClientLevel, Room: RoomFrame, Flipped: Int, Gates: Int) {
@@ -277,7 +280,7 @@ object WaterBoardModule : Module {
     private fun Resync(Level: ClientLevel, Room: RoomFrame, Gates: Int) {
         val Read: Board = ReadBoard(Level, Room) ?: return;
         Clear();
-        SlotIn = Read.SlotIn;
+        Use(Read);
         Run = WaterBoardRun(WaterBoardSim.Observed(Read.Layout, Read.SlotIn, Gates, Read.Water, Read.Water[Cell(SPOUT_X, SOURCE_Y)] >= 0), null);
         Drift = 0;
     }
@@ -376,8 +379,9 @@ object WaterBoardModule : Module {
                 if (Front.`is`(Blocks.WATER)) Water[Cell(X, Y)] = Front.getValue(LiquidBlock.LEVEL);
                 if (Y > BOARD_TOP) continue;
                 val Back: BlockState = Level.getBlockState(Room.ToActual(BlockPos(X, Y, BACK_Z)));
-                val Piston: Boolean = Level.getBlockState(Room.ToActual(BlockPos(X, Y, PISTON_Z))).`is`(Blocks.STICKY_PISTON);
-                if (Piston && (Front.`is`(Blocks.MOVING_PISTON) || Back.`is`(Blocks.MOVING_PISTON))) return null;
+                val Base: BlockState = Level.getBlockState(Room.ToActual(BlockPos(X, Y, PISTON_Z)));
+                val Piston: Boolean = Base.`is`(Blocks.STICKY_PISTON);
+                if (Base.`is`(Blocks.MOVING_PISTON) || Piston && (Front.`is`(Blocks.MOVING_PISTON) || Back.`is`(Blocks.MOVING_PISTON))) return null;
                 val FrontLever: Int = MATERIALS.indexOf(Front.block);
                 val BackLever: Int = MATERIALS.indexOf(Back.block);
                 val Clear: Boolean = Front.isAir || Front.`is`(Blocks.WATER);
