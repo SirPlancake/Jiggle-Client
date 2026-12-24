@@ -41,6 +41,7 @@
 - Clicking the top right corner of a color picker no longer closes the settings page
 - The right end of the color picker's hue bar now shows red instead of yellow
 - Resizing the window keeps the open tab, scroll position and search text in the menu
+- Copy Message in Custom Chat no longer copies the "(x3)" counter
 
 ## 1.0.4
 

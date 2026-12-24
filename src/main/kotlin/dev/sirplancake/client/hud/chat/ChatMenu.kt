@@ -35,7 +35,7 @@ object ChatMenu {
     }
 
     fun Open(Message: GuiMessage, MouseX: Int, MouseY: Int) {
-        val Text: String = COLOR_CODE.replace(Message.content().string, "").trim();
+        val Text: String = COLOR_CODE.replace(ChatStack.Original(Message.content()).string, "").trim();
         val Speaker: String? = ChatChannels.Speaker(Text);
         Entries = buildList {
             add(Entry("Copy Message") {

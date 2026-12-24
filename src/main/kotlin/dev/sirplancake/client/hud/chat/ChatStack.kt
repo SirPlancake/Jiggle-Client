@@ -4,8 +4,11 @@ import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 
 object ChatStack {
+    private const val COUNTER_MARK: String = "";
+
     private var Repeated: String = "";
     private var Shown: String = "";
     private var Count: Int = 1;
@@ -26,8 +29,13 @@ object ChatStack {
             Line: GuiMessage.Line -> Line.parent() === Newest;
         };
         Count++;
-        val Stacked: Component = Component.empty().append(Content).append(Component.literal(" (x" + Count + ")").withStyle(ChatFormatting.GRAY));
+        val Stacked: Component = Component.empty().append(Content).append(Component.literal(" (x" + Count + ")").withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withInsertion(COUNTER_MARK)));
         Shown = Stacked.string;
         return Stacked;
+    }
+
+    fun Original(Content: Component): Component {
+        val Parts: List<Component> = Content.siblings;
+        return if (Parts.size == 2 && Parts.last().style.insertion == COUNTER_MARK) Parts.first() else Content;
     }
 }
