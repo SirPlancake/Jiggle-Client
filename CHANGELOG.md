@@ -52,6 +52,7 @@
 - Leap Menu now shows which room your teammates are in even when Dungeon Map is off
 - The profile viewer and Museum Crafter no longer wait forever when a download stalls
 - If the museum couldn't be loaded, looking the player up again tries it again
+- Museum Crafter confirms every Bazaar purchase only once. If no answer comes within 15 seconds, it checks whether the materials arrived and otherwise stops
 
 ## 1.0.4
 

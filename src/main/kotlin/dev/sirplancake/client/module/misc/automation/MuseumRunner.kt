@@ -9,6 +9,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import kotlin.math.abs;
 import kotlin.math.ceil;
 
 class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val Donated: Set<String>, val Owned: Set<String>, Held: Map<String, Int>, val Target: Int, val Limit: Double, val Priority: MuseumPriority, Plain: Set<String>, val ProfileID: String) {
@@ -50,7 +51,9 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         private const val NOT_UNLOCKED: String = "You haven't unlocked this recipe!";
         private const val TOO_POOR: String = "You cannot afford this!";
         private const val MAX_FAILURES: Int = 4;
-        private val REFUSED: List<String> = listOf("[Bazaar] Couldn't match the quoted price", "[Bazaar] Couldn't find any sellers", "Escrow refunded");
+        private val REFUSED: List<String> = listOf("[Bazaar] Couldn't match the quoted price", "[Bazaar] Couldn't find any sellers");
+        private val REFUND: Regex = Regex("^Escrow refunded ([\\d,.]+) coins for Bazaar Instant Buy Submit!");
+        private const val REFUND_SLACK: Double = 0.01;
         private const val BUY_BUTTON: String = "Buy Instantly";
         private const val CUSTOM: String = "Custom Amount";
         private const val MENU_TIMEOUT: Long = 5000L;
@@ -73,7 +76,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         private val RESOURCE: Regex = Regex("([\\d,]+)/([\\d,]+) (?:\\([\\d,]+x\\) )?(.+)");
         private val PRICE: Regex = Regex("(?:Price|Total|Cost): ([\\d,.]+) coins", RegexOption.IGNORE_CASE);
         private val AMOUNT: Regex = Regex("Amount: ([\\d,]+)", RegexOption.IGNORE_CASE);
-        private val BOUGHT: Regex = Regex("\\[Bazaar] Bought ([\\d,]+)x (.+) for ([\\d,.]+) coins");
+        private val BOUGHT: Regex = Regex("^\\[Bazaar] Bought ([\\d,]+)x (.+) for ([\\d,.]+) coins");
         val CRAFTED: Regex = Regex("^(?:§.|\\s)*You Supercrafted (.+?)(?: ?x[\\d,]+)?!");
     }
 
@@ -110,6 +113,9 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
     private var Refused: Boolean = false;
     private var Failures: Int = 0;
     private var WarnedMenu: Int = -1;
+    private var Approved: Boolean = false;
+    private var Quote: Double = 0.0;
+    private var Unconfirmed: Need? = null;
     private var Rechecks: Int = 0;
     private val Bought: MutableSet<String> = linkedSetOf();
     private var Passed: Int = 0;
@@ -136,6 +142,10 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
     fun Hear(Text: String) {
         if (!Running) return;
         if (Text.startsWith(NOT_UNLOCKED) && Asked && State != Phase.BUYING) Unavailable = true;
+        if (Unconfirmed != null && HearPurchase(Text, Unconfirmed)) {
+            Unconfirmed = null;
+            Rechecks = 0;
+        }
         if (ClickedAt == 0L) return;
         if (State == Phase.CRAFTING) {
             val Found: MatchResult = CRAFTED.find(Text) ?: return;
@@ -144,12 +154,22 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         }
         if (Text.startsWith(TOO_POOR)) return Stop("Stopped, you don't have enough coins for " + Buying?.Name + ".");
         if (Text.startsWith(EXECUTING)) Executing = true;
-        if (REFUSED.any(Text::startsWith)) Refused = true;
-        val Found: MatchResult = BOUGHT.find(Text) ?: return;
-        if (State != Phase.BUYING || Found.groupValues[2].trim() != Buying?.Name) return;
+        if (IsRefusal(Text)) Refused = true;
+        if (State == Phase.BUYING && HearPurchase(Text, Buying)) Answered = true;
+    }
+
+    private fun IsRefusal(Text: String): Boolean {
+        if (REFUSED.any(Text::startsWith)) return true;
+        val Refund: Double = Number(REFUND.find(Text)?.groupValues?.get(1) ?: return false);
+        return abs(Refund - Quote) <= 1.0 + Quote * REFUND_SLACK;
+    }
+
+    private fun HearPurchase(Text: String, Order: Need?): Boolean {
+        val Found: MatchResult = BOUGHT.find(Text) ?: return false;
+        if (Order == null || Found.groupValues[2].trim() != Order.Name) return false;
         Session.Spent += Number(Found.groupValues[3]);
-        Session.Change(Buying?.Part ?: return, Number(Found.groupValues[1]).toInt());
-        Answered = true;
+        Session.Change(Order.Part, Number(Found.groupValues[1]).toInt());
+        return true;
     }
 
     fun Tick(Game: Minecraft) {
@@ -198,6 +218,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         Refused = false;
         Unavailable = false;
         WarnedMenu = -1;
+        Approved = false;
         ClickedAt = 0L;
         ClickedMenu = -1;
         MenuSeenAt = 0L;
@@ -227,7 +248,13 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         Replan();
     }
 
+    private fun StopUnconfirmed(Name: String) {
+        Stop("Stopped, the Bazaar didn't confirm buying " + Name + ".");
+    }
+
     private fun Replan() {
+        val Order: Need? = Unconfirmed;
+        if (Order != null) return StopUnconfirmed(Order.Name);
         Goals = ArrayDeque(Session.Plan().Goals);
         NextGoal();
     }
@@ -242,7 +269,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         val Player: LocalPlayer = Game.player ?: return Stop("Stopped.");
         val ID: String = Steps[Index].first;
         if (ClickedAt != 0L) return AwaitCraft(Now);
-        if (!Asked && State == Phase.CRAFTING && IsPiece(ID) && Holds(Player, ID)) {
+        if (!Asked && State == Phase.CRAFTING && Unconfirmed == null && IsPiece(ID) && Holds(Player, ID)) {
             Log("already holding " + ID + ", not crafting it again");
             FoundPiece = true;
             return StepDone();
@@ -288,6 +315,15 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         }
         CountStock(Resources);
         val Lacking: List<MatchResult> = Resources.filter(::IsShort);
+        val Order: Need? = Unconfirmed;
+        if (Order != null) {
+            val Arrived: Boolean = Lacking.none {
+                Line: MatchResult -> PartOf(Line) == Order.Part;
+            };
+            if (!Arrived) return Recheck(Order.Name, Now);
+            Session.Spent += Quote;
+            Unconfirmed = null;
+        }
         val Short: MatchResult? = Lacking.firstOrNull {
             Line: MatchResult -> Session.Prices[PartOf(Line)] == null;
         } ?: Lacking.firstOrNull();
@@ -339,6 +375,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
 
     private fun Recheck(Name: String, Now: Long) {
         Rechecks++;
+        if (Rechecks > MAX_RECHECKS && Unconfirmed != null) return StopUnconfirmed(Name);
         if (Rechecks > MAX_RECHECKS) return Stop("Stopped, I bought " + Name + " but the recipe still says it's missing.");
         Reopen();
         NextAt = Now + RECHECK_WAIT;
@@ -420,18 +457,17 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         val Found: Offer = ReadOffer() ?: return;
         if (!Accepts(Order, Found)) return;
         ClickedAt = Now;
+        Quote = Found.Price;
         ExperimentMenu.Click(Found.Slot);
     }
 
     private fun Warning(Order: Need, Now: Long) {
         val Menu: Int = Menu();
-        if (Executing || ExperimentMenu.Title() != WARNING) return;
+        if (Executing || Approved || ExperimentMenu.Title() != WARNING) return;
         if (Menu != WarnedMenu) {
             WarnedMenu = Menu;
             ClickedAt = Now;
-            MenuClickedAt = 0L;
         }
-        if (Now - MenuClickedAt < RETRY_WAIT) return;
         val Found: Offer = ReadOffer() ?: return;
         val Lore: List<String> = ExperimentMenu.Lore(ExperimentMenu.StackAt(Found.Slot));
         if (Lore.none(READY::equals)) return;
@@ -441,7 +477,9 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         } ?: 1.0;
         if (Markup > MAX_MARKUP && Found.Price > CHEAP) return Skip(Order.Name + " costs " + Markup + " times its usual price");
         Log("accepting the price warning for " + Order.Count + " " + Order.Name + ", " + Found.Price + " coins, x" + Markup);
-        MenuClickedAt = Now;
+        Approved = true;
+        ClickedAt = Now;
+        Quote = Found.Price;
         ExperimentMenu.Click(Found.Slot);
     }
 
@@ -490,7 +528,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
             }.filter {
                 (Name: String, _: List<String>) -> Name.isNotBlank();
             });
-            return Stop("Stopped, the Bazaar didn't confirm buying " + Order.Name + ".");
+            Unconfirmed = Order;
         }
         Bought.add(Order.Part);
         Buying = null;
