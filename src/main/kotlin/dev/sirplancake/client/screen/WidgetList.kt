@@ -14,6 +14,8 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
         private const val PADDING: Int = 18;
         private const val ROW_HEIGHT: Int = 48;
         private const val LABEL_GAP: Int = 20;
+        private const val LABEL_MARGIN: Int = 6;
+        private const val SMALLEST_LABEL: Float = 0.5f;
         private const val SCROLL_GUTTER: Int = 18;
         private const val CARD_HEIGHT: Int = 62;
         private const val CARD_GAP: Int = 10;
@@ -134,12 +136,19 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
     }
 
     private fun DrawRow(Graphics: GuiGraphicsExtractor, Row: SettingRow, MouseX: Int, MouseY: Int, Opacity: Float) {
-        val Scale: Float = RenderUtil.TextScale();
         val CenterY: Int = RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0);
-        val Inset: Int = if (Cards) RenderUtil.ScalePixels(CARD_PADDING) else 0;
-        RenderUtil.Text(Graphics, Row.Label, RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + Inset, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        val Left: Int = RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + if (Cards) RenderUtil.ScalePixels(CARD_PADDING) else 0;
+        val Scale: Float = LabelScale(Row, Left);
+        RenderUtil.Text(Graphics, Row.Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
         if (Row.Dangerous) DangerBadge.Draw(Graphics, Row.Badge, DangerBadge.LeftOf(Row.Control.X), CenterY, MouseX, MouseY, Opacity);
         Row.Control.Render(Graphics, MouseX, MouseY);
+    }
+
+    private fun LabelScale(Row: SettingRow, Left: Int): Float {
+        val Scale: Float = RenderUtil.TextScale();
+        if (!Row.Dangerous) return Scale;
+        val Room: Int = DangerBadge.LeftOf(Row.Control.X) - RenderUtil.ScalePixels(LABEL_MARGIN) - Left;
+        return Scale * (Room.toFloat() / RenderUtil.TextWidth(Row.Label, Scale)).coerceIn(SMALLEST_LABEL, 1.0f);
     }
 
     private fun DangerHint(PointX: Double, PointY: Double): String? {

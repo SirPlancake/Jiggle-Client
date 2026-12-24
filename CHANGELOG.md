@@ -82,6 +82,7 @@
 - Auto Experiments no longer says the bottle budget is used when it stopped buying for another reason, such as no Titanic bottle on sale
 - Auto Experiments: the bottle budget also starts over when you renew by hand on a new day
 - The Spirit Bear countdown only removes its own title, not one that arrives as it ends
+- The names of Auto Close Chests and Auto Experiments no longer run into their warning badge in the menu
 
 ## 1.0.4
 
