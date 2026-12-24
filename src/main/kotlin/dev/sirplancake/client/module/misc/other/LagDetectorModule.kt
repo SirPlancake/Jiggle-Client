@@ -3,6 +3,7 @@ package dev.sirplancake.client.module.misc.other;
 import dev.sirplancake.client.config.IntSetting;
 import dev.sirplancake.client.config.StringSetting;
 import dev.sirplancake.client.config.Setting;
+import dev.sirplancake.client.mixin.HudAccessor;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
@@ -46,6 +47,8 @@ object LagDetectorModule : Module {
     private var JoinedAt: Long = 0L;
     private var SwitchedAt: Long = 0L;
     private var Showing: String? = null;
+    private var OwnTitle: Component? = null;
+    private var OwnText: Component? = null;
 
     @JvmStatic
     fun OnPing() {
@@ -89,13 +92,24 @@ object LagDetectorModule : Module {
         Showing = Style.Value;
         when (Style.Value) {
             CHAT -> if (First) ChatUtil.Send("The server has stopped responding.");
-            ACTION_BAR -> Game.gui.hud.setOverlayMessage(Text(Silent), false);
-            else -> {
-                Game.gui.hud.setTimes(0, STAY_TICKS, FADE_TICKS);
-                Game.gui.hud.setSubtitle(Text(Silent));
-                Game.gui.hud.setTitle(Component.literal("Lag Detected").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-            }
+            ACTION_BAR -> ShowActionBar(Game, Text(Silent));
+            else -> ShowTitle(Game, Text(Silent));
         };
+    }
+
+    private fun ShowActionBar(Game: Minecraft, Text: Component) {
+        OwnText = Text;
+        Game.gui.hud.setOverlayMessage(Text, false);
+    }
+
+    private fun ShowTitle(Game: Minecraft, Text: Component) {
+        val Title: Component = Component.literal("Lag Detected").withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+        OwnTitle = Title;
+        OwnText = Text;
+        Game.gui.hud.setTimes(0, STAY_TICKS, FADE_TICKS);
+        Game.gui.hud.setSubtitle(Text);
+        Game.gui.hud.setTitle(Title);
+        Game.gui.hud.resetTitleTimes();
     }
 
     private fun Text(Silent: Long): MutableComponent {
@@ -105,12 +119,13 @@ object LagDetectorModule : Module {
     }
 
     private fun Hide(Game: Minecraft) {
+        val Shown: HudAccessor = Game.gui.hud as HudAccessor;
         when (Showing) {
             CHAT -> Unit;
-            ACTION_BAR -> Game.gui.hud.setOverlayMessage(Component.empty(), false);
+            ACTION_BAR -> if (Shown.ActionBar() === OwnText) Game.gui.hud.setOverlayMessage(Component.empty(), false);
             else -> {
-                Game.gui.hud.clearTitles();
-                Game.gui.hud.resetTitleTimes();
+                if (Shown.Title() === OwnTitle) Shown.SetTitle(null);
+                if (Shown.Subtitle() === OwnText) Shown.SetSubtitle(null);
             }
         };
         Showing = null;

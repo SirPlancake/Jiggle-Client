@@ -20,6 +20,7 @@
     "GuiGraphicsExtractorAccessor",
     "GuiMixin",
     "HoveredSlotAccessor",
+    "HudAccessor",
     "ItemFeatureRendererMixin",
     "ItemLayerRenderStateMixin",
     "LevelExtractorMixin",
