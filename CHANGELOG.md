@@ -59,6 +59,7 @@
 - Boulder no longer freezes the game for several seconds after wrong pushes
 - Water Board no longer solves with wrong walls when part of the room loads late
 - Full Map only asks the server for extra chunks while you're in a dungeon, not everywhere on Hypixel
+- Auto Experiments: no longer says "No confirm button." when you play Superpairs yourself
 
 ## 1.0.4
 

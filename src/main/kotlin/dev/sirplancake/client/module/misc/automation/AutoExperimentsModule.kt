@@ -645,6 +645,10 @@ object AutoExperimentsModule : Module {
             }
             return;
         }
+        if (RenewStep == 0 && Title.isNotEmpty() && !Title.startsWith(TABLE)) {
+            Stop(null);
+            return;
+        }
         if (!CanClick || Now - StepSince < SETTLE) return;
         if (Title.isNotEmpty() && !Title.startsWith(TABLE)) {
             ConfirmRenewal(Now);
