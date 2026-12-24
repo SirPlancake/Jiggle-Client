@@ -26,7 +26,7 @@ object MuseumDonator {
     private const val MAX_REFUSALS: Int = 2;
     private val NPCS: List<String> = listOf("Madame Eleanor", "Curator");
 
-    private val Refused: MutableSet<String> = linkedSetOf();
+    private val Refused: MutableMap<String, String> = linkedMapOf();
     private val Logged: MutableSet<String> = linkedSetOf();
     private val Reminded: MutableSet<String> = linkedSetOf();
     private var Active: Boolean = false;
@@ -46,6 +46,7 @@ object MuseumDonator {
     private var ClickedAt: Long = 0L;
     private var Spot: Vec3? = null;
     private var SpotWorld: Int = 0;
+    private var VisitWorld: Int = 0;
 
     fun RememberClick(Place: Vec3) {
         ClickedSpot = Place;
@@ -67,12 +68,17 @@ object MuseumDonator {
         Active = false;
         Paused = false;
         Target = null;
+        Refused.clear();
     }
 
     fun Tick(Game: Minecraft, Delay: Long, Ready: () -> List<MuseumGift>, OnDone: () -> Unit) {
         val Now: Long = System.currentTimeMillis();
         if (Now < NextAt) return;
         NextAt = Now + Delay;
+        if (World(Game) != VisitWorld) {
+            VisitWorld = World(Game);
+            Refused.clear();
+        }
         val Menu: String = Menu();
         if (Menu != SeenMenu) {
             SeenMenu = Menu;
@@ -156,25 +162,27 @@ object MuseumDonator {
 
     private fun Refuse(Gift: MuseumGift) {
         Log("no answer for " + Gift.Name + ", confirmed " + Confirmed + ", menu " + Describe());
-        Refused.add(Gift.ID);
+        Refused[Gift.ID] = Gift.Name;
         Target = null;
         Misses++;
         if (Misses < MAX_REFUSALS && ExperimentMenu.Title().contains(MUSEUM)) return;
-        End("Stopped, I couldn't donate " + Gift.Name + ".");
+        End("Stopped.");
         Paused = true;
     }
 
     private fun End(Why: String) {
         Active = false;
         Target = null;
-        Log("ended: " + Why + " " + Count + " donated");
-        ChatUtil.Send(Why + " " + Count + if (Count == 1) " donation made." else " donations made.");
+        val Failed: String = if (Refused.isEmpty()) "" else "I couldn't donate " + Refused.values.joinToString(" and ") + ".";
+        val Result: String = listOf(Why, Failed, Count.toString() + if (Count == 1) " donation made." else " donations made.").filter(String::isNotEmpty).joinToString(" ");
+        Log("ended: " + Result);
+        ChatUtil.Send(Result);
     }
 
     private fun Complete(Gifts: List<MuseumGift>, OnDone: () -> Unit) {
         val Worn: List<String> = Gifts.flatMap(MuseumGift::Worn);
         Reminded.addAll(Worn);
-        End(if (Worn.isEmpty()) "Donated everything I crafted." else TakeOff(Worn));
+        End(if (Worn.isNotEmpty()) TakeOff(Worn) else if (Refused.isEmpty()) "Donated everything I crafted." else "");
         if (Count > 0) OnDone();
     }
 

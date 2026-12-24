@@ -65,6 +65,7 @@
 - Auto Loadout: tries up to three times when the loadout menu doesn't open, and waits while another menu is open
 - Museum Crafter recognizes every donated set by its Museum name, such as Salmon Armor and Vanquisher Armor
 - The last dungeon no longer stays in memory after you leave it, so the game uses less memory between runs
+- Auto Donate says which items it couldn't donate, and tries them again after you switch servers
 
 ## 1.0.4
 
