@@ -24,6 +24,7 @@
 - Auto Loadout's Start Delay can be set to 10000 again instead of turning into 1000
 - `/jc update` can fetch a newer release while another update is still waiting for you to close the game
 - Hide Players no longer shows held items of faded players through walls when Improved Transparency is on (26.2)
+- Museum Crafter tells you when it will cost over 10% more than planned, for example because a recipe is locked and it picks a dearer item
 
 ## 1.0.4
 

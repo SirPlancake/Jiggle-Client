@@ -300,6 +300,8 @@ object MuseumCrafterModule : Module {
             val Total: Int = Session.Made.size - Before;
             ExperimentMenu.Close();
             ChatUtil.Send(Why + Skipped(Session) + " Crafted " + Total + " items for " + Coins(Session.Spent - SpentBefore) + " coins." + if (Total > 0 || Full) " " + NextStep(Full) else "");
+        }, {
+            Expected: Double -> ChatUtil.Send("This will cost more than planned, about " + Coins(Expected) + " coins in total.");
         });
         Runner = Active;
         Active.Start(Plan);

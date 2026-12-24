@@ -36,7 +36,7 @@ class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val D
     }
 }
 
-class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, private val OnMade: (String) -> Unit, private val OnEnd: (String) -> Unit) {
+class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, private val OnMade: (String) -> Unit, private val OnEnd: (String) -> Unit, private val OnDearer: (Double) -> Unit) {
     companion object {
         private const val RECIPE_COMMAND: String = "viewrecipe ";
         private const val BAZAAR_COMMAND: String = "bz ";
@@ -62,6 +62,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         private const val FREE_SLOTS: Int = 5;
         private const val MAX_RECHECKS: Int = 3;
         private const val MAX_BAD_STARTS: Int = 8;
+        private const val DEARER: Double = 1.1;
         private const val PRICE_JUMP: Double = 1.5;
         private const val PRICE_SLACK: Double = 5000.0;
         private const val MAX_MARKUP: Double = 3.0;
@@ -111,6 +112,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
     private val Bought: MutableSet<String> = linkedSetOf();
     private var Passed: Int = 0;
     private var Skips: Int = 0;
+    private var Announced: Double = 0.0;
     var Full: Boolean = false
         private set;
     var Running: Boolean = true
@@ -118,6 +120,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
 
     fun Start(Plan: MuseumPlan) {
         Goals = ArrayDeque(Plan.Goals);
+        Announced = Session.Spent + Plan.Cost;
         NextGoal();
     }
 
@@ -161,11 +164,19 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
             Full = true;
             return Stop("Your inventory is nearly full.");
         }
-        if (Session.Spent + Goal.Cost > Session.Limit) return FitLimit();
+        if (Goal.Cost > Session.Limit - Session.Spent) return FitLimit();
+        Announce(Goal);
         Current = Goal;
         Steps = Goal.Crafts.toList();
         Log("next is " + Goal.Name + ", " + Steps + ", about " + Goal.Cost.toLong() + " coins");
         Move(Phase.CHECKING, 0);
+    }
+
+    private fun Announce(Next: MuseumGoal) {
+        val Expected: Double = Session.Spent + Next.Cost + Goals.sumOf(MuseumGoal::Cost);
+        if (Expected <= Announced * DEARER) return;
+        Announced = Expected;
+        OnDearer(Expected);
     }
 
     private fun Move(Next: Phase, Step: Int) {
