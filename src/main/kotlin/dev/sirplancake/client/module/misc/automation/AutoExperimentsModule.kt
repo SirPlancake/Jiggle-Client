@@ -59,6 +59,7 @@ object AutoExperimentsModule : Module {
     private const val FINISH_WAIT: Long = 3000L;
     private const val LEVEL_WAIT: Long = 6000L;
     private const val RENEW_WAIT: Long = 1500L;
+    private const val CHARGE_WAIT: Long = 30_000L;
     private const val BOTTLE_LIMIT: Int = 100;
     private const val OVER_SLOT: Int = 11;
     private const val MILLION: Long = 1_000_000L;
@@ -123,6 +124,7 @@ object AutoExperimentsModule : Module {
     internal var TargetSeries: Int = 0
         private set;
     private var RenewalsUsed: Int = 0;
+    private var CountedAt: Long = 0L;
     private var GamesUsed: Boolean = false;
     private var DayChecked: Boolean = false;
     private var DayStartedAt: Long = 0L;
@@ -217,7 +219,9 @@ object AutoExperimentsModule : Module {
 
     private fun HearCharge(Match: MatchResult) {
         RenewedSeen = true;
-        CountRenewal(Match.groupValues[1].toIntOrNull() ?: return);
+        val Used: Int = Match.groupValues[1].toIntOrNull() ?: return;
+        if (Used <= RenewalsUsed && System.currentTimeMillis() - CountedAt > CHARGE_WAIT) StartDay();
+        CountRenewal(Used);
     }
 
     private fun Tick(Game: Minecraft) {
@@ -446,6 +450,7 @@ object AutoExperimentsModule : Module {
 
     private fun CountRenewal(Used: Int) {
         RenewalsUsed = Used;
+        CountedAt = System.currentTimeMillis();
         GamesUsed = false;
         UseDay();
     }

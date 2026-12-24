@@ -80,6 +80,7 @@
 - Phoenix and Gold Golem pets show their real rarity, level and value in the profile viewer instead of a worthless Common pet
 - Museum Crafter plans with 95% of your coin limit, so a price that goes up no longer stops it halfway through an item
 - Auto Experiments no longer says the bottle budget is used when it stopped buying for another reason, such as no Titanic bottle on sale
+- Auto Experiments: the bottle budget also starts over when you renew by hand on a new day
 
 ## 1.0.4
 
