@@ -72,6 +72,7 @@
 - A mistyped Hypixel API key is now reported as not valid and never ends up in the log
 - The Networth page no longer crashes the game in a very small window
 - Quiz no longer recolors mob nametags in other rooms, and stops marking answers after a wrong one
+- The profile viewer now shows the right head for nine more pets, such as Phoenix, Gold Golem and Eerie
 
 ## 1.0.4
 
