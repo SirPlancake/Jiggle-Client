@@ -86,6 +86,7 @@
 - Custom Chat settings with an impossible value in the config file, such as a negative number of lines, no longer crash Edit GUI
 - `/jc update` explains in plain words when it can't reach GitHub or can't read the answer, instead of showing a technical message
 - Terminal Solver: a new terminal no longer shows leftover boxes from an earlier one when the game reuses its window number
+- Terminal Solver: "Click in order!" shows the finished numbers again if the terminal starts over
 
 ## 1.0.4
 

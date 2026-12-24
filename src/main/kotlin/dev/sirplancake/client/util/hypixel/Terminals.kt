@@ -55,7 +55,6 @@ object Terminals {
     private val COLOR_ALIASES: Map<String, String> = mapOf("silver" to "light_gray", "light_grey" to "light_gray", "grey" to "gray");
     private val DYE_COLORS: Map<String, String> = mapOf("ink_sac" to "black", "bone_meal" to "white", "cocoa_beans" to "brown", "lapis_lazuli" to "blue");
     private var NumbersMenu: WeakReference<AbstractContainerMenu> = WeakReference(null);
-    private var NumbersDone: Int = 0;
     private val NumberClicks: MutableMap<Int, Pair<String, Int>> = mutableMapOf();
     private var GlintMenu: WeakReference<AbstractContainerMenu> = WeakReference(null);
     private val GlintClicks: MutableSet<Int> = mutableSetOf();
@@ -147,16 +146,15 @@ object Terminals {
     private fun NumbersDone(Menu: AbstractContainerMenu): Int {
         if (NumbersMenu.get() !== Menu) {
             NumbersMenu = WeakReference(Menu);
-            NumbersDone = 0;
             NumberClicks.clear();
         }
-        NumberClicks.entries.removeIf {
-            Each: MutableMap.MutableEntry<Int, Pair<String, Int>> ->
-            val Answered: Boolean = Each.key >= Menu.slots.size || (!Menu.getSlot(Each.key).item.isEmpty && Signature(Menu.getSlot(Each.key).item) != Each.value.first);
-            if (Answered) NumbersDone = maxOf(NumbersDone, Each.value.second);
-            Answered;
-        };
-        return NumbersDone;
+        return NumberClicks.entries.filter {
+            Each: Map.Entry<Int, Pair<String, Int>> ->
+            val Stack: ItemStack = Menu.getSlot(Each.key).item;
+            !Stack.isEmpty && Signature(Stack) != Each.value.first;
+        }.maxOfOrNull {
+            Each: Map.Entry<Int, Pair<String, Int>> -> Each.value.second;
+        } ?: 0;
     }
 
     fun NumberOrder(Menu: AbstractContainerMenu, Skip: Set<Int> = setOf()): List<Int> {
