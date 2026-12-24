@@ -63,9 +63,8 @@ object LightsDeviceModule : Module {
 
     private fun IsOff(Level: ClientLevel, Spot: BlockPos): Boolean {
         val State: BlockState = Level.getBlockState(Spot);
-        if (State.block !is LeverBlock) return false;
-        val Lamp: BlockState = Level.getBlockState(Spot.relative(Behind(State)));
-        return Lamp.block is RedstoneLampBlock && !Lamp.getValue(RedstoneLampBlock.LIT);
+        if (State.block !is LeverBlock || State.getValue(LeverBlock.POWERED)) return false;
+        return Level.getBlockState(Spot.relative(Behind(State))).block is RedstoneLampBlock;
     }
 
     private fun Behind(State: BlockState): Direction {

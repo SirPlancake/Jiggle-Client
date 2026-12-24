@@ -6,6 +6,7 @@
 - Hide Players no longer shows players who are invisible
 - Lights Device: marks the levers you still have to flip instead of one wrong block
 - Settings that couldn't be saved are saved again a few seconds later and when the game closes
+- Lights Device: no longer skips a middle lever when a neighboring lever already lights its lamp
 
 ## 1.0.4
 
