@@ -48,6 +48,7 @@ object IceFillModule : Module {
     private var RoomX: Int = NO_ROOM;
     private var RoomZ: Int = NO_ROOM;
     private var Paths: List<List<Vec3>> = listOf();
+    private var Ice: Set<BlockPos> = setOf();
     private var Ticks: Int = 0;
 
     override fun Register() {
@@ -82,12 +83,26 @@ object IceFillModule : Module {
             RoomX = MinX;
             RoomZ = MinZ;
         }
-        if (Paths.size >= BOARDS || Ticks++ % SCAN_TICKS != 0) return;
-        Paths = Build(Level, MinX, MinZ);
+        if (IsSolved() || Ticks++ % SCAN_TICKS != 0) return;
+        Update(Level, MinX, MinZ);
     }
 
-    private fun Build(Level: ClientLevel, MinX: Int, MinZ: Int): List<List<Vec3>> {
-        val Boards: List<Set<BlockPos>> = Group(Scan(Level, MinX, MinZ)).filter {
+    private fun Update(Level: ClientLevel, MinX: Int, MinZ: Int) {
+        if (!RoomChunks.AreLoaded(Level, MinX, MinZ)) return;
+        val Found: Set<BlockPos> = Scan(Level, MinX, MinZ);
+        if (Found == Ice) return;
+        Ice = Found;
+        Paths = Build(Found, MinX, MinZ);
+    }
+
+    private fun IsSolved(): Boolean {
+        return Paths.size >= BOARDS && Paths.none {
+            Path: List<Vec3> -> Path.isEmpty();
+        };
+    }
+
+    private fun Build(Cells: Set<BlockPos>, MinX: Int, MinZ: Int): List<List<Vec3>> {
+        val Boards: List<Set<BlockPos>> = Group(Cells).filter {
             Board: Set<BlockPos> -> Board.size >= MIN_BOARD;
         }.sortedBy {
             Board: Set<BlockPos> -> Board.first().y;
@@ -199,6 +214,7 @@ object IceFillModule : Module {
         RoomX = NO_ROOM;
         RoomZ = NO_ROOM;
         Paths = listOf();
+        Ice = setOf();
         Ticks = 0;
     }
 

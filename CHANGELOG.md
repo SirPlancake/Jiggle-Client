@@ -76,6 +76,7 @@
 - Museum Crafter finishes items it stopped halfway through, such as a Crystallized Heart after making the Zombie's Heart
 - Modules that react to chat, such as Terminal Waypoints, Powder Chest ESP and Quiz, now also work when another mod hides the line, for example with SkyHanni's chat filters
 - Creeper Beams now finds the pairs it left out, including the lantern under the creeper
+- Ice Fill now draws every board's path when part of the room loads late
 
 ## 1.0.4
 
