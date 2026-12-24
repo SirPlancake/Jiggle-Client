@@ -57,7 +57,7 @@ object AutoExperimentsModule : Module {
     private const val OVER_WAIT: Long = 1500L;
     private const val CLOSE_WAIT: Long = 500L;
     private const val FINISH_WAIT: Long = 3000L;
-    private const val BUY_WAIT: Long = 1000L;
+    private const val LEVEL_WAIT: Long = 6000L;
     private const val RENEW_WAIT: Long = 1500L;
     private const val BOTTLE_LIMIT: Int = 100;
     private const val OVER_SLOT: Int = 11;
@@ -249,7 +249,7 @@ object AutoExperimentsModule : Module {
         Worked = false;
         RenewalsBought = 0;
         NeedBottles = false;
-        BottleClicked = false;
+        BottleClicked = BottleClicked && Now - LastBuyAt < LEVEL_WAIT;
         BudgetUsed = false;
         LevelGoal = 0;
         CoinsSpent = 0L;
@@ -502,6 +502,7 @@ object AutoExperimentsModule : Module {
         }
         if (Best != null) {
             TargetSeries = MaxSeries(Slots[Best].item);
+            BottleClicked = false;
             ClickAndWait(Best);
             return;
         }
@@ -636,6 +637,7 @@ object AutoExperimentsModule : Module {
         }
         RenewedBefore = RenewedCount(Stack);
         RenewedSeen = false;
+        BottleClicked = false;
         ClickAndWait(Button);
         RenewStep = 1;
         StepSince = Now;
@@ -678,9 +680,10 @@ object AutoExperimentsModule : Module {
     }
 
     private fun CheckBottle(Player: LocalPlayer, Now: Long) {
-        if (Now - LastBuyAt < BUY_WAIT) return;
+        val Applied: Boolean = Player.experienceLevel > LevelBeforeBuy;
+        if (!Applied && Now - LastBuyAt < LEVEL_WAIT) return;
         BottleClicked = false;
-        if (Player.experienceLevel <= LevelBeforeBuy) {
+        if (!Applied) {
             NeedBottles = false;
             Done("Bottle did nothing.");
             return;
