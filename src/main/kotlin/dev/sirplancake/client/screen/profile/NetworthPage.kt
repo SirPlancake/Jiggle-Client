@@ -48,7 +48,7 @@ object NetworthPage {
             Category: WorthCategory, X: Int, Y: Int, Width: Int -> DrawCategory(Painter, Category, Result.Total, X, Y, Width);
         };
         if (Result.Top(1).isEmpty()) return Below;
-        val Columns: Int = (Painter.Width + GAP) / (SLOT_SIZE + GAP);
+        val Columns: Int = maxOf(1, (Painter.Width + GAP) / (SLOT_SIZE + GAP));
         val Size: Int = (Painter.Width + GAP) / Columns - GAP;
         val Shown: List<Pair<WorthItem, String>> = Result.Top(Columns * SLOT_ROWS);
         val Bottom: Int = Painter.Grid(Shown, Columns, Size, Painter.Heading("Most Valuable Items", Below)) {

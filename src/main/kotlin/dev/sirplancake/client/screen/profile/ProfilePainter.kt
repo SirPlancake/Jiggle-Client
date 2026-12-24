@@ -62,6 +62,7 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
     }
 
     fun Share(X: Int, CenterY: Int, BarWidth: Int, Part: Double) {
+        if (BarWidth < BAR_HEIGHT) return;
         val Done: Int = (BarWidth * Part).roundToInt().coerceIn(BAR_HEIGHT, BarWidth);
         Fill(X, CenterY - BAR_HEIGHT / 2, BarWidth, BAR_HEIGHT, BAR_HEIGHT / 2, ThemeUtil.BORDER);
         RainbowBar(X, CenterY, Done);

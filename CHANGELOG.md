@@ -70,6 +70,7 @@
 - Opening the Networth page no longer freezes the game while its item icons load
 - Looking up many players with `/pv` no longer uses more and more memory
 - A mistyped Hypixel API key is now reported as not valid and never ends up in the log
+- The Networth page no longer crashes the game in a very small window
 
 ## 1.0.4
 

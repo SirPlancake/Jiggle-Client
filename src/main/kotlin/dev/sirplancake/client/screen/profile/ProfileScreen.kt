@@ -311,6 +311,7 @@ class ProfileScreen(Name: String) : JiggleScreen(Component.literal("Profile View
 
     private fun DrawPage(Graphics: GuiGraphicsExtractor, Shown: SkyBlockProfile, MouseX: Int, MouseY: Int) {
         val Area: Box = Box(Main.Left, Main.Top + 1, Main.Width, Main.Height - 2);
+        if (Area.Width <= 0 || Area.Height <= 0) return;
         val Padding: Int = RenderUtil.ScalePixels(GAP);
         val UnitSize: Float = RenderUtil.TextScale() / 2.0f;
         Scroller.Update(Area, ContentHeight);
