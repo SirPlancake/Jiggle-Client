@@ -1,5 +1,7 @@
 package dev.sirplancake.client.profile;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.sirplancake.client.JiggleClient;
@@ -13,7 +15,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.concurrent.ConcurrentHashMap;
 
 object HypixelAPI {
     private const val PLAYER_URL: String = "https://api.minecraftservices.com/minecraft/profile/lookup/name/";
@@ -31,7 +32,8 @@ object HypixelAPI {
     private const val FORBIDDEN: Int = 403;
     private const val NOT_FOUND: Int = 404;
     private const val TOO_MANY: Int = 429;
-    private const val CACHE_MILLIS: Long = 300_000L;
+    private const val CACHE_MINUTES: Long = 5L;
+    private const val CACHE_PLAYERS: Long = 5L;
     private const val PRICE_MILLIS: Long = 900_000L;
     private const val RETRY_MILLIS: Long = 5000L;
     private val TIMEOUT: Duration = Duration.ofSeconds(15);
@@ -39,9 +41,7 @@ object HypixelAPI {
     private val HTTP: HttpClient by lazy {
         HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     };
-    private val CACHE: MutableMap<String, Cached> = ConcurrentHashMap();
-
-    private class Cached(val Result: PlayerProfiles, val LoadedAt: Long);
+    private val CACHE: Cache<String, PlayerProfiles> = CacheBuilder.newBuilder().concurrencyLevel(1).maximumSize(CACHE_PLAYERS).expireAfterWrite(Duration.ofMinutes(CACHE_MINUTES)).build();
 
     @Volatile
     private var Tables: List<SkillTable>? = null;
@@ -88,7 +88,7 @@ object HypixelAPI {
 
     fun <T> LoadMuseum(Name: String, Work: (WorthSource, JsonObject, JsonObject) -> T, OnLoaded: (T) -> Unit, OnFailed: (String) -> Unit) {
         Run({
-            CACHE.remove(Name.lowercase());
+            CACHE.invalidate(Name.lowercase());
             val Profile: SkyBlockProfile = Find(Name).Profiles.firstOrNull(SkyBlockProfile::Selected) ?: throw ProfileProblem("Couldn't find your selected profile.");
             val Donated: JsonObject = Museum(Profile.Source).getOrNull() ?: throw ProfileProblem("Your Museum isn't available. Turn on the Museum API in your SkyBlock settings.");
             Work(Profile.Source, Donated, FetchPublic(BAZAAR_URL, "Couldn't load the Bazaar prices."));
@@ -112,12 +112,13 @@ object HypixelAPI {
     }
 
     private fun Find(Name: String): PlayerProfiles {
-        val Known: Cached? = CACHE[Name.lowercase()];
-        if (Known != null && System.currentTimeMillis() - Known.LoadedAt < CACHE_MILLIS) return Known.Result;
+        CACHE.getIfPresent(Name.lowercase())?.let {
+            Known: PlayerProfiles -> return Known;
+        };
         if (!NAME.matches(Name)) throw ProfileProblem("That isn't a valid player name.");
         if (PersonalViewerModule.Key.Value.isEmpty()) throw ProfileProblem("Add your Hypixel API key in Miscellaneous > Personal Viewer.");
         val Result: PlayerProfiles = Fetch(Name);
-        CACHE[Name.lowercase()] = Cached(Result, System.currentTimeMillis());
+        CACHE.put(Name.lowercase(), Result);
         return Result;
     }
 
