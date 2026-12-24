@@ -104,7 +104,7 @@ object WorldRenderUtil {
         };
     }
 
-    fun Path(Context: WorldContext, Points: List<Vec3>, Color: Int, ThroughWalls: Boolean = false) {
+    fun Path(Context: WorldContext, Points: List<Vec3>, Color: Int, ThroughWalls: Boolean = false, Width: Float = LINE_WIDTH) {
         if (Points.size < 2) return;
         val Camera: Vec3 = Context.levelState().cameraRenderState.pos;
         val Moved: List<Vec3> = Points.map {
@@ -112,7 +112,7 @@ object WorldRenderUtil {
         };
         Context.submitNodeCollector().submitCustomGeometry(Context.poseStack(), if (ThroughWalls) WallRenderTypes.LINES else RenderTypes.lines()) {
             Pose: PoseStack.Pose, Buffer: VertexConsumer ->
-            for (Index: Int in 0 until Moved.size - 1) Line(Pose, Buffer, Moved[Index], Moved[Index + 1], ARGB.opaque(Color));
+            for (Index: Int in 0 until Moved.size - 1) Line(Pose, Buffer, Moved[Index], Moved[Index + 1], ARGB.opaque(Color), Width);
         };
     }
 
@@ -183,10 +183,10 @@ object WorldRenderUtil {
         };
     }
 
-    private fun Line(Pose: PoseStack.Pose, Buffer: VertexConsumer, Start: Vec3, End: Vec3, Color: Int) {
+    private fun Line(Pose: PoseStack.Pose, Buffer: VertexConsumer, Start: Vec3, End: Vec3, Color: Int, Width: Float = LINE_WIDTH) {
         val Normal: Vec3 = End.subtract(Start).normalize();
         listOf(Start, End).forEach {
-            Point: Vec3 -> Buffer.addVertex(Pose, Point.x.toFloat(), Point.y.toFloat(), Point.z.toFloat()).setColor(Color).setNormal(Pose, Normal.x.toFloat(), Normal.y.toFloat(), Normal.z.toFloat()).setLineWidth(LINE_WIDTH);
+            Point: Vec3 -> Buffer.addVertex(Pose, Point.x.toFloat(), Point.y.toFloat(), Point.z.toFloat()).setColor(Color).setNormal(Pose, Normal.x.toFloat(), Normal.y.toFloat(), Normal.z.toFloat()).setLineWidth(Width);
         };
     }
 
