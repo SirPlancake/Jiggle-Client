@@ -12,6 +12,7 @@ import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.module.ModuleManager;
 import dev.sirplancake.client.module.misc.other.PersonalViewerModule;
 import dev.sirplancake.client.util.ChatUtil;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -27,6 +28,7 @@ object ConfigManager {
     private const val X: String = "x";
     private const val Y: String = "y";
     private const val SIZE: String = "size";
+    private const val RETRY_TICKS: Int = 100;
     private const val OLD_MESSAGES: String = "dungeon_messages";
     private val MESSAGE_SWITCHES: Map<String, List<String>> = mapOf("score_message" to listOf("score_270", "score_300"), "crypts_message" to listOf("crypts"), "prince_message" to listOf("prince"), "leap_message" to listOf("leaps"), "mimic_message" to listOf("mimic"), "bear_message" to listOf("bear"), "melody_message" to listOf("melody"));
     private val FILE: Path = FabricLoader.getInstance().configDir.resolve(JiggleClient.MOD_ID + ".json");
@@ -36,16 +38,24 @@ object ConfigManager {
     private var Saved: String = "";
     private var Broken: Boolean = false;
     private var Lost: Boolean = false;
+    private var Failed: Boolean = false;
+    private var RetryTicks: Int = 0;
 
     fun Register() {
         Load();
         Saved = Snapshot();
         MoveOldKey();
         ClientTickEvents.END_CLIENT_TICK.register {
-            Game: Minecraft ->
-            SaveIfChanged();
-            if (Lost && Game.player != null) Announce();
+            Game: Minecraft -> Tick(Game);
         };
+        ClientLifecycleEvents.CLIENT_STOPPING.register {
+            _: Minecraft -> SaveIfChanged();
+        };
+    }
+
+    private fun Tick(Game: Minecraft) {
+        if (RetryTicks > 0) RetryTicks-- else SaveIfChanged();
+        if (Lost && Game.player != null) Announce();
     }
 
     private fun Load() {
@@ -115,7 +125,7 @@ object ConfigManager {
             if (PersonalViewerModule.Key.Value.isEmpty()) PersonalViewerModule.Key.Value = Files.readString(OLD_KEY_FILE).trim();
             Saved = "";
             SaveIfChanged();
-            if (Files.readString(FILE) == Saved) Files.delete(OLD_KEY_FILE);
+            if (!Failed && Files.readString(FILE) == Saved) Files.delete(OLD_KEY_FILE);
         } catch (Problem: Exception) {
             JiggleClient.LOGGER.warn("Could not move the API key into the config", Problem);
         }
@@ -124,15 +134,18 @@ object ConfigManager {
     private fun SaveIfChanged() {
         val Current: String = Snapshot();
         if (Current == Saved) return;
-        Saved = Current;
         try {
             val Temporary: Path = FILE.resolveSibling(FILE.fileName.toString() + ".tmp");
             Files.createDirectories(FILE.parent);
             Files.writeString(Temporary, Current, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, StandardOpenOption.DSYNC);
             if (Broken) KeepBroken();
             Files.move(Temporary, FILE, StandardCopyOption.ATOMIC_MOVE);
+            Saved = Current;
+            Failed = false;
         } catch (Problem: Exception) {
-            JiggleClient.LOGGER.warn("Could not save the config", Problem);
+            if (!Failed) JiggleClient.LOGGER.warn("Could not save the config", Problem);
+            Failed = true;
+            RetryTicks = RETRY_TICKS;
         }
     }
 
