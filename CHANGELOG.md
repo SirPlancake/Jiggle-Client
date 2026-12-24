@@ -83,6 +83,7 @@
 - Auto Experiments: the bottle budget also starts over when you renew by hand on a new day
 - The Spirit Bear countdown only removes its own title, not one that arrives as it ends
 - The names of Auto Close Chests and Auto Experiments no longer run into their warning badge in the menu
+- Custom Chat settings with an impossible value in the config file, such as a negative number of lines, no longer crash Edit GUI
 
 ## 1.0.4
 

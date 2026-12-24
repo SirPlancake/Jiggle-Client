@@ -19,13 +19,13 @@ class BooleanSetting(Key: String, Default: Boolean) : Setting<Boolean>(Key, Defa
     }
 }
 
-class IntSetting(Key: String, Default: Int) : Setting<Int>(Key, Default) {
+class IntSetting(Key: String, Default: Int, private val Allowed: IntRange = Int.MIN_VALUE..Int.MAX_VALUE) : Setting<Int>(Key, Default) {
     override fun Write(): JsonElement {
         return JsonPrimitive(Value);
     }
 
     override fun Read(Element: JsonElement) {
-        Value = Element.asInt;
+        Value = Element.asInt.coerceIn(Allowed);
     }
 }
 
