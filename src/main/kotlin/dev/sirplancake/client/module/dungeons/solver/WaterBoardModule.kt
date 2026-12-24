@@ -40,6 +40,7 @@ object WaterBoardModule : Module {
     private const val GRID_BOTTOM: Int = 56;
     private const val GRID_TOP: Int = 83;
     private const val GRID_WIDTH: Int = GRID_RIGHT - GRID_LEFT + 1;
+    private const val GRID_SIZE: Int = GRID_WIDTH * (GRID_TOP - GRID_BOTTOM + 1);
     private const val BOARD_LEFT: Int = 5;
     private const val BOARD_RIGHT: Int = 25;
     private const val BOARD_BOTTOM: Int = 57;
@@ -59,6 +60,7 @@ object WaterBoardModule : Module {
     private const val LEAD: Int = 20;
     private const val RESYNC: Int = 100;
     private const val SETTLE: Int = 20;
+    private const val STILL: Int = 100;
     private const val RETRY: Int = 40;
     private const val VERIFY: Int = 20;
     private const val TICKS_PER_SECOND: Double = 20.0;
@@ -117,7 +119,8 @@ object WaterBoardModule : Module {
     private var Drift: Int = 0;
     private var Draining: Boolean = false;
     private var Steady: Int = 0;
-    private var WetCells: Int = -1;
+    private var Refilled: Int = 0;
+    private var LastWater: IntArray = IntArray(0);
     private var Ticks: Int = 0;
     private var Idle: Int = 0;
 
@@ -182,14 +185,11 @@ object WaterBoardModule : Module {
     }
 
     private fun Drained(Level: ClientLevel, Room: RoomFrame): Boolean {
-        val Now: Int = (BOARD_BOTTOM..WATER_TOP).sumOf {
-            Y: Int -> (BOARD_LEFT..BOARD_RIGHT).count {
-                X: Int -> Level.getBlockState(Room.ToActual(BlockPos(X, Y, PLANE_Z))).`is`(Blocks.WATER);
-            };
-        };
-        Steady = if (Now == WetCells) Steady + 1 else 0;
-        WetCells = Now;
-        if (Steady < SETTLE) return false;
+        val Now: IntArray = ReadWater(Level, Room);
+        Steady = if (Now.contentEquals(LastWater)) Steady + 1 else 0;
+        Refilled = if (Now[Cell(SPOUT_X, SOURCE_Y)] >= 0) Refilled + 1 else 0;
+        LastWater = Now;
+        if (IsWet(Now) && Refilled < SETTLE && Steady < STILL) return false;
         Draining = false;
         return true;
     }
@@ -197,11 +197,8 @@ object WaterBoardModule : Module {
     private fun Setup(Level: ClientLevel, Room: RoomFrame): Boolean {
         val Read: Board = ReadBoard(Level, Room) ?: return false;
         val Gates: Int = ReadGates(Level, Room) ?: return false;
-        val Flowing: Boolean = Read.Water.any {
-            Value: Int -> Value >= 0;
-        };
         val SourceOn: Boolean = Read.Water[Cell(SPOUT_X, SOURCE_Y)] >= 0;
-        if (Flowing && !SourceOn && Steady < SETTLE) {
+        if (IsWet(Read.Water) && !SourceOn && Steady < STILL) {
             Drain();
             return false;
         }
@@ -217,7 +214,8 @@ object WaterBoardModule : Module {
     private fun Drain() {
         Draining = true;
         Steady = 0;
-        WetCells = -1;
+        Refilled = 0;
+        LastWater = IntArray(0);
     }
 
     private fun Verify(Level: ClientLevel, Room: RoomFrame) {
@@ -367,17 +365,13 @@ object WaterBoardModule : Module {
     }
 
     private fun ReadBoard(Level: ClientLevel, Room: RoomFrame): Board? {
-        val Size: Int = GRID_WIDTH * (GRID_TOP - GRID_BOTTOM + 1);
-        val Walls: BooleanArray = BooleanArray(Size) { true };
-        val Water: IntArray = IntArray(Size) { -1 };
+        val Walls: BooleanArray = BooleanArray(GRID_SIZE) { true };
         val Slots: MutableList<Int> = mutableListOf();
         val Levers: MutableList<Int> = mutableListOf();
         val In: MutableList<Boolean> = mutableListOf();
-        for (Y: Int in BOARD_BOTTOM..WATER_TOP) {
+        for (Y: Int in BOARD_BOTTOM..BOARD_TOP) {
             for (X: Int in BOARD_LEFT..BOARD_RIGHT) {
                 val Front: BlockState = Level.getBlockState(Room.ToActual(BlockPos(X, Y, PLANE_Z)));
-                if (Front.`is`(Blocks.WATER)) Water[Cell(X, Y)] = Front.getValue(LiquidBlock.LEVEL);
-                if (Y > BOARD_TOP) continue;
                 val Back: BlockState = Level.getBlockState(Room.ToActual(BlockPos(X, Y, BACK_Z)));
                 val Base: BlockState = Level.getBlockState(Room.ToActual(BlockPos(X, Y, PISTON_Z)));
                 val Piston: Boolean = Base.`is`(Blocks.STICKY_PISTON);
@@ -409,7 +403,24 @@ object WaterBoardModule : Module {
             },
             Offsets(Room, SIDEWAYS_ORDER), Offsets(Room, SPREAD_ORDER), Offsets(Room, NUDGE_ORDER)
         );
-        return Board(Layout, In.toBooleanArray(), Water);
+        return Board(Layout, In.toBooleanArray(), ReadWater(Level, Room));
+    }
+
+    private fun ReadWater(Level: ClientLevel, Room: RoomFrame): IntArray {
+        val Water: IntArray = IntArray(GRID_SIZE) { -1 };
+        for (Y: Int in BOARD_BOTTOM..WATER_TOP) {
+            for (X: Int in BOARD_LEFT..BOARD_RIGHT) {
+                val Front: BlockState = Level.getBlockState(Room.ToActual(BlockPos(X, Y, PLANE_Z)));
+                if (Front.`is`(Blocks.WATER)) Water[Cell(X, Y)] = Front.getValue(LiquidBlock.LEVEL);
+            }
+        }
+        return Water;
+    }
+
+    private fun IsWet(Water: IntArray): Boolean {
+        return Water.any {
+            Value: Int -> Value >= 0;
+        };
     }
 
     private fun Offsets(Room: RoomFrame, Order: List<Direction>): IntArray {

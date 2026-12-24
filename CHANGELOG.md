@@ -35,6 +35,7 @@
 - An update that stops halfway is given up after 30 seconds without data, so `/jc update` works again without a restart
 - A leftover update for another Minecraft version is deleted instead of installed
 - Auto Experiments: Ultra Round now stops Ultrasequencer early when you set it lower than the last reward
+- Water Board only says START once the old water is gone, and notices right away when the water is turned back on
 
 ## 1.0.4
 
