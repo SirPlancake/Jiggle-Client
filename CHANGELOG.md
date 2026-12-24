@@ -21,6 +21,7 @@
 - Terminal Solver: "What starts with" shows items that always glint, such as Nether Stars and Enchanted Books, until you click them
 - Terminal Solver: "Click in order!" always starts at the first number, also when the game reuses an earlier window number
 - Networth no longer counts Efficiency that a tool comes with, such as on a Stonk or a Promising Shovel, and now counts Absorb
+- Auto Loadout's Start Delay can be set to 10000 again instead of turning into 1000
 
 ## 1.0.4
 

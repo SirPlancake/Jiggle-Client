@@ -6,10 +6,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, private val Label: (Int) -> String = Int::toString, private val OnCommit: (Int) -> Unit) : BaseWidget() {
     companion object {
-        private const val MAX_LENGTH: Int = 4;
+        private const val SHORTEST_LIMIT: Int = 4;
     }
 
-    private val Field: InputWidget = InputWidget(Label(Value), MAX_LENGTH, {
+    private val Field: InputWidget = InputWidget(Label(Value), maxOf(SHORTEST_LIMIT, Maximum.toString().length), {
         Character: Char -> Character.isDigit();
     }, {
         _: String ->

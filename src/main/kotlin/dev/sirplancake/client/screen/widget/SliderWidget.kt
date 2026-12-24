@@ -13,7 +13,7 @@ class SliderWidget(private val Minimum: Int, private val Maximum: Int, private v
         const val HEIGHT: Int = 28;
         private const val TRACK_HEIGHT: Int = 6;
         private const val THUMB_SIZE: Int = 18;
-        private const val BOX_WIDTH: Int = 64;
+        private const val BOX_WIDTH: Int = 70;
         private const val BOX_GAP: Int = 12;
     }
 
