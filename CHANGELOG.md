@@ -10,6 +10,7 @@
 - Networth in the profile viewer now counts armor and equipment sets stored in your loadouts, and tools in your farming and hunting toolkits
 - Lights Device: a Through Walls option, off by default. Until now it always showed levers through walls
 - Auto Experiments waits up to 6 seconds for a bottle's levels, so a slow Bazaar purchase no longer ends the run
+- `/jc museum stop` also stops Museum Crafter while it's still loading
 
 ## 1.0.4
 

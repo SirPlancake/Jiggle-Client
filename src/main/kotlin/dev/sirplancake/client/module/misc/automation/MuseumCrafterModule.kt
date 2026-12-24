@@ -75,6 +75,7 @@ object MuseumCrafterModule : Module {
     private val Locked: MutableMap<String, MutableSet<String>> = linkedMapOf();
     private var ResumeBlocked: Set<String> = setOf();
     private var Loading: Boolean = false;
+    private var Request: Int = 0;
 
     override fun Register() {
         UseEntityCallback.EVENT.register {
@@ -140,6 +141,7 @@ object MuseumCrafterModule : Module {
     fun Halt() {
         val Waiting: Boolean = ResumeSpent != null;
         ResumeSpent = null;
+        if (Loading) return CancelLoading();
         val Active: MuseumRunner = Runner ?: return ChatUtil.Send(if (Waiting) "I won't carry on after donating." else "Museum Crafter isn't running.");
         Active.Stop("Stopped.");
     }
@@ -151,6 +153,12 @@ object MuseumCrafterModule : Module {
     private fun Resume() {
         val Spent: Double = ResumeSpent ?: return;
         Load(true, Spent);
+    }
+
+    private fun CancelLoading() {
+        Loading = false;
+        Request++;
+        ChatUtil.Send("Museum Crafter stopped.");
     }
 
     private fun Load(Begin: Boolean, Spent: Double?) {
@@ -172,6 +180,8 @@ object MuseumCrafterModule : Module {
         };
         if (Begin) ResumeSpent = null;
         Loading = true;
+        Request++;
+        val Asked: Int = Request;
         HypixelAPI.LoadMuseum(Player.gameProfile.name, {
             Source: WorthSource, Museum: JsonObject, Bazaar: JsonObject ->
             val Session: MuseumSession = Session(Source, Museum, Bazaar, Held, Target, Coins);
@@ -181,14 +191,18 @@ object MuseumCrafterModule : Module {
             Session to Session.Plan();
         }, {
             (Session: MuseumSession, Plan: MuseumPlan) ->
-            Loading = false;
-            Save(Session);
-            Show(Plan, Begin, Spent != null);
-            if (Begin && Plan.Goals.isNotEmpty()) Launch(Session, Plan);
+            if (Asked == Request) {
+                Loading = false;
+                Save(Session);
+                Show(Plan, Begin, Spent != null);
+                if (Begin && Plan.Goals.isNotEmpty()) Launch(Session, Plan);
+            }
         }, {
             Reason: String ->
-            Loading = false;
-            ChatUtil.Send(Reason);
+            if (Asked == Request) {
+                Loading = false;
+                ChatUtil.Send(Reason);
+            }
         });
     }
 
