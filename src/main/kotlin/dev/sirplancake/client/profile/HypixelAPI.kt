@@ -96,6 +96,12 @@ object HypixelAPI {
         }, OnLoaded, OnFailed);
     }
 
+    fun LoadMarket(OnLoaded: (Market) -> Unit, OnFailed: (String) -> Unit) {
+        Run({
+            Market(FetchPublic(BAZAAR_URL, "Couldn't load the Bazaar prices."), Prices().Prices);
+        }, OnLoaded, OnFailed);
+    }
+
     private fun <T> Run(Work: () -> T, OnLoaded: (T) -> Unit, OnFailed: (String) -> Unit) {
         Thread.ofVirtual().name("Jiggle Profile Loader").start {
             try {

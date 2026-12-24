@@ -5,6 +5,7 @@
 - New: Tooltip Scrolling folds an item's lore line by line while you hold Ctrl and scroll up, and brings it back when you scroll down. It can also move the tooltip instead, and other tooltip mods no longer react to the same scroll
 - New: Chat Peek shows the whole chat while you hold Z, both in the normal chat and in Custom Chat, and the mouse wheel scrolls through it. You can change the key in Minecraft's controls
 - New: Auto Tip sends /tip all every 15 minutes, so you get Hypixel experience and coins from other players' boosters. Useless answers such as "You already tipped everyone" stay out of the chat
+- New: Chest Profit shows what your dungeon reward chests are worth, after a run and at Croesus, with today's prices, and marks the best two. It can sit next to the menu or be just a number in its title
 - One broken value in the config file no longer resets your other settings and API key, and a copy of the broken file is kept
 - Hide Players no longer shows players who are invisible
 - Lights Device: marks the levers you still have to flip instead of one wrong block

@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.sirplancake.client.util.JsonUtil;
 
-class NetworthCalculator(private val Prices: PriceTable) {
+class NetworthCalculator(val Prices: PriceTable) {
     companion object {
         private val STORAGES: List<Pair<String, List<String>>> = listOf(
             "Armor" to listOf("inventory", "inv_armor"),

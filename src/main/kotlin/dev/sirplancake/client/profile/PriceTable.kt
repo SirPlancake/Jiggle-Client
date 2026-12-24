@@ -30,6 +30,10 @@ class PriceTable(Prices: JsonObject, Items: JsonObject) {
         return Names[ID] ?: JsonUtil.Pretty(ID);
     }
 
+    fun Named(): Set<String> {
+        return Names.keys;
+    }
+
     fun Data(ID: String): JsonObject? {
         return Listed[ID];
     }

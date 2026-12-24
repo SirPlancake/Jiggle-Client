@@ -1,9 +1,12 @@
 package dev.sirplancake.client.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.sirplancake.client.module.dungeons.misc.ChestProfitModule;
 import dev.sirplancake.client.module.dungeons.misc.LeapMenuModule;
 import dev.sirplancake.client.module.dungeons.solver.TerminalSolverModule;
 import dev.sirplancake.client.module.misc.automation.AutoExperimentsModule;
 import dev.sirplancake.client.module.misc.automation.MuseumCrafterModule;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -16,6 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public class ContainerScreenMixin {
+    @Inject(method = "extractContents", at = @At("TAIL"))
+    private void OnContents(CallbackInfo Info, @Local(argsOnly = true) GuiGraphicsExtractor Graphics) {
+        ChestProfitModule.Draw((AbstractContainerScreen<?>) (Object) this, Graphics);
+    }
+
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void OnClick(MouseButtonEvent Event, boolean DoubleClick, CallbackInfoReturnable<Boolean> Info) {
         Screen Self = (Screen) (Object) this;
