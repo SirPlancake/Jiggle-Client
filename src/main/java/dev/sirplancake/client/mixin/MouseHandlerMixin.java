@@ -1,7 +1,9 @@
 package dev.sirplancake.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.sirplancake.client.module.misc.render.TooltipScrollingModule;
 import dev.sirplancake.client.screen.ScreenCover;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.Screen;
@@ -11,6 +13,11 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value = MouseHandler.class, priority = 2000)
 public class MouseHandlerMixin {
+    @WrapMethod(method = "onScroll")
+    private void OnWheel(long Window, double Across, double Up, Operation<Void> Original) {
+        if (!TooltipScrollingModule.Scroll(Up)) Original.call(Window, Across, Up);
+    }
+
     @WrapOperation(method = "onButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"))
     private boolean OnClick(Screen Open, MouseButtonEvent Event, boolean DoubleClick, Operation<Boolean> Original) {
         return ScreenCover.Covers(Open) ? Open.mouseClicked(Event, DoubleClick) : Original.call(Open, Event, DoubleClick);

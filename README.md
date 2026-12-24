@@ -126,6 +126,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Custom Chat | Replaces the chat with a cleaner one you can move and resize, with channel tabs, search, saved history, spam hiding and a right-click menu. |
 | Hide Potion UI | Hides the potion effects next to your inventory. |
 | Enchant List | Shows enchants as a list, one on each line. |
+| Tooltip Scrolling | Folds an item's lore line by line while you hold Ctrl and scroll, or moves the tooltip. |
 | Personal Viewer | Shows a player's SkyBlock profile and networth. |
 | Lag Detector | Shows when the server stops responding and for how long. |
 
