@@ -70,7 +70,7 @@ class SequenceSolver(private val Mode: Kind) : ExperimentSolver {
 
     private fun Reached(): Boolean {
         val Target: Int = AutoExperimentsModule.TargetSeries;
-        return if (Target > 0) Sequence.size >= Target else Round >= RoundCap();
+        return Round >= RoundCap() || (Target > 0 && Sequence.size >= Target);
     }
 
     private fun RoundCap(): Int {
