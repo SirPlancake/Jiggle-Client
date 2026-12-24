@@ -53,6 +53,7 @@
 - The profile viewer and Museum Crafter no longer wait forever when a download stalls
 - If the museum couldn't be loaded, looking the player up again tries it again
 - Museum Crafter confirms every Bazaar purchase only once. If no answer comes within 15 seconds, it checks whether the materials arrived and otherwise stops
+- Auto Donate no longer gets stuck when you're wearing part of a set it crafted. It donates the rest and tells you what to take off
 
 ## 1.0.4
 

@@ -11,7 +11,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-class MuseumGift(val ID: String, val Name: String, val Pieces: List<String>, val Names: List<String>);
+class MuseumGift(val ID: String, val Name: String, val Pieces: List<String>, val Names: List<String>, val Worn: List<String>);
 
 object MuseumDonator {
     private const val HOME: String = "Your Museum";
@@ -28,6 +28,7 @@ object MuseumDonator {
 
     private val Refused: MutableSet<String> = linkedSetOf();
     private val Logged: MutableSet<String> = linkedSetOf();
+    private val Reminded: MutableSet<String> = linkedSetOf();
     private var Active: Boolean = false;
     private var Paused: Boolean = false;
     private var Target: MuseumGift? = null;
@@ -88,13 +89,11 @@ object MuseumDonator {
     }
 
     private fun Give(Menu: String, Now: Long, Gifts: List<MuseumGift>, OnDone: () -> Unit) {
-        val Next: MuseumGift? = Gifts.firstOrNull {
-            Gift: MuseumGift -> Gift.ID !in Refused;
-        };
+        val Next: MuseumGift? = Gifts.firstOrNull(::IsOpen);
         if (Next == null) {
-            if (!Active) return;
+            if (!Active) return Remind(Gifts);
             ExperimentMenu.Close();
-            return Complete(OnDone);
+            return Complete(Gifts, OnDone);
         }
         if (!Active) {
             Active = true;
@@ -112,6 +111,20 @@ object MuseumDonator {
         ActedAt = Now;
         ClickedMenu = Menu;
         ExperimentMenu.LeftClick(Place);
+    }
+
+    private fun IsOpen(Gift: MuseumGift): Boolean {
+        return Gift.ID !in Refused && Gift.Worn.isEmpty();
+    }
+
+    private fun Remind(Gifts: List<MuseumGift>) {
+        val Worn: List<String> = Gifts.flatMap(MuseumGift::Worn);
+        Reminded.retainAll(Worn.toSet());
+        if (Reminded.addAll(Worn)) ChatUtil.Send(TakeOff(Worn));
+    }
+
+    private fun TakeOff(Worn: List<String>): String {
+        return "I can't donate what you're wearing, so take off your " + Worn.joinToString(" and ") + " first.";
     }
 
     private fun Await(Gift: MuseumGift, Menu: String, Now: Long) {
@@ -158,8 +171,10 @@ object MuseumDonator {
         ChatUtil.Send(Why + " " + Count + if (Count == 1) " donation made." else " donations made.");
     }
 
-    private fun Complete(OnDone: () -> Unit) {
-        End("Donated everything I crafted.");
+    private fun Complete(Gifts: List<MuseumGift>, OnDone: () -> Unit) {
+        val Worn: List<String> = Gifts.flatMap(MuseumGift::Worn);
+        Reminded.addAll(Worn);
+        End(if (Worn.isEmpty()) "Donated everything I crafted." else TakeOff(Worn));
         if (Count > 0) OnDone();
     }
 
@@ -169,11 +184,9 @@ object MuseumDonator {
             return;
         }
         if (Paused || Now - UsedAt < REOPEN_RETRY) return;
-        val Left: Boolean = Ready().any {
-            Gift: MuseumGift -> Gift.ID !in Refused;
-        };
-        if (!Left) {
-            if (Active) Complete(OnDone);
+        val Gifts: List<MuseumGift> = Ready();
+        if (Gifts.none(::IsOpen)) {
+            if (Active) Complete(Gifts, OnDone) else Remind(Gifts);
             return;
         }
         UsedAt = Now;

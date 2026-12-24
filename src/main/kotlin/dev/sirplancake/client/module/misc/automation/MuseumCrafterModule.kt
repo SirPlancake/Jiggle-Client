@@ -380,6 +380,7 @@ object MuseumCrafterModule : Module {
             Data: CompoundTag -> Data.getStringOr("id", "");
         };
         val Given: Set<String> = Recent(HeardDonated);
+        val Loose: Set<String> = Player.inventory.nonEquipmentItems.map(ExperimentMenu::SkyBlockID).toSet();
         if (Playing.isEmpty()) return listOf();
         return OnProfile(Entries(Donatable), Playing).distinct().filter {
             ID: String -> Book.Pieces(ID).all {
@@ -390,7 +391,7 @@ object MuseumCrafterModule : Module {
         }.map {
             ID: String ->
             val Pieces: List<String> = Book.Pieces(ID);
-            MuseumGift(ID, Book.Name(ID), Pieces, Pieces.map(Book::ItemName) + Book.Name(ID).removeSuffix(SET_SUFFIX));
+            MuseumGift(ID, Book.Name(ID), Pieces, Pieces.map(Book::ItemName) + Book.Name(ID).removeSuffix(SET_SUFFIX), (Pieces - Loose).map(Book::ItemName));
         };
     }
 
