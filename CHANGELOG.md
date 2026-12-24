@@ -16,6 +16,7 @@
 - Fixed typing in the menu search, number boxes, hex color, loadout names, API key and `/pv` search on Minecraft 26.3 and 26.4
 - Arrow Align: shows the clicks for every arrow on boards with more than one start or end. Some layouts left arrows out or showed wrong numbers
 - Hide Players no longer fades player previews in menus, such as Skyblocker's profile viewer
+- `/jc update` no longer installs a version your Fabric API, Fabric Language Kotlin or loader is too old for, and tells you what to update first
 
 ## 1.0.4
 

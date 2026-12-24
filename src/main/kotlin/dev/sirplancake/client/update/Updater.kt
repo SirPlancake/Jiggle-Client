@@ -73,12 +73,17 @@ object Updater {
         if (Version.parse(Found.Version) <= Current()) return "You're up to date. The latest release is v" + Found.Version + ".";
         if (!FILE_NAME.matches(Found.File)) throw IOException("the file name " + Found.File + " isn't right");
         val New: Path = Installed.resolveSibling(Found.File + STAGED);
-        try {
+        val Missing: List<String> = try {
             ReleaseSource.Download(Found, New);
             Check(New, Found);
+            Requirements.Missing(ReadMetadata(New));
         } catch (Problem: Exception) {
             Files.deleteIfExists(New);
             throw Problem;
+        }
+        if (Missing.isNotEmpty()) {
+            Files.delete(New);
+            return "v" + Found.Version + " needs " + Missing.joinToString(" and ") + ", so update that first.";
         }
         SwapOnExit(New, Installed);
         Waiting = Found.Version;
@@ -93,12 +98,16 @@ object Updater {
     }
 
     private fun ReadVersion(Jar: Path): String {
+        return JsonUtil.Text(ReadMetadata(Jar), "version") ?: throw IOException("the download has no version");
+    }
+
+    private fun ReadMetadata(Jar: Path): JsonObject {
         ZipFile(Jar.toFile()).use {
             Archive: ZipFile ->
             val Entry: ZipEntry = Archive.getEntry(METADATA) ?: throw IOException("the download isn't a mod");
             val Data: JsonObject = JsonParser.parseString(Archive.getInputStream(Entry).readBytes().decodeToString()).asJsonObject;
             if (JsonUtil.Text(Data, "id") != JiggleClient.MOD_ID) throw IOException("the download isn't Jiggle Client");
-            return JsonUtil.Text(Data, "version") ?: throw IOException("the download has no version");
+            return Data;
         }
     }
 
