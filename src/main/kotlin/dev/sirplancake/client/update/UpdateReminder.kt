@@ -32,6 +32,7 @@ object UpdateReminder {
             return;
         }
         val Found: String = VersionChecker.Newer() ?: return;
+        if (Updater.Downloaded(Found)) return;
         Sent = true;
         Announce(Found);
     }

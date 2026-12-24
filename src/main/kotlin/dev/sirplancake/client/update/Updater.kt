@@ -68,6 +68,11 @@ object Updater {
         };
     }
 
+    fun Downloaded(Number: String): Boolean {
+        val Ready: Download = Waiting ?: return false;
+        return Version.parse(Number) <= Ready.Number;
+    }
+
     private fun Update(): String {
         val Installed: Path = Installed() ?: return "Updating only works when Jiggle Client runs from its jar.";
         val Found: Release = ReleaseSource.Latest() ?: return "There are no releases for your Minecraft version yet.";
