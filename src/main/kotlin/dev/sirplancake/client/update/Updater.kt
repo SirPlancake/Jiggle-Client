@@ -21,6 +21,8 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+private class Download(val File: Path, val Number: Version);
+
 object Updater {
     private const val STAGED: String = ".update";
     private const val BACKUP: String = "JiggleClient.jar.backup";
@@ -30,26 +32,25 @@ object Updater {
     private val Busy: AtomicBoolean = AtomicBoolean(false);
 
     @Volatile
-    private var Waiting: String? = null;
+    private var Waiting: Download? = null;
+    private var CancelSwap: (() -> Unit)? = null;
 
     fun Start() {
         try {
             val Installed: Path = Installed() ?: return;
             val New: Path = Waiting(Installed) ?: return;
-            if (Version.parse(ReadVersion(New)) <= Current()) {
+            val Number: Version = Version.parse(ReadVersion(New));
+            if (Number <= Current()) {
                 Files.delete(New);
                 return;
             }
-            SwapOnExit(New, Installed);
-            Waiting = ReadVersion(New);
+            Prepare(Download(New, Number), Installed);
         } catch (Problem: Exception) {
             JiggleClient.LOGGER.warn("Could not finish the last update", Problem);
         }
     }
 
     fun Run() {
-        val Ready: String? = Waiting;
-        if (Ready != null) return ChatUtil.Send("v" + Ready + " is already downloaded, restart your game to complete.");
         if (!Busy.compareAndSet(false, true)) return ChatUtil.Send("Already checking for an update.");
         ChatUtil.Send("Checking GitHub for an update.");
         Thread.ofVirtual().name("Jiggle Updater").start {
@@ -70,7 +71,10 @@ object Updater {
     private fun Update(): String {
         val Installed: Path = Installed() ?: return "Updating only works when Jiggle Client runs from its jar.";
         val Found: Release = ReleaseSource.Latest() ?: return "There are no releases for your Minecraft version yet.";
-        if (Version.parse(Found.Version) <= Current()) return "You're up to date. The latest release is v" + Found.Version + ".";
+        val Number: Version = Version.parse(Found.Version);
+        val Ready: Download? = Waiting;
+        if (Ready != null && Number <= Ready.Number) return "v" + Ready.Number.friendlyString + " is already downloaded and installs when you close your game.";
+        if (Number <= Current()) return "You're up to date. The latest release is v" + Found.Version + ".";
         if (!FILE_NAME.matches(Found.File)) throw IOException("the file name " + Found.File + " isn't right");
         val New: Path = Installed.resolveSibling(Found.File + STAGED);
         val Missing: List<String> = try {
@@ -85,9 +89,17 @@ object Updater {
             Files.delete(New);
             return "v" + Found.Version + " needs " + Missing.joinToString(" and ") + ", so update that first.";
         }
-        SwapOnExit(New, Installed);
-        Waiting = Found.Version;
+        Prepare(Download(New, Number), Installed);
         return "Downloaded v" + Found.Version + ", restart your game to complete.";
+    }
+
+    private fun Prepare(Next: Download, Installed: Path) {
+        val Last: Download? = Waiting;
+        val CancelLast: (() -> Unit)? = CancelSwap;
+        CancelSwap = SwapOnExit(Next.File, Installed);
+        Waiting = Next;
+        CancelLast?.invoke();
+        if (Last != null && Last.File != Next.File) Last.File.toFile().delete();
     }
 
     private fun Check(New: Path, Found: Release) {
@@ -135,15 +147,18 @@ object Updater {
         };
     }
 
-    private fun SwapOnExit(New: Path, Installed: Path) {
+    private fun SwapOnExit(New: Path, Installed: Path): () -> Unit {
         val Backup: Path = Installed.resolveSibling(BACKUP);
         val Target: Path = Installed.resolveSibling(New.fileName.toString().removeSuffix(STAGED));
         if (!System.getProperty("os.name").startsWith("Windows")) {
-            Runtime.getRuntime().addShutdownHook(Thread {
+            val Swap: Thread = Thread {
                 Files.move(Installed, Backup, StandardCopyOption.REPLACE_EXISTING);
                 Files.move(New, Target);
-            });
-            return;
+            };
+            Runtime.getRuntime().addShutdownHook(Swap);
+            return {
+                Runtime.getRuntime().removeShutdownHook(Swap);
+            };
         }
         val Helper: ProcessBuilder = ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", SWAP)
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
@@ -153,6 +168,7 @@ object Updater {
         Helper.environment()["JIGGLE_OLD"] = Installed.toString();
         Helper.environment()["JIGGLE_TARGET"] = Target.toString();
         Helper.environment()["JIGGLE_BACKUP"] = Backup.toString();
-        Helper.start();
+        val Running: Process = Helper.start();
+        return Running::destroy;
     }
 }
