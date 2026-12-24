@@ -6,7 +6,7 @@ import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-class StepperWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int) : BaseWidget() {
+class StepperWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget() {
     companion object {
         const val WIDTH: Int = 140;
         const val HEIGHT: Int = 36;
@@ -69,5 +69,6 @@ class StepperWidget(private val Minimum: Int, private val Maximum: Int, private 
     private fun Set(Next: Int) {
         Value = Next.coerceIn(Minimum, Maximum);
         Number.Show(Value);
+        OnChange(Value);
     }
 }

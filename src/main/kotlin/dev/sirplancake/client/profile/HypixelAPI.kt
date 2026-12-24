@@ -98,6 +98,7 @@ object HypixelAPI {
 
     fun LoadMarket(OnLoaded: (Market) -> Unit, OnFailed: (String) -> Unit) {
         Run({
+            ItemLook.Prepare();
             Market(FetchPublic(BAZAAR_URL, "Couldn't load the Bazaar prices."), Prices().Prices);
         }, OnLoaded, OnFailed);
     }
