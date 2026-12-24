@@ -53,12 +53,15 @@ class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, priv
             Finish(false);
             return;
         }
+        if (Key == InputConstants.KEY_V && Modifiers and InputConstants.MOD_CONTROL != 0) SelectLabel();
         Field.KeyPressed(Key, Modifiers);
         if (!Field.Focused) Finish(true);
     }
 
     override fun CharTyped(Text: String) {
-        if (Editing) Field.CharTyped(Text);
+        if (!Editing) return;
+        SelectLabel();
+        Field.CharTyped(Text);
     }
 
     override fun Cursor(MouseX: Int, MouseY: Int): CursorType? {
@@ -75,5 +78,9 @@ class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, priv
             OnCommit(Value);
         }
         Field.SetText(Label(Value));
+    }
+
+    private fun SelectLabel() {
+        if (Field.Text().toIntOrNull() == null) Field.SelectAll();
     }
 }

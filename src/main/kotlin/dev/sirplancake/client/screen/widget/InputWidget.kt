@@ -44,6 +44,11 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         MoveTo(Value.length);
     }
 
+    fun SelectAll() {
+        Anchor = 0;
+        Caret = Value.length;
+    }
+
     override fun IsTyping(): Boolean {
         return Focused;
     }
@@ -112,10 +117,7 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         val Clipboard: KeyboardHandler = Minecraft.getInstance().keyboardHandler;
         val Chosen: String = Value.substring(SelectionStart(), SelectionEnd());
         when (Key) {
-            InputConstants.KEY_A -> {
-                Anchor = 0;
-                Caret = Value.length;
-            }
+            InputConstants.KEY_A -> SelectAll();
             InputConstants.KEY_C -> if (HasSelection() && !Hidden) Clipboard.clipboard = Chosen;
             InputConstants.KEY_X -> if (HasSelection() && !Hidden) {
                 Clipboard.clipboard = Chosen;
