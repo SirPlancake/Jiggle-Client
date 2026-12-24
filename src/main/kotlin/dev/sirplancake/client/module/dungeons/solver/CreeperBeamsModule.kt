@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,6 +29,7 @@ object CreeperBeamsModule : Module {
     private const val BEAM_COUNT: Int = 5;
     private const val AIM_Y: Double = 76.75;
     private const val RADIUS: Int = 15;
+    private const val CENTER: Int = 15;
     private const val FLOOR_Y: Int = 68;
     private const val CEILING_Y: Int = 86;
     private const val SCAN_TICKS: Int = 20;
@@ -35,6 +37,17 @@ object CreeperBeamsModule : Module {
     private const val GREY: Int = 0x55808080;
     private const val NO_ROOM: Int = Int.MIN_VALUE;
     private val COLORS: IntArray = intArrayOf(0x55FF4040, 0x5540FF40, 0x554080FF, 0x55FFFF40, 0x55FF40FF);
+    private val LOOKALIKES: Set<Set<BlockPos>> = listOf(
+        listOf(BlockPos(7, 80, 7), BlockPos(-11, 72, -7)),
+        listOf(BlockPos(10, 79, 6), BlockPos(-11, 75, -6)),
+        listOf(BlockPos(10, 76, 8), BlockPos(-9, 74, -10))
+    ).flatMap {
+        Ends: List<BlockPos> -> Rotation.entries.map {
+            Turn: Rotation -> Ends.map {
+                Spot: BlockPos -> Spot.rotate(Turn);
+            }.toSet();
+        };
+    }.toSet();
 
     override val ID: String = "creeper_beams";
     override val Name: String = "Creeper Beams";
@@ -102,16 +115,19 @@ object CreeperBeamsModule : Module {
     }
 
     private fun Solve(Level: ClientLevel, Feet: Vec3): List<Beam> {
-        if (!RoomChunks.AreLoaded(Level, Dungeon.RoomCorner(Feet.x), Dungeon.RoomCorner(Feet.z))) return listOf();
+        val MinX: Int = Dungeon.RoomCorner(Feet.x);
+        val MinZ: Int = Dungeon.RoomCorner(Feet.z);
+        if (!RoomChunks.AreLoaded(Level, MinX, MinZ)) return listOf();
         val Origin: BlockPos = BlockPos.containing(Feet);
         val Targets: MutableList<BlockPos> = mutableListOf();
         for (Spot: BlockPos in BlockPos.betweenClosed(Origin.x - RADIUS, FLOOR_Y, Origin.z - RADIUS, Origin.x + RADIUS, CEILING_Y, Origin.z + RADIUS)) {
             if (IsTarget(Level, Spot)) Targets.add(Spot.immutable());
         }
         val Aim: Vec3 = Vec3(Feet.x, AIM_Y, Feet.z);
+        val Middle: BlockPos = BlockPos(MinX + CENTER, 0, MinZ + CENTER);
         val Costs: Array<DoubleArray> = Array(Targets.size) {
             First: Int -> DoubleArray(Targets.size) {
-                Second: Int -> SquaredDistance(Aim, Vec3.atCenterOf(Targets[First]), Vec3.atCenterOf(Targets[Second]));
+                Second: Int -> if (setOf(Targets[First].subtract(Middle), Targets[Second].subtract(Middle)) in LOOKALIKES) 0.0 else SquaredDistance(Aim, Vec3.atCenterOf(Targets[First]), Vec3.atCenterOf(Targets[Second]));
             };
         };
         return BeamMatcher(Costs).Match().take(BEAM_COUNT).map {

@@ -87,6 +87,7 @@
 - `/jc update` explains in plain words when it can't reach GitHub or can't read the answer, instead of showing a technical message
 - Terminal Solver: a new terminal no longer shows leftover boxes from an earlier one when the game reuses its window number
 - Terminal Solver: "Click in order!" shows the finished numbers again if the terminal starts over
+- Creeper Beams pairs the right lanterns when three beams that run close together are in the same room
 
 ## 1.0.4
 
