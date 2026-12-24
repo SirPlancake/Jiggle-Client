@@ -10,7 +10,7 @@ abstract class BaseWidget {
     var Y: Int = 0;
     var Width: Int = 0;
     var Height: Int = 0;
-    var Focused: Boolean = false;
+    open var Focused: Boolean = false;
     var Opacity: Float = 1.0f;
     var Hint: String? = null;
 

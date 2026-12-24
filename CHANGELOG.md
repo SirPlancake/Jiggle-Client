@@ -13,6 +13,7 @@
 - `/jc museum stop` also stops Museum Crafter while it's still loading
 - Hide Players costs less FPS in busy places when Only In Dungeons is on
 - The profile viewer no longer shows a Foraging level above 50 that the player hasn't unlocked
+- Fixed typing in the menu search, number boxes, hex color, loadout names, API key and `/pv` search on Minecraft 26.3 and 26.4
 
 ## 1.0.4
 

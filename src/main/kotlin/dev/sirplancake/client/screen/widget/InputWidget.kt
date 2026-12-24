@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
+import dev.sirplancake.client.version.TextInput;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,6 +21,11 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         private const val DOT: String = "•";
     }
 
+    override var Focused: Boolean = false
+        set(Next) {
+            field = Next;
+            if (Next) TextInput.Start(this) else TextInput.Stop(this);
+        }
     var Centered: Boolean = false;
     var Framed: Boolean = true;
     var Hidden: Boolean = false;
@@ -58,6 +64,7 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         if (HasSelection()) Graphics.fill(PositionOf(SelectionStart()), TextY - Scale.roundToInt() * 2, PositionOf(SelectionEnd()), TextY + RenderUtil.TextHeight(Scale) + Scale.roundToInt() * 2, Fade(ThemeUtil.ACCENT));
         if (Value.isEmpty()) RenderUtil.Text(Graphics, Placeholder, TextX, TextY, Fade(ThemeUtil.MUTED_FOREGROUND), Scale);
         RenderUtil.Text(Graphics, Shown(), TextX, TextY, Fade(ThemeUtil.FOREGROUND), Scale);
+        if (Focused) TextInput.Place(PositionOf(Caret), Y, PositionOf(Caret), Y + Height);
         if (Focused && !HasSelection() && System.currentTimeMillis() / BLINK_MILLISECONDS % 2 == 0L) {
             val CaretX: Int = PositionOf(Caret);
             Graphics.fill(CaretX, TextY - Scale.roundToInt(), CaretX + maxOf(1, (Scale / 2).roundToInt()), TextY + RenderUtil.TextHeight(Scale) + Scale.roundToInt(), Fade(ThemeUtil.FOREGROUND));
