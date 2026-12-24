@@ -55,6 +55,7 @@
 - Museum Crafter confirms every Bazaar purchase only once. If no answer comes within 15 seconds, it checks whether the materials arrived and otherwise stops
 - Auto Donate no longer gets stuck when you're wearing part of a set it crafted. It donates the rest and tells you what to take off
 - Simon Says: shows the right buttons after the quick start skip and when you arrive late, and stays hidden for a round it couldn't fully see
+- Auto Experiments: stops waiting for the table after a minute, and no longer clicks in other menus called Rewards
 
 ## 1.0.4
 

@@ -51,7 +51,7 @@ object AutoExperimentsModule : Module {
     private const val PREFIX: String = "Auto Experiments: ";
     private const val TABLE: String = "Experimentation Table";
     private const val OVER: String = "Experiment Over";
-    private const val REWARDS: String = "Rewards";
+    private const val REWARDS: String = " Rewards";
     private const val TIMEOUT: Long = 5000L;
     private const val SETTLE: Long = 400L;
     private const val OVER_WAIT: Long = 1500L;
@@ -72,6 +72,7 @@ object AutoExperimentsModule : Module {
     private const val USE_MILLIS: Long = 5000L;
     private const val TABLE_REACH: Double = 2.5;
     private const val LOOK_WAIT: Long = 4000L;
+    private const val TABLE_WAIT: Long = 60_000L;
     private const val LOADED_WAIT: Long = 300L;
     private const val STAKES: String = "Stakes";
     private const val TIER_WEIGHT: Int = 1000;
@@ -299,6 +300,11 @@ object AutoExperimentsModule : Module {
             Move(Step.CHOOSE_GAME);
             return;
         }
+        if (Now - StepSince > TABLE_WAIT) {
+            Log("gave up waiting for the table");
+            Stop(null);
+            return;
+        }
         if (ClickOver(Now) || Game.gui.screen() != null) return;
         if (Now - StepSince < REOPEN_WAIT || Now - UsedAt < REOPEN_RETRY) return;
         if (LooksAtTable(Game)) {
@@ -363,7 +369,9 @@ object AutoExperimentsModule : Module {
     }
 
     private fun IsEndScreen(Title: String): Boolean {
-        return Title.startsWith(OVER) || Title.endsWith(REWARDS);
+        return Title.startsWith(OVER, true) || GAMES.any {
+            Game: String -> Title.startsWith(Game) && Title.endsWith(REWARDS);
+        };
     }
 
     private fun OverTarget(Slots: List<Slot>): Int {
