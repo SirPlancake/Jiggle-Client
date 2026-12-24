@@ -69,6 +69,7 @@
 - Quiz no longer paints the right answer red when another answer is part of it, such as Zombie and Zombie Villager
 - Opening the Networth page no longer freezes the game while its item icons load
 - Looking up many players with `/pv` no longer uses more and more memory
+- A mistyped Hypixel API key is now reported as not valid and never ends up in the log
 
 ## 1.0.4
 

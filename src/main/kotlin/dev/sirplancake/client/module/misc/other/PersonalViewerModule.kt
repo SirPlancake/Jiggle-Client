@@ -21,7 +21,7 @@ object PersonalViewerModule : Module {
 
     override fun Settings(): Map<String, List<SettingRow>> {
         val Field: SecretWidget = SecretWidget(Key.Value, KEY_LENGTH, "Paste your key", {
-            Letter: Char -> Letter.isLetterOrDigit() || Letter == '-';
+            Letter: Char -> Letter in 'a'..'z' || Letter in 'A'..'Z' || Letter in '0'..'9' || Letter == '-';
         }) {
             Value: String -> Key.Value = Value;
         };

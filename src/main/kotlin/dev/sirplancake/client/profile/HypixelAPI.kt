@@ -38,6 +38,7 @@ object HypixelAPI {
     private const val RETRY_MILLIS: Long = 5000L;
     private val TIMEOUT: Duration = Duration.ofSeconds(15);
     private val NAME: Regex = Regex("\\w{1,16}");
+    private val KEY: Regex = Regex("[A-Za-z0-9-]+");
     private val HTTP: HttpClient by lazy {
         HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     };
@@ -116,7 +117,7 @@ object HypixelAPI {
             Known: PlayerProfiles -> return Known;
         };
         if (!NAME.matches(Name)) throw ProfileProblem("That isn't a valid player name.");
-        if (PersonalViewerModule.Key.Value.isEmpty()) throw ProfileProblem("Add your Hypixel API key in Miscellaneous > Personal Viewer.");
+        CheckedKey();
         val Result: PlayerProfiles = Fetch(Name);
         CACHE.put(Name.lowercase(), Result);
         return Result;
@@ -142,8 +143,15 @@ object HypixelAPI {
         return FetchWithKey(PROFILES_URL + PlayerID);
     }
 
+    private fun CheckedKey(): String {
+        val Key: String = PersonalViewerModule.Key.Value.trim();
+        if (Key.isEmpty()) throw ProfileProblem("Add your Hypixel API key in Miscellaneous > Personal Viewer.");
+        if (!KEY.matches(Key)) throw ProfileProblem("Your Hypixel API key isn't valid. Paste it again in Miscellaneous > Personal Viewer.");
+        return Key;
+    }
+
     private fun FetchWithKey(Address: String): JsonObject {
-        val Response: HttpResponse<String> = Send(HttpRequest.newBuilder(URI.create(Address)).header(KEY_HEADER, PersonalViewerModule.Key.Value));
+        val Response: HttpResponse<String> = Send(HttpRequest.newBuilder(URI.create(Address)).header(KEY_HEADER, CheckedKey()));
         when (Response.statusCode()) {
             OK -> return Parse(Response);
             FORBIDDEN -> throw ProfileProblem("Hypixel didn't accept your API key.");
@@ -156,7 +164,7 @@ object HypixelAPI {
         return try {
             NameStyle.RankColor(JsonUtil.Branch(FetchWithKey(RANK_URL + PlayerID), "player") ?: JsonObject());
         } catch (Problem: Exception) {
-            JiggleClient.LOGGER.warn("Could not load a rank: {}", Problem.toString());
+            JiggleClient.LOGGER.warn("Could not load a rank: {}", Describe(Problem));
             NameStyle.NO_RANK;
         };
     }
@@ -166,7 +174,7 @@ object HypixelAPI {
         return runCatching {
             JsonUtil.Branch(FetchWithKey(MUSEUM_URL + ProfileID), "members", Source.PlayerID);
         }.onFailure {
-            Problem: Throwable -> JiggleClient.LOGGER.warn("Could not load a museum: {}", Problem.toString());
+            Problem: Throwable -> JiggleClient.LOGGER.warn("Could not load a museum: {}", Describe(Problem));
         };
     }
 
@@ -219,9 +227,13 @@ object HypixelAPI {
         return JsonParser.parseString(Response.body()).asJsonObject;
     }
 
+    private fun Describe(Problem: Throwable): String {
+        return if (Problem is IOException || Problem is ProfileProblem) Problem.toString() else Problem.javaClass.name;
+    }
+
     private fun Explain(Problem: Throwable): String {
         if (Problem is ProfileProblem) return Problem.message ?: "";
-        JiggleClient.LOGGER.warn("Could not load a profile: {}", Problem.toString());
+        JiggleClient.LOGGER.warn("Could not load a profile: {}", Describe(Problem));
         return if (Problem is IOException) "Couldn't reach the API. Check your connection." else "Couldn't read that profile.";
     }
 }
