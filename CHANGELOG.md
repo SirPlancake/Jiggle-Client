@@ -29,6 +29,7 @@
 - Pets holding a Tier Boost show their real level in the profile viewer
 - Auto Experiments: Renewals and Budget now count per day, instead of starting over each time you open the table
 - Museum Crafter counts starred items such as a starred Bone Necklace as the item itself, so it no longer crafts a second one
+- Menu search results can be scrolled and no longer run out of the menu
 
 ## 1.0.4
 

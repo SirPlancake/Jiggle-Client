@@ -1,7 +1,6 @@
 package dev.sirplancake.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.JiggleClient;
 import dev.sirplancake.client.input.JiggleKeys;
@@ -63,7 +62,7 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
     });
     private var Panels: Map<Int, TabPanel> = mapOf();
     private val SearchHighlight: Transition = Transition();
-    private var Shown: List<ModuleRow> = listOf();
+    private val Results: SearchResults = SearchResults();
     private var Page: SettingsPage? = null;
     private var Canvas: Box = Box(0, 0, 0, 0);
     private var Sidebar: Box = Box(0, 0, 0, 0);
@@ -141,16 +140,13 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
         Search.DrawSection(Graphics, Opacity, ARGB.srgbLerp(SearchHighlight.Toward(SearchField.Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND));
         Close.DrawSection(Graphics, Opacity, ARGB.srgbLerp(CloseHover, ThemeUtil.BORDER, ThemeUtil.HOVER_BORDER), ARGB.srgbLerp(CloseHover, ThemeUtil.SURFACE, ThemeUtil.HOVER_SURFACE));
         Main.DrawSection(Graphics, Opacity);
-        val RowCursor: CursorType? = RowAt(MouseX.toDouble(), MouseY.toDouble())?.Cursor(MouseX.toDouble(), MouseY.toDouble());
-        Shown.forEach {
-            Row: ModuleRow -> Row.Draw(Graphics, MouseX, MouseY, Opacity);
-        };
+        Results.Draw(Graphics, Main, MouseX, MouseY, Opacity);
         val Shelf: TabPanel? = Panel();
-        if (Shelf != null) Shelf.Draw(Graphics, Main, MouseX, MouseY, Opacity) else if (Shown.isEmpty()) DrawEmptyText(Graphics);
+        if (Shelf != null) Shelf.Draw(Graphics, Main, MouseX, MouseY, Opacity) else if (Results.IsEmpty()) DrawEmptyText(Graphics);
         DrawIcon(Graphics, SEARCH_ICON, ICON_SIZE, Search.Left + ToGuiPixels(GAP) + ToGuiPixels(ICON_SIZE) / 2.0, Search, ThemeUtil.MUTED_FOREGROUND);
         DrawIcon(Graphics, CLOSE_ICON, CLOSE_SIZE, Close.Left + Close.Width / 2.0, Close, ThemeUtil.FOREGROUND);
         DrawSearchText(Graphics, MouseX, MouseY);
-        if (OverClose || OverEdit || RowCursor != null || Hovered != null) Graphics.requestCursor(CursorTypes.POINTING_HAND);
+        if (OverClose || OverEdit || Hovered != null) Graphics.requestCursor(CursorTypes.POINTING_HAND);
         if (Search.Contains(MouseX.toDouble(), MouseY.toDouble())) Graphics.requestCursor(CursorTypes.IBEAM);
     }
 
@@ -198,7 +194,8 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
             minecraft.gui.setScreen(GUIEditScreen());
             return true;
         }
-        val PressedRow: ModuleRow? = RowAt(Event.x(), Event.y());
+        if (Event.button() == InputConstants.MOUSE_BUTTON_LEFT && Results.Press(Event.x(), Event.y())) return true;
+        val PressedRow: ModuleRow? = Results.RowAt(Event.x(), Event.y());
         if (Event.button() == InputConstants.MOUSE_BUTTON_LEFT && PressedRow != null) {
             PressRow(PressedRow, Event.x(), Event.y());
             return true;
@@ -229,14 +226,15 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
             Open.Drag(Event.x(), Event.y());
             return true;
         }
-        val Shelf: TabPanel = Panel() ?: return super.mouseDragged(Event, DeltaX, DeltaY);
-        Shelf.Drag(Event.x(), Event.y());
+        val Shelf: TabPanel? = Panel();
+        if (Shelf != null) Shelf.Drag(Event.x(), Event.y()) else Results.Drag(Event.y());
         return true;
     }
 
     override fun mouseReleased(Event: MouseButtonEvent): Boolean {
         Panel()?.Release();
         Page?.Release();
+        Results.Release();
         SearchDragging = false;
         return super.mouseReleased(Event);
     }
@@ -247,8 +245,8 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
             Open.Scroll(Vertical);
             return true;
         }
-        val Shelf: TabPanel = Panel() ?: return super.mouseScrolled(MouseX, MouseY, Horizontal, Vertical);
-        Shelf.Scroll(Vertical);
+        val Shelf: TabPanel? = Panel();
+        if (Shelf != null) Shelf.Scroll(Vertical) else Results.Scroll(Vertical);
         return true;
     }
 
@@ -335,15 +333,10 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
 
     private fun ShowRows() {
         val Wanted: String = Query.trim();
-        val Gap: Int = ToGuiPixels(GAP);
-        val Height: Int = ToGuiPixels(SEARCH_HEIGHT);
         Panels = BuildPanels();
-        Shown = if (Wanted.isEmpty()) listOf() else ModuleManager.MODULES.map(::ModuleRow).filter {
+        Results.Show(if (Wanted.isEmpty()) listOf() else ModuleManager.MODULES.map(::ModuleRow).filter {
             Row: ModuleRow -> Row.Matches(Wanted) || Items.getOrNull(Row.Category)?.Name?.contains(Wanted, true) == true;
-        };
-        Shown.forEachIndexed {
-            Index: Int, Row: ModuleRow -> Row.Bounds = Box(Main.Left + Gap, Main.Top + Gap + (Height + Gap / 2) * Index, Main.Width - Gap * 2, Height);
-        };
+        });
     }
 
     private fun PressRow(Row: ModuleRow, PointX: Double, PointY: Double) {
@@ -364,12 +357,6 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
         if (Event.key() == InputConstants.KEY_ESCAPE && Open.CloseOverlay()) return;
         if (JiggleKeys.OPEN_MENU.matches(Event)) onClose();
         if (Event.key() == InputConstants.KEY_ESCAPE) ShowPage(null);
-    }
-
-    private fun RowAt(PointX: Double, PointY: Double): ModuleRow? {
-        return Shown.firstOrNull {
-            Row: ModuleRow -> Row.Bounds.Contains(PointX, PointY);
-        };
     }
 
     private fun DrawEmptyText(Graphics: GuiGraphicsExtractor) {
