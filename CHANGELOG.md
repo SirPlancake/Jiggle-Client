@@ -33,6 +33,7 @@
 - The update reminder no longer appears for an update you've already downloaded
 - Auto Experiments: Superpairs no longer wastes a pick and 5 seconds on every power-up, so it finds more pairs in less time
 - An update that stops halfway is given up after 30 seconds without data, so `/jc update` works again without a restart
+- A leftover update for another Minecraft version is deleted instead of installed
 
 ## 1.0.4
 

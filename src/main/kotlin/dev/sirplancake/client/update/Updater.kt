@@ -38,13 +38,8 @@ object Updater {
     fun Start() {
         try {
             val Installed: Path = Installed() ?: return;
-            val New: Path = Waiting(Installed) ?: return;
-            val Number: Version = Version.parse(ReadVersion(New));
-            if (Number <= Current()) {
-                Files.delete(New);
-                return;
-            }
-            Prepare(Download(New, Number), Installed);
+            val Newest: Download = Leftovers(Installed).mapNotNull(::KeepFitting).maxByOrNull(Download::Number) ?: return;
+            Prepare(Newest, Installed);
         } catch (Problem: Exception) {
             JiggleClient.LOGGER.warn("Could not finish the last update", Problem);
         }
@@ -144,11 +139,22 @@ object Updater {
         }?.toAbsolutePath();
     }
 
-    private fun Waiting(Installed: Path): Path? {
+    private fun KeepFitting(New: Path): Download? {
+        try {
+            val Number: Version = Version.parse(ReadVersion(New));
+            if (Number > Current() && Requirements.Missing(ReadMetadata(New)).isEmpty()) return Download(New, Number);
+        } catch (Problem: Exception) {
+            JiggleClient.LOGGER.warn("Could not read the leftover update {}", New.fileName, Problem);
+        }
+        New.toFile().delete();
+        return null;
+    }
+
+    private fun Leftovers(Installed: Path): List<Path> {
         return Files.list(Installed.parent).use {
             Found: Stream<Path> -> Found.filter {
                 File: Path -> File.fileName.toString().endsWith(STAGED) && FILE_NAME.matches(File.fileName.toString().removeSuffix(STAGED));
-            }.findFirst().orElse(null);
+            }.toList();
         };
     }
 
