@@ -19,7 +19,7 @@ class ItemPricer(private val Prices: PriceTable) {
         private const val CAKE: String = "NEW_YEAR_CAKE";
         private const val STARRED: String = "STARRED_";
         private const val EFFICIENCY: String = "efficiency";
-        private const val FREE_EFFICIENCY: Int = 5;
+        private const val BOOK_EFFICIENCY: Int = 5;
         private const val POTATO_LIMIT: Int = 10;
         private const val PET_LEVEL: Int = 100;
         private const val DRAGON_LEVEL: Int = 200;
@@ -29,7 +29,8 @@ class ItemPricer(private val Prices: PriceTable) {
         private const val FUMING_SHARE: Double = 0.6;
         private const val RUNE_SHARE: Double = 0.6;
         private val RUNES: Set<String> = setOf("RUNE", "UNIQUE_RUNE");
-        private val GROWING: Set<String> = setOf("compact", "expertise", "cultivating", "champion", "hecatomb", "toxophilite");
+        private val SELF_LEVELING: Set<String> = setOf("PROMISING_AXE", "PROMISING_SPADE", "DUNGEONBREAKER");
+        private val GROWING: Set<String> = setOf("absorb", "compact", "expertise", "cultivating", "champion", "hecatomb", "toxophilite");
         private val MASTER_STARS: List<String> = listOf("FIRST_MASTER_STAR", "SECOND_MASTER_STAR", "THIRD_MASTER_STAR", "FOURTH_MASTER_STAR", "FIFTH_MASTER_STAR");
         private val JOINED: Regex = Regex("(?<=[a-z])(?=[A-Z])");
         private val GEM_SLOT: Regex = Regex("([A-Z]+)_\\d+");
@@ -73,7 +74,7 @@ class ItemPricer(private val Prices: PriceTable) {
             ItemLook.Stored(Item.Entry, Prices.Data(Item.ID));
         };
         if (Item.ID == PET && PetInfo.isNotEmpty()) return Pet(JsonParser.parseString(PetInfo).asJsonObject, Item.Lore, Look);
-        if (Item.ID == BOOK) return WorthItem(BookName(Item), Item.Count, Item.Lore, Enchants(Item.Extra, 1.0), Look);
+        if (Item.ID == BOOK) return WorthItem(BookName(Item), Item.Count, Item.Lore, Enchants(Item, 1.0), Look);
         val Parts: List<WorthPart> = Base(Item) + Upgrades(Item);
         if (Item.Entry.isEmpty) return Bare(Item.ID, Parts);
         return WorthItem(Item.Name, Item.Count, Item.Lore, Parts, Look);
@@ -170,7 +171,7 @@ class ItemPricer(private val Prices: PriceTable) {
         };
         val Reforge: WorthPart = Part(REFORGES[Extra.getStringOr("modifier", "")] ?: "");
         val AppliedRunes: List<WorthPart> = if (Item.ID in RUNES) listOf() else Runes(Extra, RUNE_SHARE);
-        return Counted + Named + Scrolls + Reforge + AppliedRunes + Potatoes(Extra) + Enchants(Extra, ENCHANT_SHARE) + Stars(Item) + Gems(Extra.getCompoundOrEmpty("gems"));
+        return Counted + Named + Scrolls + Reforge + AppliedRunes + Potatoes(Extra) + Enchants(Item, ENCHANT_SHARE) + Stars(Item) + Gems(Extra.getCompoundOrEmpty("gems"));
     }
 
     private fun Times(Name: String, Count: Int): String {
@@ -184,14 +185,26 @@ class ItemPricer(private val Prices: PriceTable) {
         return listOf(WorthPart(Times("Hot Potato Book", Hot), Prices.Of("HOT_POTATO_BOOK") * Hot), WorthPart(Times("Fuming Potato Book", Fuming), Prices.Of("FUMING_POTATO_BOOK") * Fuming * FUMING_SHARE));
     }
 
-    private fun Enchants(Extra: CompoundTag, Share: Double): List<WorthPart> {
-        val Enchants: CompoundTag = Extra.getCompoundOrEmpty("enchantments");
+    private fun Enchants(Item: SkyBlockItem, Share: Double): List<WorthPart> {
+        val Enchants: CompoundTag = Item.Extra.getCompoundOrEmpty("enchantments");
         return Enchants.keySet().map {
             Name: String ->
             val Level: Int = Enchants.getIntOr(Name, 0);
-            val Value: Double = if (Name == EFFICIENCY && Level > FREE_EFFICIENCY) Prices.Of("SIL_EX") * (Level - FREE_EFFICIENCY) * SILEX_SHARE else Prices.Of("ENCHANTMENT_" + Name.uppercase() + "_" + (if (Name in GROWING) 1 else Level)) * Share;
-            WorthPart(EnchantName(Name, Level), Value);
+            WorthPart(EnchantName(Name, Level), if (Name == EFFICIENCY) Efficiency(Item.ID, Level, Share) else Enchant(Name, Level) * Share);
         };
+    }
+
+    private fun Efficiency(ID: String, Level: Int, Share: Double): Double {
+        val Included: Int = Prices.Data(ID)?.let {
+            Found: JsonObject -> JsonUtil.Whole(Found, "enchantments", EFFICIENCY);
+        } ?: 0;
+        if (ID in SELF_LEVELING || Level <= Included) return 0.0;
+        if (Level <= BOOK_EFFICIENCY) return Enchant(EFFICIENCY, Level) * Share;
+        return Prices.Of("SIL_EX") * (Level - maxOf(BOOK_EFFICIENCY, Included)) * SILEX_SHARE;
+    }
+
+    private fun Enchant(Name: String, Level: Int): Double {
+        return Prices.Of("ENCHANTMENT_" + Name.uppercase() + "_" + (if (Name in GROWING) 1 else Level));
     }
 
     private fun EnchantName(Name: String, Level: Int): String {

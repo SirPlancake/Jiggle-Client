@@ -20,6 +20,7 @@
 - Museum Crafter keeps count of the materials it has used, so it no longer buys materials for items it can't finish
 - Terminal Solver: "What starts with" shows items that always glint, such as Nether Stars and Enchanted Books, until you click them
 - Terminal Solver: "Click in order!" always starts at the first number, also when the game reuses an earlier window number
+- Networth no longer counts Efficiency that a tool comes with, such as on a Stonk or a Promising Shovel, and now counts Absorb
 
 ## 1.0.4
 
