@@ -18,11 +18,28 @@ class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val D
     val Blocked: MutableSet<String> = linkedSetOf();
     val Made: MutableSet<String> = linkedSetOf();
     val Gifts: MutableSet<String> = linkedSetOf();
+    val Parts: MutableList<String> = mutableListOf();
+    private val Consumed: MutableSet<String> = linkedSetOf();
     val Locked: MutableSet<String> = linkedSetOf();
     var Spent: Double = 0.0;
 
     fun Plan(): MuseumPlan {
-        return MuseumPlanner(Book, Prices, Owned, Stock, Blocked, Priority, Ready).Plan(Donated + Made, Target, Limit - Spent);
+        val Kept: Set<String> = Owned - Consumed - Parts.filter(::IsUsable).toSet();
+        return MuseumPlanner(Book, Prices, Kept, Stock, Blocked, Priority, Ready).Plan(Donated + Made, Target, Limit - Spent);
+    }
+
+    private fun IsUsable(ID: String): Boolean {
+        val Own: Int = Parts.count(ID::equals);
+        return ID in Ready && (Stock[ID] ?: 0) in 1..Own;
+    }
+
+    fun AddParts(IDs: List<String>, Held: Map<String, Int>) {
+        for (ID: String in IDs) {
+            val Count: Int = maxOf(Stock[ID] ?: 0, Held[ID] ?: 0);
+            if (Count == 0) continue;
+            Stock[ID] = Count;
+            Parts.add(ID);
+        }
     }
 
     fun Change(ID: String, Count: Int) {
@@ -32,9 +49,26 @@ class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val D
     fun Crafted(ID: String, Reserved: Boolean) {
         val Recipe: MuseumRecipe = Book.Recipe(ID) ?: return;
         Recipe.Parts.forEach {
-            (Part: String, Count: Int) -> Change(Part, -Count);
+            (Part: String, Count: Int) ->
+            Change(Part, -Count);
+            if (UsePart(Part, Count) && Stock[Part] == 0) {
+                Consumed.add(Part);
+                Ready.remove(Part);
+            }
         };
-        if (!Reserved) Change(ID, Recipe.Makes);
+        if (Reserved) return;
+        Change(ID, Recipe.Makes);
+        if (ID !in Prices && !Book.IsMaterial(ID)) repeat(Recipe.Makes) {
+            _: Int -> Parts.add(ID);
+        };
+    }
+
+    private fun UsePart(ID: String, Count: Int): Boolean {
+        val Known: Boolean = ID in Parts;
+        repeat(Count) {
+            _: Int -> Parts.remove(ID);
+        };
+        return Known;
     }
 }
 
@@ -389,6 +423,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         Finished++;
         Bought.clear();
         Session.Crafted(Steps[Index].first, IsPiece(Steps[Index].first));
+        OnMade(Steps[Index].first);
         if (Finished < Steps[Index].second) return Reopen();
         StepDone();
     }

@@ -64,7 +64,13 @@ class MuseumPlanner(private val Book: MuseumBook, private val Prices: Map<String
             Covered.addAll(Book.Chain(Next));
         }
         val Final: List<MuseumGoal> = Trim(Goals, Donated, Target);
-        return MuseumPlan(Final, Start, Total(Final, Donated), Target, Final.sumOf(MuseumGoal::Cost), Kept.map(Book::Name));
+        val Needed: Set<String> = Final.flatMap {
+            Goal: MuseumGoal -> Goal.Used.keys;
+        }.toSet();
+        val Unused: List<String> = Kept.filter {
+            ID: String -> Book.Pieces(ID).none(Needed::contains);
+        };
+        return MuseumPlan(Final, Start, Total(Final, Donated), Target, Final.sumOf(MuseumGoal::Cost), Unused.map(Book::Name));
     }
 
     private fun Rank(Goal: MuseumGoal, Gained: Int): Double {

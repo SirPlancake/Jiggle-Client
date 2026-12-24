@@ -70,7 +70,8 @@ object MuseumCrafterModule : Module {
     private val AutoDonate: BooleanSetting = BooleanSetting("auto_donate", false);
     private val Crafted: StringSetting = StringSetting("crafted", "");
     private val Donatable: StringSetting = StringSetting("donatable", "");
-    override val Stored: List<Setting<*>> = listOf(Milestone, Limit, Priority, ClickDelay, AutoDonate, Crafted, Donatable);
+    private val Unfinished: StringSetting = StringSetting("unfinished", "");
+    override val Stored: List<Setting<*>> = listOf(Milestone, Limit, Priority, ClickDelay, AutoDonate, Crafted, Donatable, Unfinished);
 
     private var Runner: MuseumRunner? = null;
     private val HeardDonated: MutableMap<String, Long> = linkedMapOf();
@@ -155,6 +156,7 @@ object MuseumCrafterModule : Module {
         if (Runner != null || Loading) return ChatUtil.Send("Stop Museum Crafter first.");
         Crafted.Value = "";
         Donatable.Value = "";
+        Unfinished.Value = "";
         HeardCrafted.clear();
         Locked.clear();
         ChatUtil.Send("Forgot which items were crafted. Anything you haven't donated or don't have can be crafted again.");
@@ -195,6 +197,7 @@ object MuseumCrafterModule : Module {
         val Coins: Double = Limit.Value * MILLION;
         val Made: List<String> = Entries(Crafted);
         val Gifts: List<String> = Entries(Donatable);
+        val Parts: List<String> = Entries(Unfinished);
         val Profile: String = Playing;
         val Donations: Set<String> = Recent(HeardDonated);
         val Crafts: Set<String> = Recent(HeardCrafted);
@@ -214,6 +217,9 @@ object MuseumCrafterModule : Module {
             Session.Blocked.addAll(Blocked + Closed[Session.ProfileID].orEmpty());
             Remember(Session, Made, Donations, Crafts);
             Session.Gifts.addAll(OnProfile(Gifts, Session.ProfileID) - Session.Donated);
+            Session.AddParts(OnProfile(Parts, Session.ProfileID), Held.groupingBy {
+                Data: CompoundTag -> Data.getStringOr("id", "");
+            }.eachCount());
             Session to Session.Plan();
         }, {
             (Session: MuseumSession, Plan: MuseumPlan) ->
@@ -286,6 +292,7 @@ object MuseumCrafterModule : Module {
     private fun Save(Session: MuseumSession) {
         Store(Crafted, Session.ProfileID, Session.Made);
         Store(Donatable, Session.ProfileID, Session.Gifts);
+        Store(Unfinished, Session.ProfileID, Session.Parts);
     }
 
     private fun Store(Goal: StringSetting, ProfileID: String, IDs: Collection<String>) {
