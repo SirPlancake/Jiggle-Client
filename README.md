@@ -121,6 +121,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Auto Experiments ⚠️ | Plays Chronomatron, Ultrasequencer and Superpairs for you. |
 | Museum Crafter ⚠️ | Buys materials and crafts missing Museum items up to a milestone and coin limit. |
 | Auto Clicker ⚠️ | Clicks at a set speed while you hold use or attack. |
+| Auto Tip ⚠️ | Sends `/tip all` every 15 minutes, which tips everyone with an active booster. |
 | Arrow Tracer | Shows where your arrow will fly and land. |
 | Hide Players | Makes nearby players see-through, or hides them. |
 | Custom Chat | Replaces the chat with a cleaner one you can move and resize, with channel tabs, search, saved history, spam hiding and a right-click menu. |
