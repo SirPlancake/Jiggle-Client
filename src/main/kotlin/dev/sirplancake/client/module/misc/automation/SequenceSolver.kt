@@ -1,6 +1,7 @@
 package dev.sirplancake.client.module.misc.automation;
 
 import dev.sirplancake.client.module.misc.automation.ExperimentSolver.Result;
+import dev.sirplancake.client.util.ChatUtil;
 import java.util.TreeMap;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -16,6 +17,7 @@ class SequenceSolver(private val Mode: Kind) : ExperimentSolver {
         private const val MAX_ROUNDS: Int = 30;
         private const val ROUND_LABEL: String = "Round: ";
         private const val LIT: String = "_terracotta";
+        private const val GLASS: String = "_stained_glass";
         private const val DYE: String = "_dye";
         private val NUMBER: Regex = Regex("\\d+");
     }
@@ -25,18 +27,20 @@ class SequenceSolver(private val Mode: Kind) : ExperimentSolver {
 
     private val Sequence: MutableList<Int> = mutableListOf();
     private val Heard: MutableList<Int> = mutableListOf();
+    private val Colors: MutableMap<Int, String> = mutableMapOf();
     private var Next: Int = 0;
     private var WasTurn: Boolean = false;
     private var Round: Int = 0;
-    private var LastLit: Int = -1;
+    private var LastColor: String = "";
 
     override fun Reset() {
         Sequence.clear();
         Heard.clear();
+        Colors.clear();
         Next = 0;
         WasTurn = false;
         Round = 0;
-        LastLit = -1;
+        LastColor = "";
     }
 
     override fun Tick(CanClick: Boolean): Result {
@@ -44,11 +48,16 @@ class SequenceSolver(private val Mode: Kind) : ExperimentSolver {
         if (Slots.isEmpty()) return Result.WAITING;
         val Turn: Boolean = Phase(Slots) ?: return Result.WAITING;
         if (!Turn) return Memorize(Slots);
-        if (!WasTurn) StartTurn(Slots);
+        if (!WasTurn && !StartTurn(Slots)) return GiveUp();
         WasTurn = true;
         if (!CanClick || Next >= Sequence.size) return Result.WAITING;
         ExperimentMenu.Click(Sequence[Next++]);
         return Result.CLICKED;
+    }
+
+    private fun GiveUp(): Result {
+        ChatUtil.Send("Missed a Chronomatron note, so the game ends here.");
+        return Result.FINISHED;
     }
 
     private fun Memorize(Slots: List<Slot>): Result {
@@ -64,7 +73,7 @@ class SequenceSolver(private val Mode: Kind) : ExperimentSolver {
         if (Mode == Kind.ULTRASEQUENCER) Sequence.clear();
         Heard.clear();
         Next = 0;
-        LastLit = -1;
+        LastColor = "";
         return true;
     }
 
@@ -78,17 +87,41 @@ class SequenceSolver(private val Mode: Kind) : ExperimentSolver {
         return Cap - AutoExperimentsModule.Serums.Value;
     }
 
-    private fun StartTurn(Slots: List<Slot>) {
-        if (Mode != Kind.CHRONOMATRON) return;
+    private fun StartTurn(Slots: List<Slot>): Boolean {
+        if (Mode != Kind.CHRONOMATRON) return true;
         Listen(Slots);
+        if (Heard.isEmpty()) return false;
         val Shown: Int = RoundShown(Slots);
-        val Want: Int = if (Shown > 0) Shown else Heard.size;
-        if (Heard.size >= Want) {
-            Sequence.clear();
-            Sequence.addAll(Heard.takeLast(Want));
-            return;
-        }
-        if (Heard.isNotEmpty() && Sequence.size == Want - 1) Sequence.add(Heard.last());
+        val Want: Int = if (Shown > 0) Shown else maxOf(Heard.size, Sequence.size + 1);
+        if (Sequence.isNotEmpty() && Sequence.size == Want - 1) return AddNote();
+        if (Heard.size < Want) return false;
+        Sequence.clear();
+        Sequence.addAll(Heard.takeLast(Want));
+        return true;
+    }
+
+    private fun AddNote(): Boolean {
+        if (!HeardWhole() && NewNotes() != 1) return false;
+        Sequence.add(Heard.last());
+        return true;
+    }
+
+    private fun HeardWhole(): Boolean {
+        val Whole: List<Int> = Heard.takeLast(Sequence.size + 1);
+        return Whole.size == Sequence.size + 1 && Sequence.indices.all {
+            Index: Int -> SamePad(Whole[Index], Sequence[Index]);
+        };
+    }
+
+    private fun NewNotes(): Int {
+        val Notes: List<Int> = if (SamePad(Heard.first(), Sequence.last())) Heard.drop(1) else Heard;
+        var Matched: Int = 0;
+        for (Known: Int in Sequence) if (Matched < Notes.size && SamePad(Notes[Matched], Known)) Matched++;
+        return Notes.size - Matched;
+    }
+
+    private fun SamePad(First: Int, Second: Int): Boolean {
+        return Colors[First] == Colors[Second];
     }
 
     private fun Phase(Slots: List<Slot>): Boolean? {
@@ -113,8 +146,16 @@ class SequenceSolver(private val Mode: Kind) : ExperimentSolver {
         val Lit: Int = Slots.indexOfFirst {
             Entry: Slot -> IsLit(Entry.item);
         };
-        if (Lit != -1 && LastLit == -1) Heard.add(Lit);
-        LastLit = Lit;
+        val Color: String = if (Lit == -1) "" else ColorOf(Slots[Lit].item);
+        if (Lit != -1 && Color != LastColor) {
+            Heard.add(Lit);
+            Colors[Lit] = Color;
+        }
+        LastColor = Color;
+    }
+
+    private fun ColorOf(Stack: ItemStack): String {
+        return ExperimentMenu.ItemID(Stack).removeSuffix(LIT).removeSuffix(GLASS);
     }
 
     private fun IsLit(Stack: ItemStack): Boolean {
