@@ -135,6 +135,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Market Search | Replaces the Bazaar's and Auction House's search sign with a search that suggests items, keeps your last searches, and can add stars or the highest pet level. |
 | Personal Viewer | Shows a player's SkyBlock profile: skills, slayers, networth, dungeons and everything in their storage. |
 | Lag Detector | Shows when the server stops responding and for how long. |
+| Discord Rich Presence | Shows in Discord that you're playing SkyBlock, where you are and for how long, with your level, purse or held item below. |
 
 ## Commands
 

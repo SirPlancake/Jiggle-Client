@@ -145,8 +145,8 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
 
     private fun LabelScale(Row: SettingRow, Left: Int): Float {
         val Scale: Float = RenderUtil.TextScale();
-        if (!Row.Dangerous) return Scale;
-        val Room: Int = DangerBadge.LeftOf(Row.Control.X) - RenderUtil.ScalePixels(LABEL_MARGIN) - Left;
+        val Edge: Int = if (Row.Dangerous) DangerBadge.LeftOf(Row.Control.X) else Row.Control.X;
+        val Room: Int = Edge - RenderUtil.ScalePixels(LABEL_MARGIN) - Left;
         return Scale * (Room.toFloat() / RenderUtil.TextWidth(Row.Label, Scale)).coerceIn(SMALLEST_LABEL, 1.0f);
     }
 
