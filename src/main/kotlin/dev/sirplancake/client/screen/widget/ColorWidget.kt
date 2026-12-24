@@ -28,6 +28,7 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
         private const val SECTION_GAP: Int = 10;
         private const val PREVIEW_SIZE: Int = 32;
         private const val HEX_DIGITS: Int = 6;
+        private const val HIGHEST_HUE: Float = 0.999f;
         private const val HANDLE_SIZE: Int = 12;
         private const val HUE_HANDLE_WIDTH: Int = 6;
         private const val CHECKER_SIZE: Int = 6;
@@ -153,12 +154,12 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
             return;
         }
         if (Dragging == Part.HUE) {
-            Hue = Across;
+            Hue = minOf(Across, HIGHEST_HUE);
         } else {
             Saturation = Across;
             Brightness = 1.0f - ((MouseY - SquareTop()) / (Size - 1).toFloat()).coerceIn(0.0f, 1.0f);
         }
-        Set(Mth.hsvToRgb(minOf(Hue, 0.999f), Saturation, Brightness) and 0xFFFFFF, Alpha);
+        Set(Mth.hsvToRgb(Hue, Saturation, Brightness) and 0xFFFFFF, Alpha);
     }
 
     override fun MouseReleased() {

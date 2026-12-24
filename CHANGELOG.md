@@ -39,6 +39,7 @@
 - Custom Chat's text size goes from 50 to 200 everywhere, so Edit GUI and the settings page agree
 - Typing a number in Hide Players' Within box now replaces the ∞
 - Clicking the top right corner of a color picker no longer closes the settings page
+- The right end of the color picker's hue bar now shows red instead of yellow
 
 ## 1.0.4
 
