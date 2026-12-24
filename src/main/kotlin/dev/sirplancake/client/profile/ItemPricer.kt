@@ -65,7 +65,7 @@ class ItemPricer(private val Prices: PriceTable) {
             "ridiculous" to "RED_NOSE", "candied" to "CANDY_CORN", "empowered" to "SADAN_BROOCH", "precise" to "OPTICAL_LENS", "spiritual" to "SPIRIT_DECOY", "refined" to "REFINED_AMBER",
             "stellar" to "PETRIFIED_STARFALL", "dirty" to "DIRT_BOTTLE", "coldfused" to "ENTROPY_SUPPRESSOR"
         );
-        private val COLORS: Map<Rarity, String> = mapOf(Rarity.COMMON to "§f", Rarity.UNCOMMON to "§a", Rarity.RARE to "§9", Rarity.EPIC to "§5", Rarity.LEGENDARY to "§6", Rarity.MYTHIC to "§d");
+        private val COLORS: Map<Rarity, String> = mapOf(Rarity.COMMON to "§f", Rarity.UNCOMMON to "§a", Rarity.RARE to "§9", Rarity.EPIC to "§5", Rarity.LEGENDARY to "§6", Rarity.MYTHIC to "§d", Rarity.SPECIAL to "§c", Rarity.VERY_SPECIAL to "§c");
     }
 
     fun Item(Item: SkyBlockItem): WorthItem {
@@ -92,7 +92,7 @@ class ItemPricer(private val Prices: PriceTable) {
         val Tier: Rarity = Rarity.Of(Data?.let {
             Found: JsonObject -> JsonUtil.Text(Found, "tier");
         });
-        return WorthItem(COLORS[Tier] + Name, Count, listOf("", COLORS[Tier] + "§l" + Tier.name), listOf(WorthPart(Name, Prices.Of(ID)))) {
+        return WorthItem(COLORS[Tier] + Name, Count, listOf("", COLORS[Tier] + "§l" + Tier.Title()), listOf(WorthPart(Name, Prices.Of(ID)))) {
             ItemLook.Listed(ID, Data);
         };
     }
@@ -106,7 +106,7 @@ class ItemPricer(private val Prices: PriceTable) {
         val Level: Int = Leveling.Pet(Type, Tier, Experience, Held).Level;
         val Parts: List<WorthPart> = listOf(WorthPart("Level " + Level + " Pet", PetBase(Type, Tier, Experience)), Part(Held), WorthPart(SkinName(Skin), Prices.Of(Skin)));
         val HeldLine: List<String> = if (Held.isEmpty()) listOf() else listOf("", "§6Held Item: §f" + Prices.Name(Held));
-        val Details: List<String> = listOf("", "§7Experience: §e" + NumberUtil.Short(Experience)) + HeldLine + listOf("", COLORS[Tier] + "§l" + Tier.name + " PET");
+        val Details: List<String> = listOf("", "§7Experience: §e" + NumberUtil.Short(Experience)) + HeldLine + listOf("", COLORS[Tier] + "§l" + Tier.Title() + " PET");
         return WorthItem("§7[Lvl " + Level + "] " + COLORS[Tier] + JsonUtil.Pretty(Type), 1, Lore ?: Details, Parts, Look ?: {
             ItemLook.Pet(Type, Prices.Data(Skin));
         });

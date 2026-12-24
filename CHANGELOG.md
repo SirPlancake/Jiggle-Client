@@ -77,6 +77,7 @@
 - Modules that react to chat, such as Terminal Waypoints, Powder Chest ESP and Quiz, now also work when another mod hides the line, for example with SkyHanni's chat filters
 - Creeper Beams now finds the pairs it left out, including the lantern under the creeper
 - Ice Fill now draws every board's path when part of the room loads late
+- Phoenix and Gold Golem pets show their real rarity, level and value in the profile viewer instead of a worthless Common pet
 
 ## 1.0.4
 
