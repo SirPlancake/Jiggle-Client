@@ -38,7 +38,7 @@ class SettingsPage(private val Title: String = "", Sections: Map<String, List<Se
     private var PointerY: Double = 0.0;
 
     fun OverClose(PointX: Double, PointY: Double): Boolean {
-        return Close.Contains(PointX, PointY);
+        return Overlaid() == null && Close.Contains(PointX, PointY);
     }
 
     fun Press(PointX: Double, PointY: Double) {
