@@ -42,9 +42,13 @@ object ArrowAlignModule : Module {
     private val TextColor: IntSetting = IntSetting("text_color", 0xFF00FF50.toInt());
     override val Stored: List<Setting<*>> = listOf(TextColor);
 
-    private class Board(val Start: BlockPos, val End: BlockPos, val Arrows: Set<BlockPos>, val Right: Direction) {
+    private class Board(val Starts: Set<BlockPos>, val Ends: Set<BlockPos>, val Arrows: Set<BlockPos>, val Right: Direction) {
         fun Matches(Other: Board): Boolean {
-            return Start == Other.Start && End == Other.End && Arrows == Other.Arrows;
+            return Starts == Other.Starts && Ends == Other.Ends && Arrows == Other.Arrows;
+        }
+
+        fun Around(Spot: BlockPos): List<BlockPos> {
+            return listOf(Spot.above(), Spot.below(), Spot.relative(Right), Spot.relative(Right.opposite));
         }
     }
 
@@ -52,7 +56,7 @@ object ArrowAlignModule : Module {
 
     private var Labels: List<Label> = listOf();
     private var Solved: Board? = null;
-    private var Route: List<BlockPos> = listOf();
+    private var Route: Map<BlockPos, BlockPos> = mapOf();
 
     override fun Register() {
         ClientTickEvents.END_CLIENT_TICK.register {
@@ -78,22 +82,20 @@ object ArrowAlignModule : Module {
             (_: BlockPos, Frame: ItemFrame) -> BuiltInRegistries.ITEM.getKey(Frame.item.item).path;
         };
         val Facing: Direction = Frames.values.firstOrNull()?.direction ?: return listOf();
-        val Current: Board = Board(Only(Kinds, START) ?: return listOf(), Only(Kinds, END) ?: return listOf(), Kinds.filterValues {
-            Kind: String -> Kind == ARROW;
-        }.keys, Facing.counterClockWise);
+        val Current: Board = Board(All(Kinds, START), All(Kinds, END), All(Kinds, ARROW), Facing.counterClockWise);
         if (Solved?.Matches(Current) != true) {
             Solved = Current;
             Route = Solve(Current);
         }
-        return Route.zipWithNext().drop(1).mapNotNull {
+        return Route.mapNotNull {
             (Spot: BlockPos, Next: BlockPos) -> LabelOf(Frames[Spot] ?: return@mapNotNull null, Spot, Next, Facing);
         };
     }
 
-    private fun Only(Kinds: Map<BlockPos, String>, Wanted: String): BlockPos? {
-        return Kinds.entries.firstOrNull {
-            Entry: Map.Entry<BlockPos, String> -> Entry.value == Wanted;
-        }?.key;
+    private fun All(Kinds: Map<BlockPos, String>, Wanted: String): Set<BlockPos> {
+        return Kinds.filterValues {
+            Kind: String -> Kind == Wanted;
+        }.keys;
     }
 
     private fun LabelOf(Frame: ItemFrame, Spot: BlockPos, Next: BlockPos, Facing: Direction): Label? {
@@ -108,24 +110,34 @@ object ArrowAlignModule : Module {
         return Label(Vec3.atCenterOf(Spot).add(Facing.stepX * TEXT_OUT, 0.0, Facing.stepZ * TEXT_OUT), Clicks);
     }
 
-    private fun Solve(Target: Board): List<BlockPos> {
-        var Best: List<BlockPos> = listOf();
-        val Current: MutableList<BlockPos> = mutableListOf(Target.Start);
-
-        fun Walk() {
-            if (Best.size == Target.Arrows.size + 2) return;
-            val Here: BlockPos = Current.last();
-            for (Next: BlockPos in listOf(Here.above(), Here.below(), Here.relative(Target.Right), Here.relative(Target.Right.opposite))) {
-                if (Next == Target.End && Current.size + 1 > Best.size) Best = Current + Next;
-                if (Next !in Target.Arrows || Next in Current) continue;
-                Current.add(Next);
-                Walk();
-                Current.removeLast();
+    private fun Solve(Target: Board): Map<BlockPos, BlockPos> {
+        val Steps: Map<BlockPos, Int> = StepsToEnd(Target);
+        val Found: MutableMap<BlockPos, BlockPos> = mutableMapOf();
+        for (First: BlockPos in Target.Starts.flatMap(Target::Around)) {
+            var Here: BlockPos = First;
+            while (Here in Target.Arrows && Here in Steps && Here !in Found) {
+                val Next: BlockPos = Target.Around(Here).minByOrNull {
+                    Spot: BlockPos -> Steps[Spot] ?: Int.MAX_VALUE;
+                } ?: break;
+                Found[Here] = Next;
+                Here = Next;
             }
         }
+        return Found;
+    }
 
-        Walk();
-        return Best;
+    private fun StepsToEnd(Target: Board): Map<BlockPos, Int> {
+        val Steps: MutableMap<BlockPos, Int> = mutableMapOf();
+        var Edge: Set<BlockPos> = Target.Ends;
+        var Distance: Int = 0;
+        while (Edge.isNotEmpty()) {
+            for (Spot: BlockPos in Edge) Steps[Spot] = Distance;
+            Distance++;
+            Edge = Edge.flatMap(Target::Around).filter {
+                Spot: BlockPos -> Spot in Target.Arrows && Spot !in Steps;
+            }.toSet();
+        }
+        return Steps;
     }
 
     private fun Render(Context: WorldContext) {
