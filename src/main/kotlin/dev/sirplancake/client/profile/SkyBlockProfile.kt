@@ -12,7 +12,12 @@ class SlayerStat(val ID: String, val Name: String, val Experience: Double, val P
 
 class PetStat(val Name: String, val Tier: Rarity, val Experience: Double, val Progress: LevelProgress, val Active: Boolean, val HeldItem: String?);
 
-class DungeonStats(val Experience: Double, val Progress: LevelProgress, val Secrets: Int, val Runs: Int, val Classes: List<ClassStat>, val Floors: List<FloorStat>, val MasterFloors: List<FloorStat>);
+class DungeonStats(val Experience: Double, val Progress: LevelProgress, val Secrets: Int, val Runs: Int, val Classes: List<ClassStat>, val Floors: List<FloorStat>, val MasterFloors: List<FloorStat>) {
+    val SecretsPerRun: Double = if (Runs == 0) 0.0 else Secrets.toDouble() / Runs;
+    val ClassAverage: Double = Classes.map {
+        Entry: ClassStat -> minOf(Entry.Progress.Exact(), Leveling.CATACOMBS_CAP.toDouble());
+    }.average();
+}
 
 class SkyBlockProfile(
     val Name: String,

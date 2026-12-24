@@ -80,8 +80,8 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         return Shown.take(Kept).trimEnd() + ELLIPSIS;
     }
 
-    fun Card(X: Int, Y: Int, CardWidth: Int, Height: Int) {
-        RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + CardWidth), RealY(Y + Height), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(ThemeUtil.BORDER, Opacity), RenderUtil.WithAlpha(ThemeUtil.CARD, Opacity));
+    fun Card(X: Int, Y: Int, CardWidth: Int, Height: Int, Border: Int = ThemeUtil.BORDER) {
+        RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + CardWidth), RealY(Y + Height), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(ThemeUtil.CARD, Opacity));
     }
 
     fun Fill(X: Int, Y: Int, FillWidth: Int, Height: Int, Radius: Int, Color: Int) {

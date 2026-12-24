@@ -48,7 +48,7 @@ class ProfileScreen(Name: String) : JiggleScreen(Component.literal("Profile View
             Figure.Head;
         }, OverviewPage::Draw),
         Tab("Networth", "Networth", NetworthPage::Draw),
-        Tab("Dungeons", "catacombs", ComingSoonPage::Draw),
+        Tab("Dungeons", "catacombs", DungeonsPage::Draw),
         Tab("Slayers", "Slayers", ComingSoonPage::Draw),
         Tab("Pets", "Pets", ComingSoonPage::Draw)
     );

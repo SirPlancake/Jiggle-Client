@@ -1,7 +1,8 @@
 package dev.sirplancake.client.profile;
 
 object Leveling {
-    private const val CATACOMBS_CAP: Int = 50;
+    const val CATACOMBS_CAP: Int = 50;
+    private const val CATACOMBS_STEP: Double = 200_000_000.0;
     private const val SKYBLOCK_STEP: Double = 100.0;
     private const val PET_CAP: Int = 100;
     private const val DRAGON_CAP: Int = 200;
@@ -35,7 +36,9 @@ object Leveling {
     }
 
     fun Catacombs(Experience: Double): LevelProgress {
-        return FromTotals(Experience, CATACOMBS, CATACOMBS_CAP);
+        val Beyond: Double = Experience - CATACOMBS.last();
+        if (Beyond < 0.0) return FromTotals(Experience, CATACOMBS, CATACOMBS_CAP);
+        return LevelProgress(CATACOMBS_CAP + (Beyond / CATACOMBS_STEP).toInt(), Beyond % CATACOMBS_STEP, CATACOMBS_STEP, true);
     }
 
     fun SkyBlock(Experience: Double): LevelProgress {
