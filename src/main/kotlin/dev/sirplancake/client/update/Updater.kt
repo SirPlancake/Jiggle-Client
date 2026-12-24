@@ -11,6 +11,7 @@ import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.metadata.ModOrigin;
 import net.minecraft.client.Minecraft;
 import java.io.IOException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -53,7 +54,7 @@ object Updater {
                 Update();
             } catch (Problem: Exception) {
                 JiggleClient.LOGGER.warn("Could not update", Problem);
-                "Couldn't update: " + (Problem.message ?: "unknown problem") + ".";
+                Explain(Problem);
             } finally {
                 Busy.set(false);
             };
@@ -75,7 +76,7 @@ object Updater {
         val Ready: Download? = Waiting;
         if (Ready != null && Number <= Ready.Number) return "v" + Ready.Number.friendlyString + " is already downloaded and installs when you close your game.";
         if (Number <= Current()) return "You're up to date. The latest release is v" + Found.Version + ".";
-        if (!FILE_NAME.matches(Found.File)) throw IOException("the file name " + Found.File + " isn't right");
+        if (!FILE_NAME.matches(Found.File)) throw UpdateProblem("the file name " + Found.File + " isn't right");
         val New: Path = Installed.resolveSibling(Found.File + STAGED);
         val Missing: List<String> = try {
             ReleaseSource.Download(Found, New);
@@ -93,6 +94,15 @@ object Updater {
         return "Downloaded v" + Found.Version + ", restart your game to complete.";
     }
 
+    private fun Explain(Problem: Exception): String {
+        return when (Problem) {
+            is UpdateProblem -> "Couldn't update: " + Problem.message + ".";
+            is FileSystemException -> "Couldn't save the update in your mods folder.";
+            is IOException -> "Couldn't reach GitHub. Check your connection.";
+            else -> "Couldn't read GitHub's answer. Try again later.";
+        };
+    }
+
     private fun Prepare(Next: Download, Installed: Path) {
         val Last: Download? = Waiting;
         val CancelLast: (() -> Unit)? = CancelSwap;
@@ -104,21 +114,21 @@ object Updater {
 
     private fun Check(New: Path, Found: Release) {
         val Hash: String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(New)));
-        if (!Found.Hash.equals(Hash, true)) throw IOException("the download is damaged");
+        if (!Found.Hash.equals(Hash, true)) throw UpdateProblem("the download is damaged");
         val Inside: String = ReadVersion(New);
-        if (Version.parse(Inside).compareTo(Version.parse(Found.Version)) != 0) throw IOException("release v" + Found.Version + " contains v" + Inside);
+        if (Version.parse(Inside).compareTo(Version.parse(Found.Version)) != 0) throw UpdateProblem("release v" + Found.Version + " contains v" + Inside);
     }
 
     private fun ReadVersion(Jar: Path): String {
-        return JsonUtil.Text(ReadMetadata(Jar), "version") ?: throw IOException("the download has no version");
+        return JsonUtil.Text(ReadMetadata(Jar), "version") ?: throw UpdateProblem("the download has no version");
     }
 
     private fun ReadMetadata(Jar: Path): JsonObject {
         ZipFile(Jar.toFile()).use {
             Archive: ZipFile ->
-            val Entry: ZipEntry = Archive.getEntry(METADATA) ?: throw IOException("the download isn't a mod");
+            val Entry: ZipEntry = Archive.getEntry(METADATA) ?: throw UpdateProblem("the download isn't a mod");
             val Data: JsonObject = JsonParser.parseString(Archive.getInputStream(Entry).readBytes().decodeToString()).asJsonObject;
-            if (JsonUtil.Text(Data, "id") != JiggleClient.MOD_ID) throw IOException("the download isn't Jiggle Client");
+            if (JsonUtil.Text(Data, "id") != JiggleClient.MOD_ID) throw UpdateProblem("the download isn't Jiggle Client");
             return Data;
         }
     }
