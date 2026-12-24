@@ -39,6 +39,8 @@ object AutoLoadoutModule : Module {
     private const val LEFT_BUTTON: Int = 0;
     private const val CLOSE_WAIT: Long = 600L;
     private const val TIMEOUT: Long = 4000L;
+    private const val RETRY_WAIT: Long = 1000L;
+    private const val MAX_TRIES: Int = 3;
     private const val GRID_MIN: Double = -200.0;
     private const val GRID_MARGIN: Double = 4.0;
     private const val GRID_MAX: Double = -8.0;
@@ -69,6 +71,7 @@ object AutoLoadoutModule : Module {
     private var AskedAt: Long = 0L;
     private var DueAt: Long = 0L;
     private var Sent: Boolean = false;
+    private var Tries: Int = 0;
     private var OpenedAt: Long = 0L;
     private var ClickedAt: Long = 0L;
     private var BossDone: Boolean = false;
@@ -155,6 +158,7 @@ object AutoLoadoutModule : Module {
         }
         if (Boss && !BossDone) {
             BossDone = true;
+            Pending = "";
             if (OnBoss.Value) Request(BossLoadout.Value);
         }
         if (Pending.isNotEmpty()) Work(Now);
@@ -176,17 +180,37 @@ object AutoLoadoutModule : Module {
         Pending = Loadout.trim();
         DueAt = System.currentTimeMillis() + TriggerDelay.Value;
         Sent = false;
+        Tries = 0;
         OpenedAt = 0L;
         ClickedAt = 0L;
     }
 
+    private fun Open(Now: Long) {
+        val MenuOpen: Boolean = IsMenuOpen();
+        if (Now < DueAt || (ExperimentMenu.Screen() != null && !MenuOpen)) return;
+        if (!MenuOpen) Minecraft.getInstance().player?.connection?.sendCommand(COMMAND);
+        AskedAt = Now;
+        Sent = true;
+        Tries++;
+    }
+
+    private fun Retry(Now: Long) {
+        if (Tries >= MAX_TRIES) {
+            Fail("Loadout menu didn't open.");
+            return;
+        }
+        Sent = false;
+        OpenedAt = 0L;
+        DueAt = Now + RETRY_WAIT;
+    }
+
+    private fun IsMenuOpen(): Boolean {
+        return ExperimentMenu.Title().lowercase().contains(MENU);
+    }
+
     private fun Work(Now: Long) {
         if (!Sent) {
-            if (Now < DueAt) return;
-            val Player: LocalPlayer = Minecraft.getInstance().player ?: return;
-            Player.connection.sendCommand(COMMAND);
-            AskedAt = Now;
-            Sent = true;
+            Open(Now);
             return;
         }
         if (ClickedAt != 0L) {
@@ -194,10 +218,10 @@ object AutoLoadoutModule : Module {
             return;
         }
         if (Now - AskedAt > TIMEOUT) {
-            Fail("Loadout menu didn't open.");
+            Retry(Now);
             return;
         }
-        if (!ExperimentMenu.Title().lowercase().contains(MENU) || !Loaded()) return;
+        if (!IsMenuOpen() || !Loaded()) return;
         if (OpenedAt == 0L) OpenedAt = Now;
         if (Now - OpenedAt < ClickDelay.Value) return;
         Pick(Now);
@@ -263,6 +287,6 @@ object AutoLoadoutModule : Module {
 
     private fun Finish() {
         Pending = "";
-        if (CloseMenu.Value && ExperimentMenu.Title().lowercase().contains(MENU)) ExperimentMenu.Close();
+        if (CloseMenu.Value && IsMenuOpen()) ExperimentMenu.Close();
     }
 }
