@@ -28,6 +28,7 @@
 - Water Board no longer crashes when a lever is flipped right before it reads the board again
 - Pets holding a Tier Boost show their real level in the profile viewer
 - Auto Experiments: Renewals and Budget now count per day, instead of starting over each time you open the table
+- Museum Crafter counts starred items such as a starred Bone Necklace as the item itself, so it no longer crafts a second one
 
 ## 1.0.4
 

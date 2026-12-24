@@ -3,6 +3,7 @@ package dev.sirplancake.client.module.misc.automation;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.JsonUtil;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,6 +41,14 @@ class MuseumBook(private val Root: Path) {
     private val Lower: Map<String, String> = JsonUtil.Branch(Constants, "children")?.entrySet()?.associate {
         Entry: Map.Entry<String, JsonElement> -> Entry.key to Entry.value.asString;
     } ?: mapOf();
+
+    private val Variants: Map<String, String> = JsonUtil.Branch(Constants, "mapped_ids")?.entrySet()?.associate {
+        Entry: Map.Entry<String, JsonElement> -> Entry.key to Entry.value.asString;
+    } ?: mapOf();
+
+    fun Base(ID: String): String {
+        return Variants[ID] ?: ID;
+    }
 
     fun Craftable(): List<String> {
         return Experience.keys.filter {
@@ -92,7 +101,7 @@ class MuseumBook(private val Root: Path) {
     }
 
     fun Matches(ID: String, Shown: String): Boolean {
-        if (!Sets.has(ID)) return ItemName(ID) == Shown.trim();
+        if (!Sets.has(ID)) return HypixelUtil.Clean(ItemName(ID)) == HypixelUtil.Clean(Shown);
         return JsonUtil.Pretty(ID).replace(SET_WORDS, "").equals(Shown.trim().replace(SET_WORDS, ""), true);
     }
 

@@ -217,11 +217,11 @@ object MuseumCrafterModule : Module {
         JsonUtil.Branch(Source.Member, "inventory", "sacks_counts")?.entrySet()?.forEach {
             Entry: Map.Entry<String, JsonElement> -> Stock.merge(Entry.key, Entry.value.asInt, Int::plus);
         };
-        val Donated: Set<String> = JsonUtil.Branch(Museum, "items")?.keySet()?.toSet() ?: setOf();
+        val Donated: Set<String> = JsonUtil.Branch(Museum, "items")?.keySet()?.map(Book::Base)?.toSet() ?: setOf();
         val Copies: Map<String, List<CompoundTag>> = (Carried.map(SkyBlockItem::Extra) + Held).groupBy {
             Data: CompoundTag -> Data.getStringOr("id", "");
         };
-        val Owned: Set<String> = Copies.keys;
+        val Owned: Set<String> = Copies.keys + Copies.keys.map(Book::Base);
         val Plain: Set<String> = Copies.filterValues {
             Found: List<CompoundTag> -> Found.none(::IsUpgraded);
         }.keys;
