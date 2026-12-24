@@ -49,6 +49,7 @@
 - Auto Donate only gives away items Museum Crafter made on the profile you're playing, and never ones with an upgrade such as etherwarp or ability scrolls
 - With Roughly Enough Items installed, terminals and the Leap Menu no longer flood the log, and its item list can't take your clicks there
 - Auto Experiments: Chronomatron gets the last note right after a lag spike, and stops instead of guessing when it missed one
+- Leap Menu now shows which room your teammates are in even when Dungeon Map is off
 
 ## 1.0.4
 

@@ -42,6 +42,7 @@ object DungeonMap {
     private var Asked: Int? = null;
     private var StandingIn: RoomInfo? = null;
     private var EnteredAt: Long = 0L;
+    private var Shown: Boolean = false;
 
     fun Register() {
         ClientTickEvents.END_CLIENT_TICK.register {
@@ -54,7 +55,7 @@ object DungeonMap {
 
     @JvmStatic
     fun ViewDistance(Chosen: Int): Int {
-        if (!DungeonMapModule.Enabled || !DungeonMapModule.FullMap.Value) return Chosen;
+        if (!ShowsAll()) return Chosen;
         val Elsewhere: Boolean = Minecraft.getInstance().connection != null && !HypixelUtil.IsHypixel();
         return if (Elsewhere) Chosen else maxOf(Chosen, FAR_CHUNKS);
     }
@@ -79,6 +80,10 @@ object DungeonMap {
         };
     }
 
+    private fun ShowsAll(): Boolean {
+        return DungeonMapModule.Enabled && DungeonMapModule.FullMap.Value;
+    }
+
     private fun Tick(Game: Minecraft) {
         val World: ClientLevel? = Game.level;
         if (World !== LastLevel) {
@@ -88,7 +93,6 @@ object DungeonMap {
         }
         if (World == null || Ticks++ % UPDATE_TICKS != 0) return;
         AskForChunks(Game);
-        if (!DungeonMapModule.Enabled) return;
         if (!Dungeon.IsDungeon() || DungeonScore.InBoss) return;
         Update(Game, World);
     }
@@ -104,6 +108,8 @@ object DungeonMap {
     private fun Update(Game: Minecraft, World: ClientLevel) {
         val Markers: List<PaperMap.Marker>? = Paper.Read(Game, World);
         if (Markers != null) ReadPaper();
+        if (Shown && !DungeonMapModule.Enabled) ForgetUnseen();
+        Shown = DungeonMapModule.Enabled;
         Scan(World);
         Picture = Build();
         FollowPlayer(Game);
@@ -119,7 +125,7 @@ object DungeonMap {
     }
 
     private fun Scan(World: ClientLevel) {
-        val Full: Boolean = DungeonMapModule.FullMap.Value;
+        val Full: Boolean = ShowsAll();
         for (Cell: Int in 0 until CELLS) if (Infos[Cell] == null && (Full || IsSeen(Cell))) Infos[Cell] = WorldScan.FindRoom(World, Cell);
         for (Cell: Int in 0 until CELLS) if (Full && Infos[Cell] == null && !Solid[Cell]) Solid[Cell] = WorldScan.HasRoom(World, Cell);
         for (Target: Door in Doors) if (Full && !Target.Merged && MissingRoom(Target)) Target.Merged = WorldScan.IsMerged(World, Target);
@@ -127,6 +133,14 @@ object DungeonMap {
             if (SameKnownRoom(Target) || Target.Merged || (!Full && !Target.OnMap)) continue;
             WorldScan.ScanDoor(World, Target, IsEntrance(Target.First) || IsEntrance(Target.Second), Infos[Target.First] != null && Infos[Target.Second] != null);
         }
+    }
+
+    private fun ForgetUnseen() {
+        for (Cell: Int in 0 until CELLS) if (!IsSeen(Cell)) Infos[Cell] = null;
+        Solid.fill(false);
+        Doors = Doors.map {
+            Target: Door -> if (Target.OnMap) Target else Door(Target.First, Target.Second);
+        };
     }
 
     private fun ReadPaper() {
