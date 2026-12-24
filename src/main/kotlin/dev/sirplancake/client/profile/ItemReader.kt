@@ -1,5 +1,7 @@
 package dev.sirplancake.client.profile;
 
+import com.google.gson.JsonObject;
+import dev.sirplancake.client.util.JsonUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -12,10 +14,26 @@ object ItemReader {
 
     fun Read(Encoded: String): List<SkyBlockItem> {
         if (Encoded.isEmpty()) return listOf();
-        val Root: CompoundTag = NbtIo.readCompressed(ByteArrayInputStream(Base64.getDecoder().decode(Encoded)), NbtAccounter.create(SIZE_LIMIT));
-        return Root.getListOrEmpty("i").mapNotNull {
+        return Decode(Encoded).getListOrEmpty("i").mapNotNull {
             Entry: Tag -> (Entry as? CompoundTag)?.let(::Item);
         };
+    }
+
+    fun Contents(Holder: JsonObject?): List<SkyBlockItem> {
+        if (Holder == null) return listOf();
+        return Read(JsonUtil.Text(Holder, "data") ?: "");
+    }
+
+    fun Tool(Holder: JsonObject?): SkyBlockItem? {
+        val Encoded: String = JsonUtil.Text(Holder ?: return null, "data") ?: return null;
+        if (Encoded.isEmpty()) return null;
+        val Extra: CompoundTag = Decode(Encoded);
+        val ID: String = Extra.getStringOr("id", "");
+        return if (ID.isEmpty()) null else SkyBlockItem(ID, ID, 1, listOf(), Extra, CompoundTag());
+    }
+
+    private fun Decode(Encoded: String): CompoundTag {
+        return NbtIo.readCompressed(ByteArrayInputStream(Base64.getDecoder().decode(Encoded)), NbtAccounter.create(SIZE_LIMIT));
     }
 
     private fun Item(Entry: CompoundTag): SkyBlockItem? {

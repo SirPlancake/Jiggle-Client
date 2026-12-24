@@ -9,7 +9,6 @@ class NetworthCalculator(private val Prices: PriceTable) {
         private val STORAGES: List<Pair<String, List<String>>> = listOf(
             "Armor" to listOf("inventory", "inv_armor"),
             "Equipment" to listOf("inventory", "equipment_contents"),
-            "Wardrobe" to listOf("inventory", "wardrobe_contents"),
             "Inventory" to listOf("inventory", "inv_contents"),
             "Ender Chest" to listOf("inventory", "ender_chest_contents"),
             "Accessories" to listOf("inventory", "bag_contents", "talisman_bag"),
@@ -19,21 +18,20 @@ class NetworthCalculator(private val Prices: PriceTable) {
         );
 
         fun Carried(Member: JsonObject): List<SkyBlockItem> {
-            return STORAGES.flatMap {
-                (_: String, Path: List<String>) -> Contents(JsonUtil.Branch(Member, *Path.toTypedArray()));
-            } + Backpacks(Member);
+            return Stored(Member).flatMap(Pair<String, List<SkyBlockItem>>::second) + Backpacks(Member);
         }
 
-        private fun Contents(Holder: JsonObject?): List<SkyBlockItem> {
-            if (Holder == null) return listOf();
-            return ItemReader.Read(JsonUtil.Text(Holder, "data") ?: "");
+        private fun Stored(Member: JsonObject): List<Pair<String, List<SkyBlockItem>>> {
+            return STORAGES.map {
+                (Name: String, Path: List<String>) -> Name to ItemReader.Contents(JsonUtil.Branch(Member, *Path.toTypedArray()));
+            } + listOf("Wardrobe" to StoredGear.Sets(Member), "Toolkits" to StoredGear.Tools(Member));
         }
 
         private fun Backpacks(Member: JsonObject): List<SkyBlockItem> {
             val Icons: JsonObject = JsonUtil.Branch(Member, "inventory", "backpack_icons") ?: JsonObject();
             val Filled: JsonObject = JsonUtil.Branch(Member, "inventory", "backpack_contents") ?: JsonObject();
             return (Icons.entrySet() + Filled.entrySet()).flatMap {
-                Entry: Map.Entry<String, JsonElement> -> Contents(Entry.value as? JsonObject);
+                Entry: Map.Entry<String, JsonElement> -> ItemReader.Contents(Entry.value as? JsonObject);
             };
         }
     }
@@ -42,8 +40,8 @@ class NetworthCalculator(private val Prices: PriceTable) {
 
     fun Calculate(Source: WorthSource, Museum: JsonObject?): Networth {
         val Member: JsonObject = Source.Member;
-        val Stored: List<WorthCategory> = STORAGES.map {
-            (Name: String, Path: List<String>) -> Priced(Name, Contents(JsonUtil.Branch(Member, *Path.toTypedArray())));
+        val Stored: List<WorthCategory> = Stored(Member).map {
+            (Name: String, Items: List<SkyBlockItem>) -> Priced(Name, Items);
         };
         val Categories: List<WorthCategory> = listOf(
             WorthCategory("Purse", JsonUtil.Number(Member, "currencies", "coin_purse") ?: 0.0, listOf()),
@@ -109,7 +107,7 @@ class NetworthCalculator(private val Prices: PriceTable) {
         }.filter {
             Entry: JsonObject -> JsonUtil.Find(Entry, "borrowing")?.asBoolean != true;
         }.flatMap {
-            Entry: JsonObject -> Contents(JsonUtil.Branch(Entry, "items"));
+            Entry: JsonObject -> ItemReader.Contents(JsonUtil.Branch(Entry, "items"));
         };
     }
 }

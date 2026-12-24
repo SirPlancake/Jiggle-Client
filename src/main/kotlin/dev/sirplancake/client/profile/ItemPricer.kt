@@ -74,7 +74,16 @@ class ItemPricer(private val Prices: PriceTable) {
         };
         if (Item.ID == PET && PetInfo.isNotEmpty()) return Pet(JsonParser.parseString(PetInfo).asJsonObject, Item.Lore, Look);
         if (Item.ID == BOOK) return WorthItem(BookName(Item), Item.Count, Item.Lore, Enchants(Item.Extra, 1.0), Look);
-        return WorthItem(Item.Name, Item.Count, Item.Lore, Base(Item) + Upgrades(Item), Look);
+        val Parts: List<WorthPart> = Base(Item) + Upgrades(Item);
+        if (Item.Entry.isEmpty) return Bare(Item.ID, Parts);
+        return WorthItem(Item.Name, Item.Count, Item.Lore, Parts, Look);
+    }
+
+    private fun Bare(ID: String, Parts: List<WorthPart>): WorthItem {
+        val Shown: WorthItem = Plain(Prices.Name(ID), ID, 1);
+        return WorthItem(Shown.Name, 1, Shown.Lore, Parts) {
+            ItemLook.Listed(ID, Prices.Data(ID));
+        };
     }
 
     fun Plain(Name: String, ID: String, Count: Int): WorthItem {
