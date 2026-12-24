@@ -47,6 +47,7 @@
 - Terminal Waypoints: no longer skips a section when Hypixel sends the message for its last device twice
 - Necron Spot: Through Walls is now off by default and has a warning badge. A setting you already saved stays as it is
 - Auto Donate only gives away items Museum Crafter made on the profile you're playing, and never ones with an upgrade such as etherwarp or ability scrolls
+- With Roughly Enough Items installed, terminals and the Leap Menu no longer flood the log, and its item list can't take your clicks there
 
 ## 1.0.4
 

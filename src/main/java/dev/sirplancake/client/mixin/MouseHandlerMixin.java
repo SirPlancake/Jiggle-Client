@@ -1,0 +1,33 @@
+package dev.sirplancake.client.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.sirplancake.client.screen.ScreenCover;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(value = MouseHandler.class, priority = 2000)
+public class MouseHandlerMixin {
+    @WrapOperation(method = "onButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"))
+    private boolean OnClick(Screen Open, MouseButtonEvent Event, boolean DoubleClick, Operation<Boolean> Original) {
+        return ScreenCover.Covers(Open) ? Open.mouseClicked(Event, DoubleClick) : Original.call(Open, Event, DoubleClick);
+    }
+
+    @WrapOperation(method = "onButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseReleased(Lnet/minecraft/client/input/MouseButtonEvent;)Z"))
+    private boolean OnRelease(Screen Open, MouseButtonEvent Event, Operation<Boolean> Original) {
+        return ScreenCover.Covers(Open) ? Open.mouseReleased(Event) : Original.call(Open, Event);
+    }
+
+    @WrapOperation(method = "handleAccumulatedMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseDragged(Lnet/minecraft/client/input/MouseButtonEvent;DD)Z"))
+    private boolean OnDrag(Screen Open, MouseButtonEvent Event, double MovedX, double MovedY, Operation<Boolean> Original) {
+        return ScreenCover.Covers(Open) ? Open.mouseDragged(Event, MovedX, MovedY) : Original.call(Open, Event, MovedX, MovedY);
+    }
+
+    @WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDDD)Z"))
+    private boolean OnScroll(Screen Open, double MouseX, double MouseY, double ScrollX, double ScrollY, Operation<Boolean> Original) {
+        return ScreenCover.Covers(Open) ? Open.mouseScrolled(MouseX, MouseY, ScrollX, ScrollY) : Original.call(Open, MouseX, MouseY, ScrollX, ScrollY);
+    }
+}
