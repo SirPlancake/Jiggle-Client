@@ -84,10 +84,10 @@ object BoulderModule : Module {
             if (Ticks++ % SCAN_TICKS == 0) Frame = Find(Level, MinX, MinZ);
             return;
         }
-        val Boulders: Long = Read(Level, Known);
-        if (Boulders == Board) return;
-        Board = Boulders;
-        Button = BoulderSolver.FirstPush(Boulders)?.let {
+        val Position: Long = BoulderSolver.Position(Read(Level, Known), Standing(Player.blockPosition(), Known));
+        if (Position == Board) return;
+        Board = Position;
+        Button = BoulderSolver.FirstPush(Position)?.let {
             Push: BoulderSolver.Move -> FindButton(Level, Known, Push);
         };
     }
@@ -100,13 +100,17 @@ object BoulderModule : Module {
 
     private fun Read(Level: ClientLevel, Room: RoomFrame): Long {
         var Boulders: Long = 0;
-        for (Row: Int in 0 until BoulderSolver.PLAYER_ROW) {
-            for (Column: Int in 0 until BoulderSolver.COLUMNS) {
-                val Found: Block = Level.getBlockState(Room.ToActual(Cell(BoulderSolver.Index(Row, Column)))).block;
-                if (Found == Blocks.BIRCH_PLANKS || Found == Blocks.JUNGLE_PLANKS) Boulders = Boulders or (1L shl BoulderSolver.Index(Row, Column));
-            }
+        for (Index: Int in 0 until BoulderSolver.CELLS) {
+            val Found: Block = Level.getBlockState(Room.ToActual(Cell(Index))).block;
+            if (Found == Blocks.BIRCH_PLANKS || Found == Blocks.JUNGLE_PLANKS) Boulders = Boulders or (1L shl Index);
         }
         return Boulders;
+    }
+
+    private fun Standing(Feet: BlockPos, Room: RoomFrame): Int {
+        return (0 until BoulderSolver.CELLS).firstOrNull {
+            Index: Int -> Room.ToActual(Cell(Index)).atY(Feet.y).distChessboard(Feet) <= 1;
+        } ?: BoulderSolver.ENTRANCE;
     }
 
     private fun FindButton(Level: ClientLevel, Room: RoomFrame, Push: BoulderSolver.Move): BlockPos? {

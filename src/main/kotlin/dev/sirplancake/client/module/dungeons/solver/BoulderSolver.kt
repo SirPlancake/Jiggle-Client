@@ -3,8 +3,8 @@ package dev.sirplancake.client.module.dungeons.solver;
 object BoulderSolver {
     const val ROWS: Int = 7;
     const val COLUMNS: Int = 7;
-    const val PLAYER_ROW: Int = ROWS - 1;
-    private const val CELLS: Int = ROWS * COLUMNS;
+    const val CELLS: Int = ROWS * COLUMNS;
+    const val ENTRANCE: Int = CELLS - 1 - COLUMNS / 2;
     private const val PLAYER_SHIFT: Int = CELLS;
     private const val BOARD: Long = (1L shl CELLS) - 1;
     private const val TOP: Long = (1L shl COLUMNS) - 1;
@@ -15,10 +15,15 @@ object BoulderSolver {
 
     class Move(val From: Int, val Rock: Int);
 
-    fun FirstPush(Boulders: Long): Move? {
+    fun Position(Boulders: Long, Standing: Int): Long {
+        val Start: Int = if (Boulders ushr Standing and 1L == 0L) Standing else ENTRANCE;
+        return State(Boulders, Reach(Boulders, Start));
+    }
+
+    fun FirstPush(Position: Long): Move? {
         val Search: BoulderSearch = BoulderSearch();
-        val Start: Long = Reach(Boulders, Index(PLAYER_ROW, 0));
-        Search.Add(State(Boulders, Start), 0, PushesLeft(Boulders, Start), null);
+        val Boulders: Long = Position and BOARD;
+        Search.Add(Position, 0, PushesLeft(Boulders, Reach(Boulders, (Position ushr PLAYER_SHIFT).toInt())), null);
         while (Search.Next()) {
             val Rocks: Long = Search.State and BOARD;
             val Region: Long = Reach(Rocks, (Search.State ushr PLAYER_SHIFT).toInt());
@@ -26,10 +31,6 @@ object BoulderSolver {
             for (Step: Int in STEPS) Expand(Search, Rocks, Region, Step);
         }
         return null;
-    }
-
-    fun Index(Row: Int, Column: Int): Int {
-        return Row * COLUMNS + Column;
     }
 
     private fun Expand(Search: BoulderSearch, Rocks: Long, Region: Long, Step: Int) {
