@@ -44,6 +44,7 @@ object QuizModule : Module {
     private val LETTERS: String = "ⓐⓑⓒ";
     private val CODES: Regex = Regex("§.");
     private val SPACES: Regex = Regex("\\s+");
+    private const val HEART: String = "❤";
     private val HEADER: Regex = Regex("^Question #\\d+$");
     private const val HEADER_START: String = "Question #";
     private const val SEARCH: Int = 3;
@@ -51,7 +52,8 @@ object QuizModule : Module {
     private const val RISE: Int = 2;
     private const val MIN_BUTTONS: Int = 2;
     private val NEXT_QUESTION: List<String> = listOf("answered Question #", "2 questions left", "One more question!");
-    private const val FINISHED: String = "answered the final question";
+    private const val SPEAKER: String = "[STATUE] Oruo the Omniscient: ";
+    private val FINISHED: List<String> = listOf("answered the final question", "chose the wrong answer!");
     private val ANSWERS: Map<String, List<String>> = mapOf(
         "What is the status of The Watcher?" to listOf("Stalker"),
         "What is the status of Bonzo?" to listOf("New Necromancer"),
@@ -143,7 +145,10 @@ object QuizModule : Module {
     private fun Hear(Message: Component): Component {
         if (!Enabled) return Message;
         val Line: String = Message.string.replace(CODES, "").trim();
-        if (Line.contains(FINISHED)) {
+        val Finished: Boolean = Line.startsWith(SPEAKER) && FINISHED.any {
+            Marker: String -> Line.contains(Marker);
+        };
+        if (Finished) {
             Clear();
             return Message;
         }
@@ -205,6 +210,7 @@ object QuizModule : Module {
 
     private fun Paint(Level: ClientLevel, MinX: Int, MinZ: Int) {
         val Area: AABB = AABB(MinX.toDouble(), 0.0, MinZ.toDouble(), MinX + ROOM_SIZE, 256.0, MinZ + ROOM_SIZE);
+        val Found: MutableMap<Int, ArmorStand> = mutableMapOf();
         for (Hologram: ArmorStand in Level.getEntitiesOfClass(ArmorStand::class.java, Area)) {
             val Label: String = Hologram.customName?.string?.replace(CODES, "") ?: continue;
             if (Label.startsWith(HEADER_START) || Label == Question) {
@@ -213,10 +219,14 @@ object QuizModule : Module {
                 continue;
             }
             val Option: Int = OptionOf(Label);
-            if (Option == NONE) continue;
+            if (Option != NONE && !Label.contains(HEART)) Found[Option] = Hologram;
+        }
+        if (Found.size < LETTERS.length) return;
+        for ((Option: Int, Hologram: ArmorStand) in Found) {
             Unpick(Hologram);
             Labels[Option] = Hologram.position();
             if (Correct == NONE) continue;
+            val Label: String = Hologram.customName?.string?.replace(CODES, "") ?: continue;
             val Painted: Component = Component.literal(Label).withStyle(if (Option == Correct) ChatFormatting.GREEN else ChatFormatting.RED);
             if (Hologram.customName != Painted) Hologram.customName = Painted;
         }
