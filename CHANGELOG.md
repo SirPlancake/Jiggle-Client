@@ -2,6 +2,8 @@
 
 ## Next
 
+- One broken value in the config file no longer resets your other settings and API key, and a copy of the broken file is kept
+
 ## 1.0.4
 
 - Custom Chat: a cleaner chat you can move and resize with `/jc gui`, with smooth scrolling and stacked repeats

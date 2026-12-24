@@ -15,7 +15,7 @@ class BooleanSetting(Key: String, Default: Boolean) : Setting<Boolean>(Key, Defa
     }
 
     override fun Read(Element: JsonElement) {
-        Value = Element.asBoolean;
+        Value = Element.asString.toBooleanStrict();
     }
 }
 
