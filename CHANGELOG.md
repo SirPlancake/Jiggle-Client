@@ -78,6 +78,7 @@
 - Creeper Beams now finds the pairs it left out, including the lantern under the creeper
 - Ice Fill now draws every board's path when part of the room loads late
 - Phoenix and Gold Golem pets show their real rarity, level and value in the profile viewer instead of a worthless Common pet
+- Museum Crafter plans with 95% of your coin limit, so a price that goes up no longer stops it halfway through an item
 
 ## 1.0.4
 

@@ -13,6 +13,10 @@ import kotlin.math.abs;
 import kotlin.math.ceil;
 
 class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val Donated: Set<String>, val Owned: Set<String>, Held: Map<String, Int>, val Target: Int, val Limit: Double, val Priority: MuseumPriority, Plain: Set<String>, val ProfileID: String) {
+    companion object {
+        private const val PLANNED_SHARE: Double = 0.95;
+    }
+
     val Stock: MutableMap<String, Int> = Held.toMutableMap();
     val Ready: MutableSet<String> = Plain.toMutableSet();
     val Blocked: MutableSet<String> = linkedSetOf();
@@ -25,7 +29,11 @@ class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val D
 
     fun Plan(): MuseumPlan {
         val Kept: Set<String> = Owned - Consumed - Parts.filter(::IsUsable).toSet();
-        return MuseumPlanner(Book, Prices, Kept, Stock, Blocked, Priority, Ready).Plan(Donated + Made, Target, Limit - Spent);
+        return MuseumPlanner(Book, Prices, Kept, Stock, Blocked, Priority, Ready).Plan(Donated + Made, Target, Left());
+    }
+
+    fun Left(): Double {
+        return Limit * PLANNED_SHARE - Spent;
     }
 
     private fun IsUsable(ID: String): Boolean {
@@ -220,7 +228,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
             Full = true;
             return Stop("Your inventory is nearly full.");
         }
-        if (Goal.Cost > Session.Limit - Session.Spent) return FitLimit();
+        if (Goal.Cost > Session.Left()) return FitLimit();
         Announce(Goal);
         Current = Goal;
         FoundPiece = false;
