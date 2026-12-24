@@ -15,6 +15,7 @@
 - The profile viewer no longer shows a Foraging level above 50 that the player hasn't unlocked
 - Fixed typing in the menu search, number boxes, hex color, loadout names, API key and `/pv` search on Minecraft 26.3 and 26.4
 - Arrow Align: shows the clicks for every arrow on boards with more than one start or end. Some layouts left arrows out or showed wrong numbers
+- Hide Players no longer fades player previews in menus, such as Skyblocker's profile viewer
 
 ## 1.0.4
 

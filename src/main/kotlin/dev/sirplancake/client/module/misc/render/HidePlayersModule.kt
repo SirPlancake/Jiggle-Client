@@ -80,6 +80,16 @@ object HidePlayersModule : Module {
     var Fading: Boolean = false
         private set;
 
+    private var InWorld: Boolean = false;
+
+    fun EnterWorld() {
+        InWorld = true;
+    }
+
+    fun LeaveWorld() {
+        InWorld = false;
+    }
+
     fun Tint(State: LivingEntityRenderState, Original: Int): Int {
         if (State !in Ghosts) return Original;
         return GhostColor();
@@ -127,7 +137,7 @@ object HidePlayersModule : Module {
 
     fun Apply(Target: Entity, State: LivingEntityRenderState) {
         Ghosts.remove(State);
-        if (!Transparent.Value || !Affects(Target)) return;
+        if (!InWorld || !Transparent.Value || !Affects(Target)) return;
         if (State.isInvisible && !State.isInvisibleToPlayer) return;
         Ghosts.add(State);
         State.isInvisible = true;
