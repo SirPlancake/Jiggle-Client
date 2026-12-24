@@ -27,6 +27,7 @@
 - Museum Crafter tells you when it will cost over 10% more than planned, for example because a recipe is locked and it picks a dearer item
 - Water Board no longer crashes when a lever is flipped right before it reads the board again
 - Pets holding a Tier Boost show their real level in the profile viewer
+- Auto Experiments: Renewals and Budget now count per day, instead of starting over each time you open the table
 
 ## 1.0.4
 
