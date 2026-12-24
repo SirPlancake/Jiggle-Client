@@ -11,7 +11,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import kotlin.math.ceil;
 
-class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val Donated: Set<String>, val Owned: Set<String>, val Stock: Map<String, Int>, val Target: Int, val Limit: Double, val Priority: MuseumPriority, Plain: Set<String>, val ProfileID: String) {
+class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val Donated: Set<String>, val Owned: Set<String>, Held: Map<String, Int>, val Target: Int, val Limit: Double, val Priority: MuseumPriority, Plain: Set<String>, val ProfileID: String) {
+    val Stock: MutableMap<String, Int> = Held.toMutableMap();
     val Ready: MutableSet<String> = Plain.toMutableSet();
     val Blocked: MutableSet<String> = linkedSetOf();
     val Made: MutableSet<String> = linkedSetOf();
@@ -20,6 +21,18 @@ class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val D
 
     fun Plan(): MuseumPlan {
         return MuseumPlanner(Book, Prices, Owned, Stock, Blocked, Priority, Ready).Plan(Donated + Made, Target, Limit - Spent);
+    }
+
+    fun Change(ID: String, Count: Int) {
+        Stock[ID] = ((Stock[ID] ?: 0) + Count).coerceAtLeast(0);
+    }
+
+    fun Crafted(ID: String, Reserved: Boolean) {
+        val Recipe: MuseumRecipe = Book.Recipe(ID) ?: return;
+        Recipe.Parts.forEach {
+            (Part: String, Count: Int) -> Change(Part, -Count);
+        };
+        if (!Reserved) Change(ID, Recipe.Makes);
     }
 }
 
@@ -130,6 +143,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         val Found: MatchResult = BOUGHT.find(Text) ?: return;
         if (State != Phase.BUYING || Found.groupValues[2].trim() != Buying?.Name) return;
         Session.Spent += Number(Found.groupValues[3]);
+        Session.Change(Buying?.Part ?: return, Number(Found.groupValues[1]).toInt());
         Answered = true;
     }
 
@@ -147,6 +161,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
             Full = true;
             return Stop("Your inventory is nearly full.");
         }
+        if (Session.Spent + Goal.Cost > Session.Limit) return FitLimit();
         Current = Goal;
         Steps = Goal.Crafts.toList();
         Log("next is " + Goal.Name + ", " + Steps + ", about " + Goal.Cost.toLong() + " coins");
@@ -203,6 +218,12 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         NextGoal();
     }
 
+    private fun FitLimit() {
+        Goals = ArrayDeque(Session.Plan().Goals);
+        if (Goals.isEmpty()) return Stop("Stopped, the other items would go over your coin limit.");
+        NextGoal();
+    }
+
     private fun Recipe(Game: Minecraft, Now: Long) {
         val Player: LocalPlayer = Game.player ?: return Stop("Stopped.");
         val ID: String = Steps[Index].first;
@@ -223,12 +244,23 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         if (Button < 0) return Skip("it has no Supercraft button");
         val Lore: List<String> = ExperimentMenu.Lore(ExperimentMenu.StackAt(Button));
         if (Lore.any(LOCKED::containsMatchIn)) return SkipLocked();
-        if (State == Phase.CHECKING) return Checked();
+        if (State == Phase.CHECKING) return Checked(Lore);
         Craft(Player, Button, Lore, Now);
     }
 
-    private fun Checked() {
+    private fun Checked(Lore: List<String>) {
         Passed++;
+        val Believed: Map<String, Int> = Session.Stock.toMap();
+        val Resources: List<MatchResult> = Lore.mapNotNull(RESOURCE::find);
+        CountStock(Resources);
+        val Lost: MatchResult? = Resources.firstOrNull {
+            Line: MatchResult -> IsShort(Line) && !IsObtainable(Line);
+        };
+        if (Lost != null) {
+            val Part: String? = PartOf(Lost);
+            if (Part != null && (Believed[Part] ?: 0) > (Session.Stock[Part] ?: 0)) return Replan();
+            return Skip(Lost.groupValues[3].trim() + " is missing and isn't on the Bazaar");
+        }
         if (Index + 1 < Steps.size) return Move(Phase.CHECKING, Index + 1);
         Move(Phase.CRAFTING, 0);
     }
@@ -239,20 +271,46 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
             Log("could not read materials from " + Lore);
             return Stop("Stopped, I couldn't read the materials in the recipe menu.");
         }
-        val Short: MatchResult? = Resources.firstOrNull {
-            Line: MatchResult -> Number(Line.groupValues[1]) < Number(Line.groupValues[2]);
-        };
+        CountStock(Resources);
+        val Lacking: List<MatchResult> = Resources.filter(::IsShort);
+        val Short: MatchResult? = Lacking.firstOrNull {
+            Line: MatchResult -> Session.Prices[PartOf(Line)] == null;
+        } ?: Lacking.firstOrNull();
         if (Short != null) return Missing(Player, Short, Now);
         ClickedAt = Now;
         ExperimentMenu.Click(Button);
     }
 
+    private fun CountStock(Resources: List<MatchResult>) {
+        Resources.forEach {
+            Line: MatchResult ->
+            val Part: String? = PartOf(Line);
+            if (Part != null) Session.Stock[Part] = Number(Line.groupValues[1]).toInt();
+        };
+    }
+
+    private fun IsShort(Line: MatchResult): Boolean {
+        return Number(Line.groupValues[1]) < Number(Line.groupValues[2]);
+    }
+
+    private fun IsObtainable(Line: MatchResult): Boolean {
+        val Part: String = PartOf(Line) ?: return false;
+        return Part in Session.Prices || Steps.any {
+            (ID: String, _: Int) -> ID == Part;
+        };
+    }
+
+    private fun PartOf(Line: MatchResult): String? {
+        val Name: String = Line.groupValues[3].trim();
+        return Session.Book.Recipe(Steps[Index].first)?.Parts?.keys?.firstOrNull {
+            ID: String -> Session.Book.ItemName(ID) == Name;
+        };
+    }
+
     private fun Missing(Player: LocalPlayer, Line: MatchResult, Now: Long) {
         val Name: String = Line.groupValues[3].trim();
         val Count: Int = (Number(Line.groupValues[2]) - Number(Line.groupValues[1])).toInt();
-        val Part: String = Session.Book.Recipe(Steps[Index].first)?.Parts?.keys?.firstOrNull {
-            ID: String -> Session.Book.ItemName(ID) == Name;
-        } ?: return Skip("I don't know the material " + Name);
+        val Part: String = PartOf(Line) ?: return Skip("I don't know the material " + Name);
         if (Part in Bought) return Recheck(Name, Now);
         val Price: Double = Session.Prices[Part] ?: return Skip(Name + " is missing and isn't on the Bazaar");
         if (Session.Spent + Price * Count > Session.Limit) return Stop("Stopped, " + Name + " would go over your coin limit.");
@@ -278,6 +336,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         }
         Finished++;
         Bought.clear();
+        Session.Crafted(Steps[Index].first, IsPiece(Steps[Index].first));
         if (Finished < Steps[Index].second) return Reopen();
         StepDone();
     }

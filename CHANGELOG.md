@@ -17,6 +17,7 @@
 - Arrow Align: shows the clicks for every arrow on boards with more than one start or end. Some layouts left arrows out or showed wrong numbers
 - Hide Players no longer fades player previews in menus, such as Skyblocker's profile viewer
 - `/jc update` no longer installs a version your Fabric API, Fabric Language Kotlin or loader is too old for, and tells you what to update first
+- Museum Crafter keeps count of the materials it has used, so it no longer buys materials for items it can't finish
 
 ## 1.0.4
 
