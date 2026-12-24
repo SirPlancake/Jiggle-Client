@@ -7,10 +7,10 @@ import dev.sirplancake.client.mixin.HudAccessor;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.ChatUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -61,7 +61,7 @@ object LagDetectorModule : Module {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay && Message.string.startsWith(SENDING)) SwitchedAt = System.currentTimeMillis();
         };
     }

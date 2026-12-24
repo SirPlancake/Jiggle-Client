@@ -5,7 +5,6 @@ import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
 import dev.sirplancake.client.screen.widget.SelectWidget;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -25,7 +24,7 @@ object ChatTarget {
         ClientTickEvents.END_CLIENT_TICK.register {
             _: Minecraft -> Flush();
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Text: Component, Overlay: Boolean -> if (!Overlay) Hear(Text.string);
         };
     }

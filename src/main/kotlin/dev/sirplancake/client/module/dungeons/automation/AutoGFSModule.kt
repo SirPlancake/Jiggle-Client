@@ -5,9 +5,9 @@ import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.hypixel.Dungeon;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -48,7 +48,7 @@ object AutoGFSModule : Module {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay && Message.string.replace(CODES, "").trim() in START) Refill();
         };
     }

@@ -1,11 +1,11 @@
 package dev.sirplancake.client.util.hypixel.map;
 
 import dev.sirplancake.client.module.dungeons.misc.DungeonMapModule;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.hypixel.Dungeon;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -53,10 +53,10 @@ object DungeonMap {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (Overlay && Picture.Rooms.isNotEmpty()) HearSecrets(Message.string.replace(CODES, ""));
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay) HearChat(Message.string.replace(CODES, ""));
         };
     }

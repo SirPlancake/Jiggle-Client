@@ -7,12 +7,12 @@ import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.WorldRenderUtil;
 import dev.sirplancake.client.util.hypixel.Dungeon;
 import dev.sirplancake.client.util.hypixel.DungeonParty;
 import dev.sirplancake.client.version.WorldContext;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -92,7 +92,7 @@ object TerminalWaypointsModule : Module {
     private var RunLevel: ClientLevel? = null;
 
     override fun Register() {
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay) Hear(Message.string.replace(CODES, "").trim());
         };
         ClientTickEvents.END_CLIENT_TICK.register {

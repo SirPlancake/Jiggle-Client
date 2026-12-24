@@ -6,10 +6,10 @@ import dev.sirplancake.client.config.StringSetting;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.ChatTarget;
 import dev.sirplancake.client.util.TitleUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -27,7 +27,7 @@ abstract class MessageModule(override val ID: String, override val Name: String,
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (Enabled && !Overlay) Hear(Plain(Message.string));
         };
     }

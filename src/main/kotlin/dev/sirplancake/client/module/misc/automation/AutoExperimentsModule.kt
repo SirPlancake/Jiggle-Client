@@ -11,10 +11,10 @@ import dev.sirplancake.client.screen.SettingRow.Companion.Filling;
 import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
 import dev.sirplancake.client.screen.widget.SliderWidget;
 import dev.sirplancake.client.screen.widget.SwitchWidget;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.ChatUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -164,7 +164,7 @@ object AutoExperimentsModule : Module {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay) Hear(Message.string);
         };
     }

@@ -15,11 +15,11 @@ import dev.sirplancake.client.profile.SkyBlockItem;
 import dev.sirplancake.client.profile.WorthSource;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.ChatUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.JsonUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -95,7 +95,7 @@ object MuseumCrafterModule : Module {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay) Hear(Message.string);
         };
     }

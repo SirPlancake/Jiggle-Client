@@ -6,13 +6,13 @@ import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.module.dungeons.misc.SpiritBears;
 import dev.sirplancake.client.screen.SettingRow;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.hypixel.Dungeon;
 import dev.sirplancake.client.util.hypixel.DungeonParty;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
 import dev.sirplancake.client.util.hypixel.map.CurrentRoom;
 import dev.sirplancake.client.version.WorldContext;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -51,7 +51,7 @@ object EntityESPModule : Module {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Marks.Show(Find(Game));
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay) Finder.Hear(Message.string);
         };
         LevelRenderEvents.COLLECT_SUBMITS.register {

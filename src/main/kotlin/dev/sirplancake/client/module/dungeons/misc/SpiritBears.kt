@@ -2,10 +2,10 @@ package dev.sirplancake.client.module.dungeons.misc;
 
 import dev.sirplancake.client.JiggleClient;
 import dev.sirplancake.client.module.dungeons.message.BearMessageModule;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.hypixel.Dungeon;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
@@ -33,7 +33,7 @@ object SpiritBears {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (Active && !Overlay) Hear(Message.string.replace(CODES, "").trim());
         };
     }

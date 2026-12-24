@@ -3,9 +3,9 @@ package dev.sirplancake.client.util.hypixel;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.HypixelUtil;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
@@ -111,7 +111,7 @@ object DungeonScore {
     @Volatile private var MayorCheckedAt: Long = -MAYOR_REFRESH;
 
     fun Register() {
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay) Hear(Message.string.replace(CODES, ""));
         };
         ClientTickEvents.END_CLIENT_TICK.register {

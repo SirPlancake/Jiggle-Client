@@ -74,6 +74,7 @@
 - Quiz no longer recolors mob nametags in other rooms, and stops marking answers after a wrong one
 - The profile viewer now shows the right head for nine more pets, such as Phoenix, Gold Golem and Eerie
 - Museum Crafter finishes items it stopped halfway through, such as a Crystallized Heart after making the Zombie's Heart
+- Modules that react to chat, such as Terminal Waypoints, Powder Chest ESP and Quiz, now also work when another mod hides the line, for example with SkyHanni's chat filters
 
 ## 1.0.4
 

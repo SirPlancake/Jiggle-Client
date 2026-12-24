@@ -12,13 +12,13 @@ import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
 import dev.sirplancake.client.screen.widget.InputWidget;
 import dev.sirplancake.client.screen.widget.SliderWidget;
 import dev.sirplancake.client.screen.widget.SwitchWidget;
+import dev.sirplancake.client.util.ChatEvents;
 import dev.sirplancake.client.util.ChatUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
 import dev.sirplancake.client.util.hypixel.map.CurrentRoom;
 import dev.sirplancake.client.util.hypixel.map.DungeonMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -85,7 +85,7 @@ object AutoLoadoutModule : Module {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
-        ClientReceiveMessageEvents.GAME.register {
+        ChatEvents.Register {
             Message: Component, Overlay: Boolean -> if (!Overlay) Hear(Message.string.replace(CODES, ""));
         };
     }

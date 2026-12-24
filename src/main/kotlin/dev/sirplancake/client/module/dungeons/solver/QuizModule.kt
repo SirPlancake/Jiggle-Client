@@ -119,6 +119,9 @@ object QuizModule : Module {
         ClientReceiveMessageEvents.MODIFY_GAME.register {
             Message: Component, Overlay: Boolean -> if (Overlay) Message else Hear(Message);
         };
+        ClientReceiveMessageEvents.GAME_CANCELED.register {
+            Message: Component, Overlay: Boolean -> if (!Overlay) Hear(Message);
+        };
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Tick(Game);
         };
