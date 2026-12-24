@@ -14,6 +14,7 @@ import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
+import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 object Terminals {
@@ -40,6 +41,7 @@ object Terminals {
     private const val DONE_PANE: String = "lime_stained_glass_pane";
     private const val PANE_SUFFIX: String = "_stained_glass_pane";
     private const val HINT_DONE_PANE: String = "green_stained_glass_pane";
+    private const val LOST_CLICK_MILLIS: Long = 1000L;
     private const val LETTER_PREFIX: String = "what starts with";
     private const val COLOR_PREFIX: String = "select all the";
     private const val LOOKALIKES: String = "аеорсухіјѕԁһӏАВЕКМНОРСТХУІЈЅαοικνρτυχΑΒΕΖΗΙΚΜΝΟΡΤΥΧ";
@@ -55,6 +57,10 @@ object Terminals {
     private var NumbersWindow: Int = -1;
     private var NumbersDone: Int = 0;
     private val NumberClicks: MutableMap<Int, Pair<String, Int>> = mutableMapOf();
+    private var GlintMenu: WeakReference<AbstractContainerMenu> = WeakReference(null);
+    private val GlintClicks: MutableSet<Int> = mutableSetOf();
+    private var MarkedSlots: Set<Int> = setOf();
+    private var LastOpenAt: Long = 0L;
     val PREDICTOR: Predictor = Predictor();
 
     fun Allowed(): Boolean {
@@ -109,22 +115,13 @@ object Terminals {
             }.map {
                 Each: Click -> Click(Each.Slot, Each.Button, Each.Clicks - (Sent[Each.Slot] ?: 0));
             };
-            Kind.LETTER -> {
-                val Letter: Char? = FirstLetter(Normalize(Title).substringAfter(LETTER_PREFIX));
-                Slots.filter {
-                    Slot: Int -> Letter != null && Clickable(Menu.getSlot(Slot).item) && FirstLetter(Fold(Menu.getSlot(Slot).item.hoverName.string)) == Letter;
-                }.map {
-                    Slot: Int -> Click(Slot, LEFT_BUTTON);
-                };
-            }
-            Kind.COLOR -> {
-                val Color: String? = ColorOfTitle(Title);
-                Slots.filter {
-                    Slot: Int -> Color != null && Clickable(Menu.getSlot(Slot).item) && ColorOf(Menu.getSlot(Slot).item) == Color;
-                }.map {
-                    Slot: Int -> Click(Slot, LEFT_BUTTON);
-                };
-            }
+            Kind.LETTER, Kind.COLOR -> OpenSlots(Menu, Targets(Menu, Type, Title)).filter {
+                Slot: Int -> Slot !in Sent;
+            }.sortedBy {
+                Slot: Int -> GlintsAlone(Menu.getSlot(Slot).item);
+            }.map {
+                Slot: Int -> Click(Slot, LEFT_BUTTON);
+            };
             else -> listOf();
         };
     }
@@ -135,6 +132,10 @@ object Terminals {
             Slot: Int -> !Menu.getSlot(Slot).item.isEmpty;
         };
         return Filled > 0 && Filled < Size;
+    }
+
+    fun ItemClicked(Menu: AbstractContainerMenu, Slot: Int) {
+        if (GlintsAlone(Menu.getSlot(Slot).item)) GlintClicks.add(Slot);
     }
 
     fun NumberClicked(Menu: AbstractContainerMenu, Slot: Int) {
@@ -240,8 +241,22 @@ object Terminals {
         };
     }
 
-    private fun Clickable(Stack: ItemStack): Boolean {
-        return !Stack.isEmpty && !Stack.hasFoil() && Path(Stack) != BORDER_PANE;
+    private fun OpenSlots(Menu: AbstractContainerMenu, Matching: List<Int>): List<Int> {
+        val Marked: Set<Int> = Matching.filter {
+            Slot: Int -> Menu.getSlot(Slot).item.hasFoil() && !GlintsAlone(Menu.getSlot(Slot).item);
+        }.toSet();
+        if (GlintMenu.get() !== Menu || !Marked.containsAll(MarkedSlots)) GlintClicks.clear();
+        GlintMenu = WeakReference(Menu);
+        MarkedSlots = Marked;
+        val Now: Long = System.currentTimeMillis();
+        val Open: List<Int> = Matching - Marked - GlintClicks;
+        if (Open.isNotEmpty()) LastOpenAt = Now;
+        if (Now - LastOpenAt > LOST_CLICK_MILLIS) GlintClicks.clear();
+        return Open;
+    }
+
+    private fun GlintsAlone(Stack: ItemStack): Boolean {
+        return Stack.item.defaultInstance.hasFoil();
     }
 
     private fun FirstLetter(Text: String): Char? {

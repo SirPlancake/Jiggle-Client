@@ -18,6 +18,7 @@
 - Hide Players no longer fades player previews in menus, such as Skyblocker's profile viewer
 - `/jc update` no longer installs a version your Fabric API, Fabric Language Kotlin or loader is too old for, and tells you what to update first
 - Museum Crafter keeps count of the materials it has used, so it no longer buys materials for items it can't finish
+- Terminal Solver: "What starts with" shows items that always glint, such as Nether Stars and Enchanted Books, until you click them
 
 ## 1.0.4
 

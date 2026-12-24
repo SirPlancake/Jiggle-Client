@@ -241,6 +241,7 @@ object TerminalSolverModule : Module {
 
     fun Clicked(Menu: AbstractContainerMenu, Type: Kind, Slot: Int, Right: Boolean) {
         if (Right) Terminals.PREDICTOR.Clicked(Menu, Slot);
+        if (Right) Terminals.ItemClicked(Menu, Slot);
         if (Right && Type == Kind.NUMBERS) Terminals.NumberClicked(Menu, Slot);
         Presses[Slot] = System.nanoTime();
     }
