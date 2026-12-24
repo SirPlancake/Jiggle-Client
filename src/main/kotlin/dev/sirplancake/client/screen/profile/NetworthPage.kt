@@ -9,10 +9,6 @@ import dev.sirplancake.client.screen.profile.ProfilePainter.Companion.PADDING;
 import dev.sirplancake.client.screen.profile.ProfilePainter.Companion.SMALL;
 import dev.sirplancake.client.util.NumberUtil;
 import dev.sirplancake.client.util.ThemeUtil;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.ARGB;
-import net.minecraft.world.item.ItemStack;
 
 object NetworthPage {
     private const val BANNER_HEIGHT: Int = 104;
@@ -31,7 +27,6 @@ object NetworthPage {
     private const val SLOT_ROWS: Int = 8;
     private const val CATEGORY_LIMIT: Int = 8;
     private const val ESTIMATE: String = "Estimated from current market prices";
-    private val COLOR_CODE: Regex = Regex("§[0-69a-e]");
 
     fun Draw(Painter: ProfilePainter, Profile: SkyBlockProfile): Int {
         val Result: Networth? = Profile.Worth;
@@ -52,7 +47,7 @@ object NetworthPage {
         val Size: Int = (Painter.Width + GAP) / Columns - GAP;
         val Shown: List<Pair<WorthItem, String>> = Result.Top(Columns * SLOT_ROWS);
         val Bottom: Int = Painter.Grid(Shown, Columns, Size, Painter.Heading("Most Valuable Items", Below)) {
-            Entry: Pair<WorthItem, String>, X: Int, Y: Int, _: Int -> DrawItem(Painter, Entry.first, Entry.second, X, Y, Size);
+            Entry: Pair<WorthItem, String>, X: Int, Y: Int, _: Int -> WorthSlot.Draw(Painter, Entry.first, Entry.second, X, Y, Size);
         };
         for (Entry: Pair<WorthItem, String> in Shown) Painter.LoadIcon(Entry.first);
         return Bottom;
@@ -83,30 +78,6 @@ object NetworthPage {
         if (Category.Items.isNotEmpty()) Painter.Explain(X, Y, Width, CATEGORY_HEIGHT) {
             Explain(Category);
         };
-    }
-
-    private fun DrawItem(Painter: ProfilePainter, Item: WorthItem, Place: String, X: Int, Y: Int, Size: Int) {
-        if (Painter.Sees(Y, Size)) Painter.LoadIcon(Item);
-        Painter.Slot(Icon(Item, Place), Item.Count, NameColor(Item.Name), X, Y, Size, {
-            WorthModal(Item, Place, Painter.Player);
-        }) {
-            Explain(Item, Place);
-        };
-    }
-
-    private fun Icon(Item: WorthItem, Place: String): ItemStack {
-        if (!Item.HasIcon()) return ItemStack.EMPTY;
-        return if (Item.Icon.isEmpty) ProfileIcons.Of(Place) else Item.Icon;
-    }
-
-    private fun NameColor(Name: String): Int {
-        val Code: Char = COLOR_CODE.find(Name)?.value?.last() ?: return ThemeUtil.MUTED_FOREGROUND;
-        return ARGB.opaque(TextColor.fromLegacyFormat(ChatFormatting.getByCode(Code) ?: return ThemeUtil.MUTED_FOREGROUND)?.value ?: return ThemeUtil.MUTED_FOREGROUND);
-    }
-
-    private fun Explain(Item: WorthItem, Place: String): List<String> {
-        val Amount: String = if (Item.Count > 1) " §8x" + NumberUtil.Whole(Item.Count.toDouble()) else "";
-        return listOf(Item.Name + Amount) + Item.Lore + listOf("", Row("§7Estimated Value", Item.Value), "§7Stored In: §a" + Place, "", "§eClick to see the breakdown!");
     }
 
     private fun Explain(Category: WorthCategory): List<String> {

@@ -6,6 +6,7 @@ import dev.sirplancake.client.util.JsonUtil;
 
 class NetworthCalculator(val Prices: PriceTable) {
     companion object {
+        private val LISTED: Set<String> = setOf("Sacks", "Toolkits");
         private val STORAGES: List<Pair<String, List<String>>> = listOf(
             "Armor" to listOf("inventory", "inv_armor"),
             "Equipment" to listOf("inventory", "equipment_contents"),
@@ -52,9 +53,14 @@ class NetworthCalculator(val Prices: PriceTable) {
             Essence(Member),
             Priced("Museum", Donated(Museum))
         ) + Stored;
+        val Storages: List<Storage> = StorageReader(Pricer, Member).Read() + Categories.filter {
+            Category: WorthCategory -> Category.Name in LISTED && Category.Items.isNotEmpty();
+        }.map {
+            Category: WorthCategory -> Storage(Category.Name, StorageReader.Sheets(Category.Items));
+        };
         return Networth(Categories.filter {
             Category: WorthCategory -> Category.Value > 0.0;
-        }.sortedByDescending(WorthCategory::Value), Notes(Source, Museum));
+        }.sortedByDescending(WorthCategory::Value), Notes(Source, Museum), Storages);
     }
 
     private fun Notes(Source: WorthSource, Museum: JsonObject?): List<String> {

@@ -12,16 +12,16 @@ import java.util.Base64;
 object ItemReader {
     private const val SIZE_LIMIT: Long = 64L * 1024L * 1024L;
 
-    fun Read(Encoded: String): List<SkyBlockItem> {
+    fun Slots(Holder: JsonObject?): List<SkyBlockItem?> {
+        val Encoded: String = JsonUtil.Text(Holder ?: return listOf(), "data") ?: return listOf();
         if (Encoded.isEmpty()) return listOf();
-        return Decode(Encoded).getListOrEmpty("i").mapNotNull {
+        return Decode(Encoded).getListOrEmpty("i").map {
             Entry: Tag -> (Entry as? CompoundTag)?.let(::Item);
         };
     }
 
     fun Contents(Holder: JsonObject?): List<SkyBlockItem> {
-        if (Holder == null) return listOf();
-        return Read(JsonUtil.Text(Holder, "data") ?: "");
+        return Slots(Holder).filterNotNull();
     }
 
     fun Tool(Holder: JsonObject?): SkyBlockItem? {

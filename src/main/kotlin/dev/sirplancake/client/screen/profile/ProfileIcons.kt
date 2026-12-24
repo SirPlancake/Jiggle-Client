@@ -14,7 +14,7 @@ object ProfileIcons {
         "Networth" to Items.GOLD_INGOT, "Slayers" to Items.DIAMOND_SWORD, "Pets" to Items.BONE, "Purse" to Items.GOLD_NUGGET, "Bank" to Items.GOLD_BLOCK, "Inventory" to Items.CHEST,
         "Essence" to Items.NETHER_STAR, "Ender Chest" to Items.ENDER_CHEST, "Wardrobe" to Items.ARMOR_STAND, "Armor" to Items.DIAMOND_CHESTPLATE, "Equipment" to Items.IRON_CHAIN,
         "Accessories" to Items.TOTEM_OF_UNDYING, "Backpacks" to Items.BUNDLE, "Sacks" to Items.BARREL, "Museum" to Items.ITEM_FRAME, "Personal Vault" to Items.IRON_DOOR,
-        "Fishing Bag" to Items.COD, "Quiver" to Items.ARROW, "Toolkits" to Items.GOLDEN_HOE
+        "Potion Bag" to Items.POTION, "Fishing Bag" to Items.COD, "Quiver" to Items.ARROW, "Candy Bag" to Items.COOKIE, "Toolkits" to Items.GOLDEN_HOE
     );
     private val STACKS: MutableMap<String, ItemStack> = HashMap();
 

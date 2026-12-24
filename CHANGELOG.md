@@ -10,6 +10,7 @@
 - New: Blood Camp shows where and when the Watcher's mobs spawn in the blood room, and counts down to killing the first ones
 - New: Market Search replaces the search sign in the Bazaar and Auction House with a search that suggests items and keeps your last searches
 - New: `/pv` has a Dungeons page with the Catacombs and class levels, secrets, and the runs, best score and fastest times of every floor. Levels above 50 count too
+- New: `/pv` has a Storage page that shows the inventory, wardrobe, equipment sets, ender chest, backpacks, personal vault, bags and sacks. Click an item to see what it's worth
 - One broken value in the config file no longer resets your other settings and API key, and a copy of the broken file is kept
 - Hide Players no longer shows players who are invisible
 - Lights Device: marks the levers you still have to flip instead of one wrong block

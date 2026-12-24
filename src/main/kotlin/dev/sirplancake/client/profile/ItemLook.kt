@@ -35,6 +35,8 @@ import java.util.UUID;
 object ItemLook {
     private const val OLD_VERSION: Int = 99;
     private const val DRAGON: String = "DRAGON";
+    private const val RUNE: String = "RUNE_";
+    private const val RUNE_LEVEL: Int = 2;
     private const val SKULL: String = "SKULL_ITEM";
     private val MATERIALS: Map<String, String> = mapOf(
         "INK_SACK" to "dye", SKULL to "skull", "RAW_FISH" to "fish", "LOG_2" to "log2", "LEAVES_2" to "leaves2", "WOOD" to "planks", "SULPHUR" to "gunpowder", "NETHER_STALK" to "nether_wart",
@@ -76,7 +78,7 @@ object ItemLook {
     fun Listed(ID: String, Data: JsonObject?): ItemStack {
         val Extra: CompoundTag = CompoundTag();
         Extra.putString("id", ID);
-        val Stack: ItemStack = Known(ID) ?: FromListing(Data);
+        val Stack: ItemStack = Known(if (ID.startsWith(RUNE)) ID.dropLast(RUNE_LEVEL) else ID) ?: FromListing(Data);
         return Tagged(Stack, Extra);
     }
 

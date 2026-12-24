@@ -44,7 +44,7 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
     private var IconNanos: Long = 0L;
     var Hint: List<String>? = null
         private set;
-    var Picked: (() -> WorthModal)? = null
+    var Picked: (() -> WorthModal?)? = null
         private set;
 
     fun Text(Shown: String, X: Int, CenterY: Int, Color: Int = ThemeUtil.FOREGROUND, Size: Float = 1.0f) {
@@ -80,8 +80,23 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         return Shown.take(Kept).trimEnd() + ELLIPSIS;
     }
 
-    fun Card(X: Int, Y: Int, CardWidth: Int, Height: Int, Border: Int = ThemeUtil.BORDER) {
-        RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + CardWidth), RealY(Y + Height), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(ThemeUtil.CARD, Opacity));
+    fun Card(X: Int, Y: Int, CardWidth: Int, Height: Int, Border: Int = ThemeUtil.BORDER, Color: Int = ThemeUtil.CARD) {
+        RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + CardWidth), RealY(Y + Height), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(Color, Opacity));
+    }
+
+    fun Button(X: Int, Y: Int, ButtonWidth: Int, Height: Int, Selected: Boolean, Press: () -> kotlin.Unit) {
+        val Over: Boolean = Hovered(X, Y, ButtonWidth, Height);
+        val Border: Int = if (Over) ThemeUtil.HOVER_BORDER else ThemeUtil.BORDER;
+        Card(X, Y, ButtonWidth, Height, if (Selected) ThemeUtil.ACCENT else Border, if (Selected || Over) ThemeUtil.HOVER_SURFACE else ThemeUtil.CARD);
+        if (Over) Picked = {
+            Press();
+            null;
+        };
+    }
+
+    fun Message(Shown: String): Int {
+        Text(Shown, (Width - TextWidth(Shown)) / 2, Height / 2, ThemeUtil.MUTED_FOREGROUND);
+        return Height;
     }
 
     fun Fill(X: Int, Y: Int, FillWidth: Int, Height: Int, Radius: Int, Color: Int) {
@@ -179,11 +194,10 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         if (Hovered(X, Y, RowWidth, Height)) Hint = listOf(Detail(Experience, Progress));
     }
 
-    fun Slot(Stack: ItemStack, Count: Int, Color: Int, X: Int, Y: Int, Size: Int, Open: () -> WorthModal, Rows: () -> List<String>) {
+    fun Slot(Stack: ItemStack, Count: Int, Color: Int, X: Int, Y: Int, Size: Int, Open: (() -> WorthModal)?, Rows: () -> List<String>) {
         val Over: Boolean = Hovered(X, Y, Size, Size);
         val Inset: Int = (Size - SLOT_ICON) / 2;
-        val Border: Int = ARGB.srgbLerp(if (Over) 1.0f else SLOT_TINT, ThemeUtil.BORDER, Color);
-        RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + Size), RealY(Y + Size), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(if (Over) ThemeUtil.HOVER_SURFACE else ThemeUtil.CARD, Opacity));
+        Card(X, Y, Size, Size, ARGB.srgbLerp(if (Over) 1.0f else SLOT_TINT, ThemeUtil.BORDER, Color), if (Over) ThemeUtil.HOVER_SURFACE else ThemeUtil.CARD);
         if (Stack.isEmpty) Fill(X + Size / 4, Y + Size / 4, Size / 2, Size / 2, RADIUS, ThemeUtil.BORDER) else Item(Stack, X + Inset, Y + Inset, SLOT_ICON);
         if (Count > 1) TextRight(NumberUtil.Compact(Count), X + Size - SLOT_EDGE, Y + Size - SLOT_EDGE * 2, ThemeUtil.FOREGROUND, SMALL);
         if (!Over) return;

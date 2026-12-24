@@ -43,12 +43,14 @@ class ProfileScreen(Name: String) : JiggleScreen(Component.literal("Profile View
         private const val SEARCH_TEXT: String = "Look up a player";
     }
 
+    private val Stored: StoragePage = StoragePage();
     private val Tabs: List<ItemTab> = listOf(
         ItemTab("Overview", {
             Figure.Head;
         }, OverviewPage::Draw),
         Tab("Networth", "Networth", NetworthPage::Draw),
         Tab("Dungeons", "catacombs", DungeonsPage::Draw),
+        Tab("Storage", "Ender Chest", Stored::Draw),
         Tab("Slayers", "Slayers", ComingSoonPage::Draw),
         Tab("Pets", "Pets", ComingSoonPage::Draw)
     );
@@ -77,7 +79,7 @@ class ProfileScreen(Name: String) : JiggleScreen(Component.literal("Profile View
     private var Overflowed: Boolean = false;
     private var Lookup: Int = 0;
     private var PageHint: List<String>? = null;
-    private var Picked: (() -> WorthModal)? = null;
+    private var Picked: (() -> WorthModal?)? = null;
     private var Modal: WorthModal? = null;
 
     init {
