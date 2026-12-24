@@ -77,7 +77,6 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
     }
 
     fun Scroll(Amount: Double) {
-        if (Overlay()?.IsModal() == true) return;
         Blur();
         Scroller.Scroll(-(Amount * ToGuiPixels(ROW_HEIGHT)).roundToInt());
     }
@@ -131,7 +130,7 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
             Open.RenderOverlay(Graphics, X, Y);
             RenderUtil.EndHighResolution(Graphics);
         }
-        val Hint: String? = if (Open == null) WidgetAt(MouseX.toDouble(), MouseY.toDouble())?.Hint ?: DangerHint(MouseX.toDouble(), MouseY.toDouble()) else null;
+        val Hint: String? = if (Open == null) DangerHint(MouseX.toDouble(), MouseY.toDouble()) else null;
         Tooltip.Draw(Graphics, Hint, X, Y);
     }
 

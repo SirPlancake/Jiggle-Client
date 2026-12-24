@@ -4,9 +4,7 @@ import com.mojang.blaze3d.platform.cursor.CursorType;
 import dev.sirplancake.client.util.RenderUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-class ModuleWidget(Enabled: Boolean, OnToggle: (Boolean) -> Unit = {
-    _: Boolean ->
-}, private val HasSettings: Boolean = true, private val OnOpen: () -> Unit) : BaseWidget() {
+class ModuleWidget(Enabled: Boolean, OnToggle: (Boolean) -> Unit, private val HasSettings: Boolean, private val OnOpen: () -> Unit) : BaseWidget() {
     companion object {
         private const val GAP: Int = 12;
         const val WIDTH: Int = IconButtonWidget.SIZE + GAP + SwitchWidget.WIDTH;

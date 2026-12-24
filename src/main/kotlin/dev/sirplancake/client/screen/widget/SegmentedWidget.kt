@@ -13,7 +13,7 @@ class SegmentedWidget(private val Options: List<String>, private var Value: Stri
         const val HEIGHT: Int = 36;
         private const val RADIUS: Int = 6;
         private const val INSET: Int = 3;
-        private const val SEGMENT_PADDING: Int = 20;
+
         private const val SLIDE_RATE: Float = 18.0f;
     }
 
@@ -22,13 +22,6 @@ class SegmentedWidget(private val Options: List<String>, private var Value: Stri
 
     fun Selected(): Int {
         return Options.indexOf(Value);
-    }
-
-    fun FittingWidth(): Int {
-        val Widest: Int = Options.maxOf {
-            Option: String -> RenderUtil.TextWidth(Option, RenderUtil.TextScale());
-        };
-        return (Widest + RenderUtil.ScalePixels(SEGMENT_PADDING) * 2) * Options.size + RenderUtil.ScalePixels(INSET) * 2;
     }
 
     override fun Render(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {

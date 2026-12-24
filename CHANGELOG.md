@@ -91,6 +91,7 @@
 - Leap Menu: number keys also work while Roughly Enough Items' search box is active, and no longer type into it
 - Boulder solver: sees boulders that were pushed into the front row and starts from where you stand, so it no longer points at buttons you can't use
 - No more warning about the plasma shader in the log when the game starts
+- Removed the `/jc demo` command
 
 ## 1.0.4
 

@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
-class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = false) : JiggleScreen(Component.literal(JiggleClient.NAME)) {
+class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal(JiggleClient.NAME)) {
     companion object {
         private const val CANVAS_WIDTH: Int = 990;
         private const val CANVAS_HEIGHT: Int = 576;
@@ -55,11 +55,9 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
         private var Selected: Int = 0;
     }
 
-    private val Items: List<SidebarItem> = if (ShowDemo) listOf(SidebarItem("Demo UI", "puzzle")) else listOf(SidebarItem("Dungeons", "castle"), SidebarItem("Mining", "pickaxe"), SidebarItem("Miscellaneous", "grid"));
+    private val Items: List<SidebarItem> = listOf(SidebarItem("Dungeons", "castle"), SidebarItem("Mining", "pickaxe"), SidebarItem("Miscellaneous", "grid"));
     private val EditButton: SidebarItem = SidebarItem("Edit GUI", "move", true);
-    private val Demo: TabPanel = TabPanel(DemoRows.Create {
-        Next: SettingsPage -> ShowPage(Next);
-    });
+
     private var Panels: Map<Int, TabPanel> = mapOf();
     private val SearchHighlight: Transition = Transition();
     private val Results: SearchResults = SearchResults();
@@ -132,7 +130,7 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
         DrawTitle(Graphics);
         val Hovered: SidebarItem? = ItemAt(MouseX.toDouble(), MouseY.toDouble());
         Items.forEachIndexed {
-            Index: Int, Item: SidebarItem -> Item.Draw(Graphics, Item == Hovered, Index == Current() && Query.isBlank(), Opacity);
+            Index: Int, Item: SidebarItem -> Item.Draw(Graphics, Item == Hovered, Index == Selected && Query.isBlank(), Opacity);
         };
         val OverEdit: Boolean = EditButton.Bounds.Contains(MouseX.toDouble(), MouseY.toDouble());
         EditButton.Draw(Graphics, OverEdit, false, Opacity);
@@ -202,7 +200,7 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
         }
         val Pressed: SidebarItem? = ItemAt(Event.x(), Event.y());
         if (Event.button() == InputConstants.MOUSE_BUTTON_LEFT && Pressed != null) {
-            if (!ShowDemo) Selected = Items.indexOf(Pressed);
+            Selected = Items.indexOf(Pressed);
             SearchField.SetText("");
             SearchField.Focused = false;
             Query = "";
@@ -292,12 +290,7 @@ class ConfigScreen(private val Parent: Screen?, private val ShowDemo: Boolean = 
     }
 
     private fun Panel(): TabPanel? {
-        if (Query.isNotBlank()) return null;
-        return if (ShowDemo) Demo else Panels[Selected];
-    }
-
-    private fun Current(): Int {
-        return if (ShowDemo) 0 else Selected;
+        return if (Query.isBlank()) Panels[Selected] else null;
     }
 
     private fun BuildPanels(): Map<Int, TabPanel> {

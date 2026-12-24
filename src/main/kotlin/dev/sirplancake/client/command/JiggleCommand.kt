@@ -37,9 +37,6 @@ object JiggleCommand {
                 .then(ClientCommands.literal("update").executes {
                     Updater.Run();
                     Command.SINGLE_SUCCESS;
-                })
-                .then(ClientCommands.literal("demo").executes {
-                    Open(ConfigScreen(null, true));
                 }));
             if (PersonalViewerModule.Enabled) {
                 Dispatcher.register(ProfileViewer().requires {

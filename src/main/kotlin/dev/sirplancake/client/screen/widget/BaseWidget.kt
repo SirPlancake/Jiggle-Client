@@ -12,7 +12,6 @@ abstract class BaseWidget {
     var Height: Int = 0;
     open var Focused: Boolean = false;
     var Opacity: Float = 1.0f;
-    var Hint: String? = null;
 
     fun SetBounds(NewX: Int, NewY: Int, NewWidth: Int, NewHeight: Int) {
         X = NewX;
@@ -32,10 +31,6 @@ abstract class BaseWidget {
     abstract fun Render(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int);
 
     open fun RenderOverlay(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
-    }
-
-    open fun IsModal(): Boolean {
-        return false;
     }
 
     open fun HasOverlay(): Boolean {
