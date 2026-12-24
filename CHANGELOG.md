@@ -23,6 +23,7 @@
 - Networth no longer counts Efficiency that a tool comes with, such as on a Stonk or a Promising Shovel, and now counts Absorb
 - Auto Loadout's Start Delay can be set to 10000 again instead of turning into 1000
 - `/jc update` can fetch a newer release while another update is still waiting for you to close the game
+- Hide Players no longer shows held items of faded players through walls when Improved Transparency is on (26.2)
 
 ## 1.0.4
 
