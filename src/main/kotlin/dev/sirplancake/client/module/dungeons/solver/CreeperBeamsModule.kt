@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 object CreeperBeamsModule : Module {
     private const val ROOM_SIZE: Double = 31.0;
     private const val BEAM_COUNT: Int = 5;
-    private const val MAX_DISTANCE: Double = 1.5;
+    private const val AIM_Y: Double = 76.75;
     private const val RADIUS: Int = 15;
     private const val FLOOR_Y: Int = 68;
     private const val CEILING_Y: Int = 86;
@@ -47,11 +47,7 @@ object CreeperBeamsModule : Module {
     private val ThroughWalls: BooleanSetting = BooleanSetting("through_walls", false);
     override val Stored: List<Setting<*>> = listOf(Lines, HideFinished, ThroughWalls);
 
-    private class Beam(val First: BlockPos, val Second: BlockPos, val Distance: Double) {
-        fun Shares(Other: Beam): Boolean {
-            return First == Other.First || First == Other.Second || Second == Other.First || Second == Other.Second;
-        }
-    }
+    private class Beam(val First: BlockPos, val Second: BlockPos);
 
     private var Beams: List<Beam> = listOf();
     private var RoomX: Int = NO_ROOM;
@@ -102,41 +98,33 @@ object CreeperBeamsModule : Module {
             Beams = listOf();
             return;
         }
-        if (Beams.isEmpty()) Beams = Solve(Level, Target.boundingBox.center);
+        if (Beams.isEmpty()) Beams = Solve(Level, Target.position());
     }
 
-    private fun Solve(Level: ClientLevel, Center: Vec3): List<Beam> {
-        val Origin: BlockPos = BlockPos.containing(Center);
+    private fun Solve(Level: ClientLevel, Feet: Vec3): List<Beam> {
+        if (!RoomChunks.AreLoaded(Level, Dungeon.RoomCorner(Feet.x), Dungeon.RoomCorner(Feet.z))) return listOf();
+        val Origin: BlockPos = BlockPos.containing(Feet);
         val Targets: MutableList<BlockPos> = mutableListOf();
         for (Spot: BlockPos in BlockPos.betweenClosed(Origin.x - RADIUS, FLOOR_Y, Origin.z - RADIUS, Origin.x + RADIUS, CEILING_Y, Origin.z + RADIUS)) {
-            if (IsTarget(Level, Spot) && Spot != Origin.below()) Targets.add(Spot.immutable());
+            if (IsTarget(Level, Spot)) Targets.add(Spot.immutable());
         }
-        val Candidates: MutableList<Beam> = mutableListOf();
-        for (First: Int in Targets.indices) {
-            for (Second: Int in First + 1 until Targets.size) {
-                Candidates.add(Beam(Targets[First], Targets[Second], DistanceToSegment(Center, Vec3.atCenterOf(Targets[First]), Vec3.atCenterOf(Targets[Second]))));
-            }
-        }
-        val Ordered: List<Beam> = Candidates.sortedBy {
-            Each: Beam -> Each.Distance;
-        };
-        val Result: MutableList<Beam> = mutableListOf();
-        for (Candidate: Beam in Ordered) {
-            if (Result.size >= BEAM_COUNT || Candidate.Distance > MAX_DISTANCE) break;
-            val Taken: Boolean = Result.any {
-                Each: Beam -> Candidate.Shares(Each);
+        val Aim: Vec3 = Vec3(Feet.x, AIM_Y, Feet.z);
+        val Costs: Array<DoubleArray> = Array(Targets.size) {
+            First: Int -> DoubleArray(Targets.size) {
+                Second: Int -> SquaredDistance(Aim, Vec3.atCenterOf(Targets[First]), Vec3.atCenterOf(Targets[Second]));
             };
-            if (!Taken) Result.add(Candidate);
-        }
-        return Result;
+        };
+        return BeamMatcher(Costs).Match().take(BEAM_COUNT).map {
+            Found: Pair<Int, Int> -> Beam(Targets[Found.first], Targets[Found.second]);
+        };
     }
 
-    private fun DistanceToSegment(Point: Vec3, Start: Vec3, End: Vec3): Double {
+    private fun SquaredDistance(Point: Vec3, Start: Vec3, End: Vec3): Double {
         val Direction: Vec3 = End.subtract(Start);
         val Length: Double = Direction.lengthSqr();
-        if (Length == 0.0) return Point.distanceTo(Start);
+        if (Length == 0.0) return Point.distanceToSqr(Start);
         val Progress: Double = (Point.subtract(Start).dot(Direction) / Length).coerceIn(0.0, 1.0);
-        return Point.distanceTo(Start.add(Direction.scale(Progress)));
+        return Point.distanceToSqr(Start.add(Direction.scale(Progress)));
     }
 
     private fun IsTarget(Level: ClientLevel, Spot: BlockPos): Boolean {
