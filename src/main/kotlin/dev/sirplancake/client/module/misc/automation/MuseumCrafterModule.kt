@@ -42,10 +42,16 @@ object MuseumCrafterModule : Module {
     private const val MAX_MILESTONE: Int = 30;
     private const val MAX_LIMIT: Int = 500;
     private const val LISTED: Int = 10;
-    private val UPGRADES: List<String> = listOf("enchantments", "modifier", "rarity_upgrades", "upgrade_level", "dungeon_item_level", "hot_potato_count", "gems", "dye_item", "skin");
+    private val UPGRADES: List<String> = listOf(
+        "enchantments", "modifier", "rarity_upgrades", "upgrade_level", "dungeon_item_level", "hot_potato_count", "gems", "dye_item", "skin", "runes",
+        "ethermerge", "tuned_transmission", "ability_scroll", "power_ability_scroll", "art_of_war_count", "artOfPeaceApplied", "stats_book", "jalapeno_count",
+        "polarvoid", "wet_book_count", "wood_singularity_count", "farming_for_dummies_count", "mana_disintegrator_count", "talisman_enrichment",
+        "divan_powder_coating", "mithril_infusion", "drill_part_engine", "drill_part_fuel_tank", "drill_part_upgrade_module", "hook", "line", "sinker"
+    );
     private const val PROFILE_SEPARATOR: String = "/";
     private const val HEARD_MILLIS: Long = 1_800_000L;
     private val DONATED: Regex = Regex("^You donated your (.+) to the .+ section of the Museum!");
+    private val PROFILE: Regex = Regex("^Profile ID: ([0-9a-f-]+)");
     private const val SET_SUFFIX: String = " Set";
     private const val MUSEUM: String = "Museum";
     private const val SEPARATOR: String = ",";
@@ -63,7 +69,8 @@ object MuseumCrafterModule : Module {
     private val ClickDelay: IntSetting = IntSetting("click_delay", 350);
     private val AutoDonate: BooleanSetting = BooleanSetting("auto_donate", false);
     private val Crafted: StringSetting = StringSetting("crafted", "");
-    override val Stored: List<Setting<*>> = listOf(Milestone, Limit, Priority, ClickDelay, AutoDonate, Crafted);
+    private val Donatable: StringSetting = StringSetting("donatable", "");
+    override val Stored: List<Setting<*>> = listOf(Milestone, Limit, Priority, ClickDelay, AutoDonate, Crafted, Donatable);
 
     private var Runner: MuseumRunner? = null;
     private val HeardDonated: MutableMap<String, Long> = linkedMapOf();
@@ -76,6 +83,7 @@ object MuseumCrafterModule : Module {
     private var ResumeBlocked: Set<String> = setOf();
     private var Loading: Boolean = false;
     private var Request: Int = 0;
+    private var Playing: String = "";
 
     override fun Register() {
         UseEntityCallback.EVENT.register {
@@ -110,29 +118,43 @@ object MuseumCrafterModule : Module {
 
     private fun Hear(Text: String) {
         val Now: Long = System.currentTimeMillis();
+        PROFILE.find(Text)?.let {
+            Found: MatchResult -> Playing = Found.groupValues[1];
+        };
         DONATED.find(Text)?.let {
             Found: MatchResult ->
-            HeardDonated[Found.groupValues[1]] = Now;
+            HeardDonated[Playing + PROFILE_SEPARATOR + Found.groupValues[1]] = Now;
             Library?.let {
-                Book: MuseumBook -> MuseumDonator.Hear(Found.groupValues[1], Book);
+                Book: MuseumBook ->
+                MuseumDonator.Hear(Found.groupValues[1], Book);
+                ForgetGift(Found.groupValues[1], Book);
             };
         };
         MuseumRunner.CRAFTED.find(Text)?.let {
-            Found: MatchResult -> HeardCrafted[Found.groupValues[1].trim()] = Now;
+            Found: MatchResult -> HeardCrafted[Playing + PROFILE_SEPARATOR + Found.groupValues[1].trim()] = Now;
         };
         Runner?.Hear(Text);
     }
 
+    private fun ForgetGift(Name: String, Book: MuseumBook) {
+        Donatable.Value = Entries(Donatable).filterNot {
+            Entry: String -> IsSame(Entry.substringBefore(PROFILE_SEPARATOR), Playing) && Book.Matches(Entry.substringAfter(PROFILE_SEPARATOR), Name);
+        }.joinToString(SEPARATOR);
+    }
+
     private fun Recent(Heard: Map<String, Long>): Set<String> {
         val Now: Long = System.currentTimeMillis();
-        return Heard.filterValues {
-            At: Long -> Now - At < HEARD_MILLIS;
-        }.keys.toSet();
+        return Heard.filter {
+            Entry: Map.Entry<String, Long> -> Now - Entry.value < HEARD_MILLIS && Entry.key.startsWith(Playing + PROFILE_SEPARATOR);
+        }.keys.map {
+            Entry: String -> Entry.substringAfter(PROFILE_SEPARATOR);
+        }.toSet();
     }
 
     fun Forget() {
         if (Runner != null || Loading) return ChatUtil.Send("Stop Museum Crafter first.");
         Crafted.Value = "";
+        Donatable.Value = "";
         HeardCrafted.clear();
         Locked.clear();
         ChatUtil.Send("Forgot which items were crafted. Anything you haven't donated or don't have can be crafted again.");
@@ -171,7 +193,9 @@ object MuseumCrafterModule : Module {
         };
         val Target: Int = Milestone.Value * MILESTONE_XP;
         val Coins: Double = Limit.Value * MILLION;
-        val Made: List<String> = Remembered();
+        val Made: List<String> = Entries(Crafted);
+        val Gifts: List<String> = Entries(Donatable);
+        val Profile: String = Playing;
         val Donations: Set<String> = Recent(HeardDonated);
         val Crafts: Set<String> = Recent(HeardCrafted);
         val Blocked: Set<String> = if (Spent == null) setOf() else ResumeBlocked;
@@ -184,10 +208,12 @@ object MuseumCrafterModule : Module {
         val Asked: Int = Request;
         HypixelAPI.LoadMuseum(Player.gameProfile.name, {
             Source: WorthSource, Museum: JsonObject, Bazaar: JsonObject ->
+            if (Profile.isNotEmpty() && !IsSame(Profile, Source.ProfileID ?: "")) throw ProfileProblem("Hypixel's API still shows another profile. Try again in a few minutes.");
             val Session: MuseumSession = Session(Source, Museum, Bazaar, Held, Target, Coins);
             Session.Spent = Spent ?: 0.0;
             Session.Blocked.addAll(Blocked + Closed[Session.ProfileID].orEmpty());
             Remember(Session, Made, Donations, Crafts);
+            Session.Gifts.addAll(OnProfile(Gifts, Session.ProfileID) - Session.Donated);
             Session to Session.Plan();
         }, {
             (Session: MuseumSession, Plan: MuseumPlan) ->
@@ -228,8 +254,20 @@ object MuseumCrafterModule : Module {
         return MuseumSession(Book, Prices(Bazaar), Donated, Owned, Stock, Target, Coins, MuseumPriority.Of(Priority.Value), Plain, Source.ProfileID ?: "");
     }
 
-    private fun Remembered(): List<String> {
-        return Crafted.Value.split(SEPARATOR).filter(String::isNotEmpty);
+    private fun Entries(Source: StringSetting): List<String> {
+        return Source.Value.split(SEPARATOR).filter(String::isNotEmpty);
+    }
+
+    private fun OnProfile(Entries: List<String>, ProfileID: String): List<String> {
+        return Entries.filter {
+            Entry: String -> Entry.contains(PROFILE_SEPARATOR) && IsSame(Entry.substringBefore(PROFILE_SEPARATOR), ProfileID);
+        }.map {
+            Entry: String -> Entry.substringAfter(PROFILE_SEPARATOR);
+        };
+    }
+
+    private fun IsSame(First: String, Second: String): Boolean {
+        return First.replace("-", "") == Second.replace("-", "");
     }
 
     private fun Remember(Session: MuseumSession, Made: List<String>, Donations: Set<String>, Crafts: Set<String>) {
@@ -246,11 +284,16 @@ object MuseumCrafterModule : Module {
     }
 
     private fun Save(Session: MuseumSession) {
-        val Others: List<String> = Remembered().filter {
-            Entry: String -> Entry.contains(PROFILE_SEPARATOR) && !Entry.startsWith(Session.ProfileID + PROFILE_SEPARATOR);
+        Store(Crafted, Session.ProfileID, Session.Made);
+        Store(Donatable, Session.ProfileID, Session.Gifts);
+    }
+
+    private fun Store(Goal: StringSetting, ProfileID: String, IDs: Collection<String>) {
+        val Others: List<String> = Entries(Goal).filter {
+            Entry: String -> Entry.contains(PROFILE_SEPARATOR) && !Entry.startsWith(ProfileID + PROFILE_SEPARATOR);
         };
-        Crafted.Value = (Others + Session.Made.map {
-            ID: String -> Session.ProfileID + PROFILE_SEPARATOR + ID;
+        Goal.Value = (Others + IDs.map {
+            ID: String -> ProfileID + PROFILE_SEPARATOR + ID;
         }).joinToString(SEPARATOR);
     }
 
@@ -337,9 +380,8 @@ object MuseumCrafterModule : Module {
             Data: CompoundTag -> Data.getStringOr("id", "");
         };
         val Given: Set<String> = Recent(HeardDonated);
-        return Remembered().map {
-            Entry: String -> Entry.substringAfter(PROFILE_SEPARATOR);
-        }.distinct().filter {
+        if (Playing.isEmpty()) return listOf();
+        return OnProfile(Entries(Donatable), Playing).distinct().filter {
             ID: String -> Book.Pieces(ID).all {
                 Piece: String -> Copies[Piece]?.none(::IsUpgraded) == true;
             } && Given.none {

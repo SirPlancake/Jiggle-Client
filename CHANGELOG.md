@@ -46,6 +46,7 @@
 - `/jc` on its own opens the menu
 - Terminal Waypoints: no longer skips a section when Hypixel sends the message for its last device twice
 - Necron Spot: Through Walls is now off by default and has a warning badge. A setting you already saved stays as it is
+- Auto Donate only gives away items Museum Crafter made on the profile you're playing, and never ones with an upgrade such as etherwarp or ability scrolls
 
 ## 1.0.4
 

@@ -16,6 +16,7 @@ class MuseumSession(val Book: MuseumBook, val Prices: Map<String, Double>, val D
     val Ready: MutableSet<String> = Plain.toMutableSet();
     val Blocked: MutableSet<String> = linkedSetOf();
     val Made: MutableSet<String> = linkedSetOf();
+    val Gifts: MutableSet<String> = linkedSetOf();
     val Locked: MutableSet<String> = linkedSetOf();
     var Spent: Double = 0.0;
 
@@ -73,7 +74,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         private val PRICE: Regex = Regex("(?:Price|Total|Cost): ([\\d,.]+) coins", RegexOption.IGNORE_CASE);
         private val AMOUNT: Regex = Regex("Amount: ([\\d,]+)", RegexOption.IGNORE_CASE);
         private val BOUGHT: Regex = Regex("\\[Bazaar] Bought ([\\d,]+)x (.+) for ([\\d,.]+) coins");
-        val CRAFTED: Regex = Regex("You Supercrafted (.+?)(?: ?x[\\d,]+)?!");
+        val CRAFTED: Regex = Regex("^(?:§.|\\s)*You Supercrafted (.+?)(?: ?x[\\d,]+)?!");
     }
 
     private enum class Phase {
@@ -88,6 +89,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
 
     private var Goals: ArrayDeque<MuseumGoal> = ArrayDeque();
     private var Current: MuseumGoal? = null;
+    private var FoundPiece: Boolean = false;
     private var Steps: List<Pair<String, Int>> = listOf();
     private var Index: Int = 0;
     private var Finished: Int = 0;
@@ -167,6 +169,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         if (Goal.Cost > Session.Limit - Session.Spent) return FitLimit();
         Announce(Goal);
         Current = Goal;
+        FoundPiece = false;
         Steps = Goal.Crafts.toList();
         Log("next is " + Goal.Name + ", " + Steps + ", about " + Goal.Cost.toLong() + " coins");
         Move(Phase.CHECKING, 0);
@@ -241,6 +244,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         if (ClickedAt != 0L) return AwaitCraft(Now);
         if (!Asked && State == Phase.CRAFTING && IsPiece(ID) && Holds(Player, ID)) {
             Log("already holding " + ID + ", not crafting it again");
+            FoundPiece = true;
             return StepDone();
         }
         if (!Asked) return Ask(Player, RECIPE_COMMAND + ID, Now);
@@ -367,6 +371,7 @@ class MuseumRunner(private val Session: MuseumSession, private val Delay: Long, 
         if (Index + 1 < Steps.size) return Move(Phase.CRAFTING, Index + 1);
         val Goal: MuseumGoal = Current ?: return Stop("Stopped.");
         Session.Made.add(Goal.ID);
+        if (!FoundPiece) Session.Gifts.add(Goal.ID);
         OnMade(Goal.ID);
         NextGoal();
     }
