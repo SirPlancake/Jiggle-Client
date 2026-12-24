@@ -6,11 +6,18 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import kotlin.math.roundToInt;
 
 interface HUDElement {
+    companion object {
+        private const val SMALLEST: Int = 25;
+        private const val LARGEST: Int = 400;
+    }
+
     val ID: String;
     val Label: String;
     var X: Double;
     var Y: Double;
     var Size: Int;
+    val Sizes: IntRange
+        get() = SMALLEST..LARGEST;
     val Resizable: Boolean
         get() = false;
 

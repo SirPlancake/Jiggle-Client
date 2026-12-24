@@ -86,8 +86,9 @@ object ChatHUD : HUDElement {
     override var Size: Int
         get() = CustomChatModule.TextSize.Value;
         set(Value) {
-            CustomChatModule.TextSize.Value = Value;
+            CustomChatModule.TextSize.Value = Value.coerceIn(Sizes);
         }
+    override val Sizes: IntRange = CustomChatModule.MIN_SIZE..CustomChatModule.MAX_SIZE;
     override val Resizable: Boolean = true;
 
     override fun Editable(): Boolean {

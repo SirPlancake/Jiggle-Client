@@ -18,8 +18,6 @@ class GUIEditScreen : JiggleScreen(Component.literal("Edit GUI")) {
         private const val GRID_OPACITY: Float = 0.05f;
         private const val GRID_DRAG_OPACITY: Float = 0.1f;
         private const val SIZE_STEP: Int = 5;
-        private const val MIN_SIZE: Int = 25;
-        private const val MAX_SIZE: Int = 400;
         private const val HANDLE_SIZE: Int = 14;
     }
 
@@ -71,7 +69,7 @@ class GUIEditScreen : JiggleScreen(Component.literal("Edit GUI")) {
     override fun mouseScrolled(MouseX: Double, MouseY: Double, Horizontal: Double, Vertical: Double): Boolean {
         val Element: HUDElement? = ElementAt(MouseX, MouseY);
         if (Vertical == 0.0 || Element == null) return super.mouseScrolled(MouseX, MouseY, Horizontal, Vertical);
-        Element.Size = (Element.Size + if (Vertical > 0) SIZE_STEP else -SIZE_STEP).coerceIn(MIN_SIZE, MAX_SIZE);
+        Element.Size = (Element.Size + if (Vertical > 0) SIZE_STEP else -SIZE_STEP).coerceIn(Element.Sizes);
         return true;
     }
 

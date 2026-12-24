@@ -13,8 +13,8 @@ object CustomChatModule : Module {
     const val MAX_WIDTH: Int = 600;
     const val MIN_LINES: Int = 3;
     const val MAX_LINES: Int = 40;
-    private const val MIN_SIZE: Int = 50;
-    private const val MAX_SIZE: Int = 200;
+    const val MIN_SIZE: Int = 50;
+    const val MAX_SIZE: Int = 200;
     private const val SHORTEST_TIME: Int = 3;
     private const val LONGEST_TIME: Int = 60;
     private const val LEAST_HISTORY: Int = 100;
