@@ -2,7 +2,9 @@ package dev.sirplancake.client.util.hypixel;
 
 import dev.sirplancake.client.util.HypixelUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import java.lang.ref.WeakReference;
 import kotlin.math.floor;
 
 object Dungeon {
@@ -11,12 +13,18 @@ object Dungeon {
     private const val CELL_SHIFT: Int = 8;
     private const val GRID_START: Double = -200.0;
     private const val GRID_END: Double = -8.0;
+    private const val TICK_MILLIS: Long = 50L;
     private val FLOOR: Regex = Regex("The Catacombs \\(([FM]\\d|E)\\)");
     private val AREA: Regex = Regex("^Dungeon: (.+)$");
 
+    private var ReadLevel: WeakReference<ClientLevel?> = WeakReference(null);
+    private var ReadAt: Long = 0L;
+    private var Floor: String? = null;
+    private var Inside: Boolean = false;
+
     fun IsDungeon(): Boolean {
-        if (!HypixelUtil.IsSkyBlock()) return false;
-        return GetFloor() != null || HypixelUtil.Find(HypixelUtil.GetTabList(), AREA) != null;
+        Read();
+        return Inside;
     }
 
     fun IsClearing(): Boolean {
@@ -55,7 +63,18 @@ object Dungeon {
     }
 
     fun GetFloor(): String? {
-        if (!HypixelUtil.IsSkyBlock()) return null;
-        return HypixelUtil.Find(HypixelUtil.GetSidebar(), FLOOR);
+        Read();
+        return Floor;
+    }
+
+    private fun Read() {
+        val Level: ClientLevel? = Minecraft.getInstance().level;
+        val Now: Long = System.currentTimeMillis();
+        if (Level === ReadLevel.get() && Now - ReadAt in 0 until TICK_MILLIS) return;
+        ReadLevel = WeakReference(Level);
+        ReadAt = Now;
+        val OnSkyBlock: Boolean = HypixelUtil.IsSkyBlock();
+        Floor = if (OnSkyBlock) HypixelUtil.Find(HypixelUtil.GetSidebar(), FLOOR) else null;
+        Inside = Floor != null || (OnSkyBlock && HypixelUtil.Find(HypixelUtil.GetTabList(), AREA) != null);
     }
 }
