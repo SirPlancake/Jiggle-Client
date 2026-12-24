@@ -23,6 +23,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import java.lang.ref.WeakReference;
 
 object TerminalSolverModule : Module {
     private class Layout(val Left: Int, val Top: Int, val Right: Int, val Bottom: Int, private val GridLeft: Int, private val GridTop: Int, val Cell: Int, private val Pitch: Int, val Cells: Map<Int, IntArray>) {
@@ -75,9 +76,8 @@ object TerminalSolverModule : Module {
     override val Stored: List<Setting<*>> = listOf(CurrentColor, NextColor, ThirdColor, BlockWrong);
 
     private var Hovered: Int = -1;
-    private var PackedWindow: Int = -1;
+    private var ShownMenu: WeakReference<AbstractContainerMenu> = WeakReference(null);
     private val Packed: MutableMap<Int, IntArray> = linkedMapOf();
-    private var AnimatedWindow: Int = -1;
     private var OpenedAt: Long = 0L;
     private var LastFrame: Long = 0L;
     private var Panel: FloatArray? = null;
@@ -128,13 +128,6 @@ object TerminalSolverModule : Module {
         val Grid: Layout = Layout(Open);
         val RealX: Int = RenderUtil.ToRealPixels(MouseX.toDouble());
         val RealY: Int = RenderUtil.ToRealPixels(MouseY.toDouble());
-        if (Menu.containerId != AnimatedWindow) {
-            AnimatedWindow = Menu.containerId;
-            OpenedAt = System.nanoTime();
-            Panel = null;
-            Hovers.clear();
-            Presses.clear();
-        }
         val Seconds: Float = AnimationUtil.SecondsSince(LastFrame).coerceAtMost(1.0f);
         LastFrame = System.nanoTime();
         val Opening: Float = AnimationUtil.EaseOutCubic(AnimationUtil.SecondsSince(OpenedAt) / OPEN_SECONDS);
@@ -246,16 +239,23 @@ object TerminalSolverModule : Module {
         Presses[Slot] = System.nanoTime();
     }
 
+    private fun Follow(Menu: AbstractContainerMenu) {
+        if (ShownMenu.get() === Menu) return;
+        ShownMenu = WeakReference(Menu);
+        OpenedAt = System.nanoTime();
+        Panel = null;
+        Packed.clear();
+        Hovers.clear();
+        Presses.clear();
+    }
+
     private fun Layout(Open: AbstractContainerScreen<*>): Layout {
         val Game: Minecraft = Minecraft.getInstance();
         val Menu: AbstractContainerMenu = Open.menu;
+        Follow(Menu);
         val Type: Kind = Terminals.KindOf(Open);
         val Cells: MutableMap<Int, IntArray> = linkedMapOf();
         if (Type == Kind.LETTER || Type == Kind.COLOR) {
-            if (Menu.containerId != PackedWindow) {
-                PackedWindow = Menu.containerId;
-                Packed.clear();
-            }
             for (Slot: Int in Terminals.Targets(Menu, Type, Terminals.TitleOf(Open))) {
                 if (Slot !in Packed) Packed[Slot] = intArrayOf(Packed.size % PER_LINE, Packed.size / PER_LINE);
             }

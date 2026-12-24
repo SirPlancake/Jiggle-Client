@@ -85,6 +85,7 @@
 - The names of Auto Close Chests and Auto Experiments no longer run into their warning badge in the menu
 - Custom Chat settings with an impossible value in the config file, such as a negative number of lines, no longer crash Edit GUI
 - `/jc update` explains in plain words when it can't reach GitHub or can't read the answer, instead of showing a technical message
+- Terminal Solver: a new terminal no longer shows leftover boxes from an earlier one when the game reuses its window number
 
 ## 1.0.4
 
