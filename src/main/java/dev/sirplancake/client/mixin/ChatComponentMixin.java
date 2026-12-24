@@ -6,6 +6,7 @@ import dev.sirplancake.client.hud.chat.ChatHUD;
 import dev.sirplancake.client.hud.chat.ChatChannels;
 import dev.sirplancake.client.hud.chat.ChatHistory;
 import dev.sirplancake.client.hud.chat.ChatStack;
+import dev.sirplancake.client.module.misc.render.ChatPeekModule;
 import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import java.util.List;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -42,6 +43,16 @@ public abstract class ChatComponentMixin {
         if (!ChatHUD.Sync(allMessages) || Restricted(Mode)) return;
         ChatHUD.DrawChat(Graphics, trimmedMessages, chatScrollbarPos, newMessageSinceScroll, Mode.foreground, Insertions);
         Info.cancel();
+    }
+
+    @ModifyVariable(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V", at = @At("HEAD"), argsOnly = true)
+    private ChatComponent.DisplayMode OnMode(ChatComponent.DisplayMode Mode) {
+        return Mode == ChatComponent.DisplayMode.BACKGROUND && ChatPeekModule.IsPeeking() ? ChatComponent.DisplayMode.FOREGROUND : Mode;
+    }
+
+    @ModifyExpressionValue(method = {"addMessageToDisplayQueue", "getHeight()I"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;isChatFocused()Z"))
+    private boolean OnFocused(boolean Focused) {
+        return Focused || ChatPeekModule.IsPeeking();
     }
 
     @Inject(method = "captureClickableText", at = @At("HEAD"), cancellable = true)

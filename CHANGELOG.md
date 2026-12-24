@@ -3,6 +3,7 @@
 ## Next
 
 - New: Tooltip Scrolling folds an item's lore line by line while you hold Ctrl and scroll up, and brings it back when you scroll down. It can also move the tooltip instead, and other tooltip mods no longer react to the same scroll
+- New: Chat Peek shows the whole chat while you hold Z, both in the normal chat and in Custom Chat, and the mouse wheel scrolls through it. You can change the key in Minecraft's controls
 - One broken value in the config file no longer resets your other settings and API key, and a copy of the broken file is kept
 - Hide Players no longer shows players who are invisible
 - Lights Device: marks the levers you still have to flip instead of one wrong block

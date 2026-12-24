@@ -124,6 +124,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Arrow Tracer | Shows where your arrow will fly and land. |
 | Hide Players | Makes nearby players see-through, or hides them. |
 | Custom Chat | Replaces the chat with a cleaner one you can move and resize, with channel tabs, search, saved history, spam hiding and a right-click menu. |
+| Chat Peek | Shows the whole chat while you hold Z, without opening it. Scroll to read older messages. |
 | Hide Potion UI | Hides the potion effects next to your inventory. |
 | Enchant List | Shows enchants as a list, one on each line. |
 | Tooltip Scrolling | Folds an item's lore line by line while you hold Ctrl and scroll, or moves the tooltip. |

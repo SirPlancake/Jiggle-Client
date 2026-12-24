@@ -12,9 +12,11 @@ import net.minecraft.resources.Identifier;
 object JiggleKeys {
     private val CATEGORY: KeyMapping.Category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "main"));
     val OPEN_MENU: KeyMapping = KeyMapping("key.jiggle-client.open_menu", InputConstants.KEY_RSHIFT, CATEGORY);
+    val PEEK_CHAT: KeyMapping = KeyMapping("key.jiggle-client.peek_chat", InputConstants.KEY_Z, CATEGORY);
 
     fun Register() {
         KeyMappingHelper.registerKeyMapping(OPEN_MENU);
+        KeyMappingHelper.registerKeyMapping(PEEK_CHAT);
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft ->
             while (OPEN_MENU.consumeClick()) Game.gui.setScreen(ConfigScreen(null));

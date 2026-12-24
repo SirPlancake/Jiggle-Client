@@ -1,4 +1,5 @@
 {
   "key.category.jiggle-client.main": "Jiggle Client",
-  "key.jiggle-client.open_menu": "Open Menu"
+  "key.jiggle-client.open_menu": "Open Menu",
+  "key.jiggle-client.peek_chat": "Peek Chat"
 }

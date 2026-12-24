@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.hud.HUDElement;
+import dev.sirplancake.client.module.misc.render.ChatPeekModule;
 import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import dev.sirplancake.client.screen.GUIEditScreen;
 import dev.sirplancake.client.util.AnimationUtil;
@@ -69,6 +70,7 @@ object ChatHUD : HUDElement {
     private var View: Float = 0.0f;
     private var Height: Float = 0.0f;
     private var Opened: Float = 0.0f;
+    private var Revealed: Float = 0.0f;
     private var Newest: GuiMessage.Line? = null;
     private var LastFrame: Long = System.nanoTime();
     private var Layout: List<Any> = listOf();
@@ -171,7 +173,7 @@ object ChatHUD : HUDElement {
 
     @JvmStatic
     fun PageLines(Focused: Boolean): Int {
-        return if (Focused) CustomChatModule.OpenLines.Value else CustomChatModule.ClosedLines.Value;
+        return if (Focused || ChatPeekModule.IsPeeking()) CustomChatModule.OpenLines.Value else CustomChatModule.ClosedLines.Value;
     }
 
     @JvmStatic
@@ -180,16 +182,18 @@ object ChatHUD : HUDElement {
         if (Game.gui.screen() is GUIEditScreen) return;
         val Seconds: Float = AnimationUtil.SecondsSince(LastFrame);
         LastFrame = System.nanoTime();
+        val Whole: Boolean = Focused || ChatPeekModule.IsPeeking();
         Drawn = Lines;
         if (Focused) ChatChannels.Read();
         Follow(Lines, Scroll);
         View = Ease(View, Scroll.toFloat(), SLIDE_RATE, Seconds);
         Opened = Ease(Opened, if (Focused) 1.0f else 0.0f, OPEN_RATE, Seconds);
+        Revealed = Ease(Revealed, if (Whole) 1.0f else 0.0f, OPEN_RATE, Seconds);
         val Ages: (GuiMessage.Line) -> Float = {
-            Line: GuiMessage.Line -> maxOf(Fade(Game.gui.hud.guiTicks - Line.addedTime()), Opened);
+            Line: GuiMessage.Line -> maxOf(Fade(Game.gui.hud.guiTicks - Line.addedTime()), Revealed);
         };
-        val Strength: Float = maxOf(Opened, Lines.firstOrNull()?.let(Ages) ?: 0.0f);
-        val Goal: Float = if (Focused) CustomChatModule.OpenLines.Value.toFloat() else RecentLines(Game, Lines).toFloat();
+        val Strength: Float = maxOf(Revealed, Lines.firstOrNull()?.let(Ages) ?: 0.0f);
+        val Goal: Float = if (Whole) CustomChatModule.OpenLines.Value.toFloat() else RecentLines(Game, Lines).toFloat();
         Height = if (Strength < SETTLED) Goal else Ease(Height, Goal, OPEN_RATE, Seconds);
         if (Strength < SETTLED || Height < SETTLED) return;
         val Left: Int = Left();
@@ -202,16 +206,16 @@ object ChatHUD : HUDElement {
         DrawPanel(Graphics, Left, Header, Right, Floor, Strength);
         if (Focused && CustomChatModule.Tabs.Value) ChatTabs.Draw(Graphics, Left, Header, Right, MouseX(), MouseY(), Opened, Seconds);
         if (Focused) DrawInput(Graphics, Left, Bottom, Right, Opened);
-        if (Focused && Lines.isEmpty()) DrawEmpty(Graphics, Game, (Left + Right) / 2, (Top + Bottom) / 2);
+        if (Whole && Lines.isEmpty()) DrawEmpty(Graphics, Game, (Left + Right) / 2, (Top + Bottom) / 2);
         Graphics.enableScissor(Left, Top + Scaled(PADDING), Right, Bottom - Scaled(PADDING));
         if (Focused) DrawMarked(Graphics, Lines, Left, Right, Bottom);
         if (Focused && CustomChatModule.Highlight.Value && !ChatMenu.IsOpen()) DrawHovered(Graphics, Lines, Left, Right, Bottom);
         DrawLines(Graphics, Game, Lines, Left, Bottom, Focused, Insertions, Ages);
         Graphics.disableScissor();
-        if (Focused) DrawScrollbar(Graphics, Lines.size, Top, Right, Bottom);
-        PillShown = Focused && Unread && Scroll > 0;
+        if (Whole) DrawScrollbar(Graphics, Lines.size, Top, Right, Bottom);
+        PillShown = Whole && Unread && Scroll > 0;
         val Told: Boolean = System.currentTimeMillis() < NoticeUntil;
-        if (Focused && (Told || PillShown)) DrawPill(Graphics, Game, if (Told) Notice else UNREAD, Right, Bottom);
+        if (Whole && (Told || PillShown)) DrawPill(Graphics, Game, if (Told) Notice else UNREAD, Right, Bottom);
         RenderUtil.EndHighResolution(Graphics);
     }
 
@@ -339,8 +343,8 @@ object ChatHUD : HUDElement {
         val Thumb: Int = maxOf(Scaled(SHORTEST_THUMB), Track * Page / Total).coerceAtMost(Track);
         val Progress: Float = (View / (Total - Page)).coerceIn(0.0f, 1.0f);
         val ThumbTop: Int = TrackTop + ((Track - Thumb) * (1.0f - Progress)).roundToInt();
-        RenderUtil.RoundedFill(Graphics, BarLeft, TrackTop, BarLeft + Wide, TrackTop + Track, Wide / 2, RenderUtil.WithAlpha(TRACK, Opened));
-        RenderUtil.RoundedFill(Graphics, BarLeft, ThumbTop, BarLeft + Wide, ThumbTop + Thumb, Wide / 2, RenderUtil.WithAlpha(CustomChatModule.Accent.Value, Opened));
+        RenderUtil.RoundedFill(Graphics, BarLeft, TrackTop, BarLeft + Wide, TrackTop + Track, Wide / 2, RenderUtil.WithAlpha(TRACK, Revealed));
+        RenderUtil.RoundedFill(Graphics, BarLeft, ThumbTop, BarLeft + Wide, ThumbTop + Thumb, Wide / 2, RenderUtil.WithAlpha(CustomChatModule.Accent.Value, Revealed));
     }
 
     private fun DrawPill(Graphics: GuiGraphicsExtractor, Game: Minecraft, Label: String, Right: Int, Bottom: Int) {
@@ -348,8 +352,8 @@ object ChatHUD : HUDElement {
         val Tall: Int = Scaled(PILL_HEIGHT);
         val PillTop: Int = Bottom - Scaled(PADDING) - Tall;
         val Center: Int = Right - Scaled(PADDING) * 2 - Half;
-        RenderUtil.RoundedFill(Graphics, Center - Half, PillTop, Center + Half, PillTop + Tall, Tall / 2, RenderUtil.WithAlpha(CustomChatModule.Accent.Value, Opened));
-        RenderUtil.CenteredText(Graphics, Game.font, Label, Center.toFloat(), PillTop + Tall / 2.0f, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opened), Unit());
+        RenderUtil.RoundedFill(Graphics, Center - Half, PillTop, Center + Half, PillTop + Tall, Tall / 2, RenderUtil.WithAlpha(CustomChatModule.Accent.Value, Revealed));
+        RenderUtil.CenteredText(Graphics, Game.font, Label, Center.toFloat(), PillTop + Tall / 2.0f, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Revealed), Unit());
     }
 
     private fun PillHalf(Label: String): Int {
@@ -371,7 +375,7 @@ object ChatHUD : HUDElement {
     }
 
     private fun DrawEmpty(Graphics: GuiGraphicsExtractor, Game: Minecraft, CenterX: Int, CenterY: Int) {
-        RenderUtil.CenteredText(Graphics, Game.font, if (Query().isEmpty()) NOTHING else NOT_FOUND, CenterX.toFloat(), CenterY.toFloat(), RenderUtil.WithAlpha(ThemeUtil.ACCENT, Opened), Unit());
+        RenderUtil.CenteredText(Graphics, Game.font, if (Query().isEmpty()) NOTHING else NOT_FOUND, CenterX.toFloat(), CenterY.toFloat(), RenderUtil.WithAlpha(ThemeUtil.ACCENT, Revealed), Unit());
     }
 
     private fun Viewed(): ChatChannel {
