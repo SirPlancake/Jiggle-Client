@@ -67,6 +67,7 @@ object HypixelAPI {
         Profile.WorthProblem = null;
         Profile.RetryAt = Long.MAX_VALUE;
         Run({
+            ItemLook.Prepare();
             val Calculator: NetworthCalculator = Prices();
             val Donated: Result<JsonObject?> = Museum(Profile.Source);
             Calculator.Calculate(Profile.Source, Donated.getOrNull()) to Donated.isFailure;

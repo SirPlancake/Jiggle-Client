@@ -2,6 +2,7 @@ package dev.sirplancake.client.screen.profile;
 
 import dev.sirplancake.client.profile.LevelProgress;
 import dev.sirplancake.client.profile.NameStyle;
+import dev.sirplancake.client.profile.WorthItem;
 import dev.sirplancake.client.util.NumberUtil;
 import dev.sirplancake.client.util.RainbowUtil;
 import dev.sirplancake.client.util.RenderUtil;
@@ -36,9 +37,11 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         private const val SLOT_TINT: Float = 0.55f;
         private const val FIGURE_OPACITY: Float = 0.5f;
         private const val ELLIPSIS: String = "...";
+        private const val ICON_NANOS: Long = 4_000_000L;
     }
 
     private val Unit: Float = RenderUtil.TextScale() / 2.0f;
+    private var IconNanos: Long = 0L;
     var Hint: List<String>? = null
         private set;
     var Picked: (() -> WorthModal)? = null
@@ -129,6 +132,19 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         RenderUtil.Item(Graphics, Stack, RealX(X), RealY(Y), RenderUtil.ScalePixels(Size), Opacity);
     }
 
+    fun LoadIcon(Item: WorthItem) {
+        if (Item.HasIcon() || IconNanos >= ICON_NANOS) return;
+        val StartedAt: Long = System.nanoTime();
+        Item.LoadIcon();
+        IconNanos += System.nanoTime() - StartedAt;
+    }
+
+    fun Sees(Y: Int, Height: Int): Boolean {
+        val Scale: Int = Minecraft.getInstance().window.guiScale;
+        val Middle: Int = RealX(Width / 2) / Scale;
+        return Graphics.containsPointInScissor(Middle, RealY(Y) / Scale) || Graphics.containsPointInScissor(Middle, RealY(Y + Height) / Scale);
+    }
+
     fun PlayerTitle(Level: Int?): String {
         return if (Level == null) Player.RankColor + Player.Name else NameStyle.Title(Level, Player.RankColor, Player.Name);
     }
@@ -167,7 +183,7 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         val Inset: Int = (Size - SLOT_ICON) / 2;
         val Border: Int = ARGB.srgbLerp(if (Over) 1.0f else SLOT_TINT, ThemeUtil.BORDER, Color);
         RenderUtil.RoundedBox(Graphics, RealX(X), RealY(Y), RealX(X + Size), RealY(Y + Size), RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(Border, Opacity), RenderUtil.WithAlpha(if (Over) ThemeUtil.HOVER_SURFACE else ThemeUtil.CARD, Opacity));
-        Item(Stack, X + Inset, Y + Inset, SLOT_ICON);
+        if (Stack.isEmpty) Fill(X + Size / 4, Y + Size / 4, Size / 2, Size / 2, RADIUS, ThemeUtil.BORDER) else Item(Stack, X + Inset, Y + Inset, SLOT_ICON);
         if (Count > 1) TextRight(NumberUtil.Compact(Count), X + Size - SLOT_EDGE, Y + Size - SLOT_EDGE * 2, ThemeUtil.FOREGROUND, SMALL);
         if (!Over) return;
         Hint = Rows();

@@ -54,6 +54,10 @@ object ItemLook {
         };
     };
 
+    fun Prepare() {
+        Modern(StringTag.valueOf("minecraft:stone"), 0);
+    }
+
     fun Stored(Entry: CompoundTag, Listing: JsonObject?): ItemStack {
         val Data: CompoundTag = Entry.getCompoundOrEmpty("tag");
         val Stack: ItemStack = Updated(Entry.get("id") ?: return ItemStack.EMPTY, Entry.getIntOr("Damage", 0));
@@ -113,13 +117,17 @@ object ItemLook {
     }
 
     private fun Updated(ID: Tag, Damage: Int): ItemStack {
+        return Named(Modern(ID, Damage));
+    }
+
+    private fun Modern(ID: Tag, Damage: Int): String {
         val Old: CompoundTag = CompoundTag();
         Old.put("id", ID);
         Old.putByte("Count", 1);
         Old.putShort("Damage", Damage.toShort());
         val Current: Int = SharedConstants.getCurrentVersion().dataVersion().version();
         val Fixed: Tag = DataFixers.getDataFixer().update(References.ITEM_STACK, Dynamic(NbtOps.INSTANCE, Old), OLD_VERSION, Current).value;
-        return Named((Fixed as? CompoundTag)?.getStringOr("id", "") ?: "");
+        return (Fixed as? CompoundTag)?.getStringOr("id", "") ?: "";
     }
 
     private fun Named(Name: String): ItemStack {

@@ -50,9 +50,12 @@ object NetworthPage {
         if (Result.Top(1).isEmpty()) return Below;
         val Columns: Int = (Painter.Width + GAP) / (SLOT_SIZE + GAP);
         val Size: Int = (Painter.Width + GAP) / Columns - GAP;
-        return Painter.Grid(Result.Top(Columns * SLOT_ROWS), Columns, Size, Painter.Heading("Most Valuable Items", Below)) {
+        val Shown: List<Pair<WorthItem, String>> = Result.Top(Columns * SLOT_ROWS);
+        val Bottom: Int = Painter.Grid(Shown, Columns, Size, Painter.Heading("Most Valuable Items", Below)) {
             Entry: Pair<WorthItem, String>, X: Int, Y: Int, _: Int -> DrawItem(Painter, Entry.first, Entry.second, X, Y, Size);
         };
+        for (Entry: Pair<WorthItem, String> in Shown) Painter.LoadIcon(Entry.first);
+        return Bottom;
     }
 
     private fun Banner(Painter: ProfilePainter, Total: String, Note: String) {
@@ -83,12 +86,17 @@ object NetworthPage {
     }
 
     private fun DrawItem(Painter: ProfilePainter, Item: WorthItem, Place: String, X: Int, Y: Int, Size: Int) {
-        val Icon: ItemStack = if (Item.Icon.isEmpty) ProfileIcons.Of(Place) else Item.Icon;
-        Painter.Slot(Icon, Item.Count, NameColor(Item.Name), X, Y, Size, {
+        if (Painter.Sees(Y, Size)) Painter.LoadIcon(Item);
+        Painter.Slot(Icon(Item, Place), Item.Count, NameColor(Item.Name), X, Y, Size, {
             WorthModal(Item, Place, Painter.Player);
         }) {
             Explain(Item, Place);
         };
+    }
+
+    private fun Icon(Item: WorthItem, Place: String): ItemStack {
+        if (!Item.HasIcon()) return ItemStack.EMPTY;
+        return if (Item.Icon.isEmpty) ProfileIcons.Of(Place) else Item.Icon;
     }
 
     private fun NameColor(Name: String): Int {

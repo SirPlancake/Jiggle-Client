@@ -9,12 +9,21 @@ class WorthSource(val Member: JsonObject, val ProfileID: String?, val PlayerID: 
 class WorthPart(val Name: String, val Value: Double);
 
 class WorthItem(val Name: String, val Count: Int, val Lore: List<String>, Found: List<WorthPart>, Look: () -> ItemStack) {
+    private val Loader: Lazy<ItemStack> = lazy(Look);
     val Parts: List<WorthPart> = Found.filter {
         Part: WorthPart -> Part.Value > 0.0;
     }.sortedByDescending(WorthPart::Value);
     val Each: Double = Parts.sumOf(WorthPart::Value);
     val Value: Double = Each * Count;
-    val Icon: ItemStack by lazy(Look);
+    val Icon: ItemStack by Loader;
+
+    fun HasIcon(): Boolean {
+        return Loader.isInitialized();
+    }
+
+    fun LoadIcon() {
+        Loader.value;
+    }
 }
 
 class WorthCategory(val Name: String, val Value: Double, Found: List<WorthItem>) {

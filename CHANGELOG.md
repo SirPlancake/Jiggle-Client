@@ -67,6 +67,7 @@
 - The last dungeon no longer stays in memory after you leave it, so the game uses less memory between runs
 - Auto Donate says which items it couldn't donate, and tries them again after you switch servers
 - Quiz no longer paints the right answer red when another answer is part of it, such as Zombie and Zombie Villager
+- Opening the Networth page no longer freezes the game while its item icons load
 
 ## 1.0.4
 
