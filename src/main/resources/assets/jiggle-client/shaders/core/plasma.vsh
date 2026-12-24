@@ -12,7 +12,7 @@ layout(std140) uniform Projection {
 };
 
 layout(location = 0) in vec3 Position;
-layout(location = 1) in vec2 UV0;
+layout(location = 1) in vec4 Color;
 
 layout(location = 0) out vec2 surface;
 layout(location = 1) out float phase;
@@ -23,5 +23,5 @@ void main() {
     float aspect = abs(ProjMat[1][1] / ProjMat[0][0]);
     surface = gl_Position.xy * vec2(aspect, 1.0);
 
-    phase = UV0.x * 6.28318530718;
+    phase = dot(floor(Color.rgb * 255.0 + 0.5), vec3(65536.0, 256.0, 1.0)) / 16777215.0 * 6.28318530718;
 }

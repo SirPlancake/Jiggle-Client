@@ -17,12 +17,12 @@ import org.joml.Matrix3x2fc;
 import java.util.function.Supplier;
 
 object PlasmaPipelines {
-    private val BACKGROUND: GuiPipeline = Lazy(Create("plasma", "plasma"));
-    private val TEXT: GuiPipeline = Lazy(Create("plasma_text", "plasma_text"));
-    private val GRAYSCALE_TEXT: GuiPipeline = Lazy(Create("plasma_text_grayscale", "plasma_text").withShaderDefine("IS_GRAYSCALE"));
+    private val BACKGROUND: GuiPipeline = Lazy(Create("plasma", "plasma").withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR));
+    private val TEXT: GuiPipeline = Lazy(CreateText("plasma_text"));
+    private val GRAYSCALE_TEXT: GuiPipeline = Lazy(CreateText("plasma_text_grayscale").withShaderDefine("IS_GRAYSCALE"));
 
-    fun DrawBackground(Graphics: GuiGraphicsExtractor, Texture: Identifier, Time: Float, Width: Int, Height: Int) {
-        Graphics.blit(BACKGROUND, Texture, 0, 0, Time, 0.0f, Width, Height, 0, 0, 1, 1, -1);
+    fun DrawBackground(Graphics: GuiGraphicsExtractor, Color: Int, Width: Int, Height: Int) {
+        Graphics.fill(BACKGROUND, 0, 0, Width, Height, Color);
     }
 
     fun Glyph(Pose: Matrix3x2fc, Letter: TextRenderable.Styled, Area: ScreenRectangle): GuiElementRenderState {
@@ -35,6 +35,12 @@ object PlasmaPipelines {
         });
     }
 
+    private fun CreateText(Name: String): RenderPipeline.Builder {
+        return Create(Name, "plasma_text")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR);
+    }
+
     private fun Create(Name: String, ShaderName: String): RenderPipeline.Builder {
         val Shader: Identifier = Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "core/" + ShaderName);
         return RenderPipeline.builder()
@@ -43,9 +49,7 @@ object PlasmaPipelines {
             .withFragmentShader(Shader)
             .withBindGroupLayout(BindGroupLayouts.PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS);
     }
 }
