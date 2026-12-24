@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 object LightsDeviceModule : Module {
     private const val SPREAD: Int = 4;
     private val CENTER: BlockPos = BlockPos(60, 134, 142);
+    private val SPOTS: List<BlockPos> = BlockPos.betweenClosed(CENTER.offset(-SPREAD, -SPREAD, -SPREAD), CENTER.offset(SPREAD, SPREAD, SPREAD)).map(BlockPos::immutable);
     private val AREA: DeviceArea = DeviceArea(Vec3.atCenterOf(CENTER));
 
     override val ID: String = "lights_device";
@@ -55,9 +56,9 @@ object LightsDeviceModule : Module {
     }
 
     private fun Find(Level: ClientLevel): List<BlockPos> {
-        return BlockPos.betweenClosed(CENTER.offset(-SPREAD, -SPREAD, -SPREAD), CENTER.offset(SPREAD, SPREAD, SPREAD)).filter {
+        return SPOTS.filter {
             Spot: BlockPos -> IsOff(Level, Spot);
-        }.map(BlockPos::immutable);
+        };
     }
 
     private fun IsOff(Level: ClientLevel, Spot: BlockPos): Boolean {
