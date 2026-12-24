@@ -166,7 +166,7 @@ object ProfileParser {
         val Type: String = Text(Data, "type") ?: "UNKNOWN";
         val Tier: Rarity = Rarity.Of(Text(Data, "tier"));
         val Experience: Double = Number(Data, "exp") ?: 0.0;
-        val Held: String? = Text(Data, "heldItem")?.removePrefix("PET_ITEM_");
-        return PetStat(Pretty(Type), Tier, Experience, Leveling.Pet(Type, Tier, Experience), Find(Data, "active")?.asBoolean == true, Held?.let(::Pretty));
+        val Held: String? = Text(Data, "heldItem");
+        return PetStat(Pretty(Type), Tier, Experience, Leveling.Pet(Type, Tier, Experience, Held), Find(Data, "active")?.asBoolean == true, Held?.removePrefix("PET_ITEM_")?.let(::Pretty));
     }
 }

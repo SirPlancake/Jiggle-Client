@@ -26,6 +26,7 @@
 - Hide Players no longer shows held items of faded players through walls when Improved Transparency is on (26.2)
 - Museum Crafter tells you when it will cost over 10% more than planned, for example because a recipe is locked and it picks a dearer item
 - Water Board no longer crashes when a lever is flipped right before it reads the board again
+- Pets holding a Tier Boost show their real level in the profile viewer
 
 ## 1.0.4
 

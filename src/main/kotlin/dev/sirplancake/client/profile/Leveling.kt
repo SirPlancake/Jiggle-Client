@@ -8,6 +8,8 @@ object Leveling {
     private const val DRAGON_FIRST: Double = 5555.0;
     private const val DRAGON_STEP: Double = 1_886_700.0;
     private const val BINGO: String = "BINGO";
+    private const val PHOENIX: String = "PHOENIX";
+    private const val TIER_BOOST: String = "PET_ITEM_TIER_BOOST";
     private val DRAGONS: Set<String> = setOf("GOLDEN_DRAGON", "JADE_DRAGON", "ROSE_DRAGON");
     private val CATACOMBS: List<Double> = Totals(listOf(
         50, 75, 110, 160, 230, 330, 470, 670, 950, 1340, 1890, 2665, 3760, 5260, 7380, 10300, 14400, 20000, 27600, 38000, 52500, 71500, 97000, 132000, 180000,
@@ -40,9 +42,15 @@ object Leveling {
         return LevelProgress((Experience / SKYBLOCK_STEP).toInt(), Experience % SKYBLOCK_STEP, SKYBLOCK_STEP);
     }
 
-    fun Pet(Type: String, Tier: Rarity, Experience: Double): LevelProgress {
-        val Goals: List<Double> = PetTotals(Type, Tier);
+    fun Pet(Type: String, Tier: Rarity, Experience: Double, Held: String?): LevelProgress {
+        val Goals: List<Double> = PetTotals(Type, if (Held == TIER_BOOST && Type != PHOENIX) Boosted(Tier) else Tier);
         return FromTotals(Experience, Goals, Goals.size);
+    }
+
+    private fun Boosted(Tier: Rarity): Rarity {
+        return Rarity.entries.getOrElse(Tier.ordinal + 1) {
+            Tier;
+        };
     }
 
     fun PetTotals(Type: String, Tier: Rarity): List<Double> {

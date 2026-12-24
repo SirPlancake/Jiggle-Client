@@ -103,7 +103,7 @@ class ItemPricer(private val Prices: PriceTable) {
         val Experience: Double = JsonUtil.Number(Data, "exp") ?: 0.0;
         val Held: String = JsonUtil.Text(Data, "heldItem") ?: "";
         val Skin: String = "PET_SKIN_" + JsonUtil.Text(Data, "skin");
-        val Level: Int = Leveling.Pet(Type, Tier, Experience).Level;
+        val Level: Int = Leveling.Pet(Type, Tier, Experience, Held).Level;
         val Parts: List<WorthPart> = listOf(WorthPart("Level " + Level + " Pet", PetBase(Type, Tier, Experience)), Part(Held), WorthPart(SkinName(Skin), Prices.Of(Skin)));
         val HeldLine: List<String> = if (Held.isEmpty()) listOf() else listOf("", "§6Held Item: §f" + Prices.Name(Held));
         val Details: List<String> = listOf("", "§7Experience: §e" + NumberUtil.Short(Experience)) + HeldLine + listOf("", COLORS[Tier] + "§l" + Tier.name + " PET");
