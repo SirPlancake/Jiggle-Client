@@ -1,4 +1,4 @@
-package dev.sirplancake.client.module.dungeons.misc;
+package dev.sirplancake.client.util;
 
 import dev.sirplancake.client.mixin.HudAccessor;
 import dev.sirplancake.client.version.Sounds;
@@ -8,30 +8,31 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import kotlin.math.ceil;
 
-object SpiritTitle {
-    private const val SPAWN_MILLIS: Long = 3500L;
-    private const val LATE_MILLIS: Long = 1500L;
-    private const val SECOND_MILLIS: Double = 1000.0;
-    private const val STAY_TICKS: Int = 10;
-    private const val FADE_TICKS: Int = 5;
+class CountdownTitle(private val Text: String) {
+    companion object {
+        private const val LATE_MILLIS: Long = 1500L;
+        private const val SECOND_MILLIS: Double = 1000.0;
+        private const val STAY_TICKS: Int = 10;
+        private const val FADE_TICKS: Int = 5;
+    }
 
-    private var SpawnsAt: Long = 0L;
+    private var EndsAt: Long = 0L;
     private var OwnTitle: Component? = null;
     private var OwnSubtitle: Component? = null;
 
-    fun Start(Ding: Boolean) {
-        SpawnsAt = System.currentTimeMillis() + SPAWN_MILLIS;
+    fun Start(Millis: Long, Ding: Boolean) {
+        EndsAt = System.currentTimeMillis() + Millis;
         if (Ding) Sounds.Ding();
     }
 
     fun Tick(Game: Minecraft, Color: Int) {
-        if (SpawnsAt == 0L) return;
-        val Left: Long = SpawnsAt - System.currentTimeMillis();
+        if (EndsAt == 0L) return;
+        val Left: Long = EndsAt - System.currentTimeMillis();
         if (Left < -LATE_MILLIS) {
             Stop();
             return;
         }
-        val Title: Component = Component.literal("Bear Spawning").withColor(ARGB.transparent(Color));
+        val Title: Component = Component.literal(Text).withColor(ARGB.transparent(Color));
         val Subtitle: Component = Countdown(Left);
         OwnTitle = Title;
         OwnSubtitle = Subtitle;
@@ -41,8 +42,8 @@ object SpiritTitle {
     }
 
     fun Stop() {
-        if (SpawnsAt == 0L) return;
-        SpawnsAt = 0L;
+        if (EndsAt == 0L) return;
+        EndsAt = 0L;
         val Game: Minecraft = Minecraft.getInstance();
         val Shown: HudAccessor = Game.gui.hud as HudAccessor;
         if (Shown.Title() === OwnTitle) Shown.SetTitle(null);

@@ -10,6 +10,7 @@ import dev.sirplancake.client.update.Updater;
 import dev.sirplancake.client.update.VersionChecker;
 import dev.sirplancake.client.util.ChatTarget;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
+import dev.sirplancake.client.util.hypixel.ServerClock;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ object JiggleClient : ClientModInitializer {
     override fun onInitializeClient() {
         JiggleCommand.Register();
         HUDManager.Register();
+        ServerClock.Register();
         DungeonScore.Register();
         ChatTarget.Register();
         ModuleManager.Register();

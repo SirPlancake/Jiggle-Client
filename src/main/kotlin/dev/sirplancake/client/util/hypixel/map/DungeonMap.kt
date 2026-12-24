@@ -90,6 +90,12 @@ object DungeonMap {
         };
     }
 
+    fun IsBlood(Cell: Int): Boolean {
+        return Picture.Rooms.any {
+            Target: Room -> Target.Type == RoomType.BLOOD && Cell in Target.Cells;
+        };
+    }
+
     private fun ShowsAll(): Boolean {
         return DungeonMapModule.Enabled && DungeonMapModule.FullMap.Value;
     }

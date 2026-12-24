@@ -3,6 +3,7 @@ package dev.sirplancake.client.module.dungeons.misc;
 import dev.sirplancake.client.JiggleClient;
 import dev.sirplancake.client.module.dungeons.message.BearMessageModule;
 import dev.sirplancake.client.util.ChatEvents;
+import dev.sirplancake.client.util.CountdownTitle;
 import dev.sirplancake.client.util.hypixel.Dungeon;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,6 +23,7 @@ object SpiritBears {
     private const val SCAN_TICKS: Int = 5;
     private val CODES: Regex = Regex("§.");
 
+    val Title: CountdownTitle = CountdownTitle("Bear Spawning");
     private val Kills: MutableSet<Int> = mutableSetOf();
     private var Lights: SpiritLights = SpiritLights();
     private var BearOut: Boolean = false;
@@ -54,13 +56,13 @@ object SpiritBears {
             Lights = SpiritLights();
             BearOut = false;
             Called = false;
-            SpiritTitle.Stop();
+            Title.Stop();
             return;
         }
         Level.entitiesForRendering().filterIsInstance<Mob>().filter(Mob::isDeadOrDying).forEach(::Count);
         val Filled: Boolean = Ticks++ % SCAN_TICKS == 0 && Lights.JustFilled(Level);
         if (Filled || Kills.size >= BearMessageModule.MobsNeeded()) Call();
-        if (SpiritESPModule.WantsTitle()) SpiritTitle.Tick(Game, SpiritESPModule.BearShade()) else SpiritTitle.Stop();
+        if (SpiritESPModule.WantsTitle()) Title.Tick(Game, SpiritESPModule.BearShade()) else Title.Stop();
     }
 
     private fun Count(Target: LivingEntity) {
@@ -80,7 +82,7 @@ object SpiritBears {
             JiggleClient.LOGGER.info("Spirit Bear spawned: {} kills counted, {}", Kills.size, Lights.Summary());
             Lights.OnBearSpawned();
             BearOut = true;
-            SpiritTitle.Stop();
+            Title.Stop();
         }
         if (Text != KILLED) return;
         Kills.clear();

@@ -116,14 +116,14 @@ object WorldRenderUtil {
         };
     }
 
-    fun Text(Context: WorldContext, Point: Vec3, Text: String, Color: Int) {
+    fun Text(Context: WorldContext, Point: Vec3, Text: String, Color: Int, Scale: Float = TEXT_SCALE) {
         val Camera: CameraRenderState = Context.levelState().cameraRenderState;
         val Writer: Font = Minecraft.getInstance().font;
         val Stack: PoseStack = Context.poseStack();
         Stack.pushPose();
         Stack.translate(Point.x - Camera.pos.x, Point.y - Camera.pos.y, Point.z - Camera.pos.z);
         Stack.rotateAround(Camera.orientation, 0.0f, 0.0f, 0.0f);
-        Stack.scale(TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
+        Stack.scale(Scale, -Scale, Scale);
         Context.submitNodeCollector().submitText(Stack, -Writer.width(Text) / 2.0f, 0.0f, Component.literal(Text).visualOrderText, true, Font.DisplayMode.SEE_THROUGH, FULL_BRIGHT, ARGB.opaque(Color), 0, 0);
         Stack.popPose();
     }

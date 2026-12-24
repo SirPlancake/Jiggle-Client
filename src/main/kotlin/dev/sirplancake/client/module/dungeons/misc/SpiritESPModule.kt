@@ -37,6 +37,7 @@ object SpiritESPModule : Module {
     private const val MIN_RADIUS: Int = 1;
     private const val MAX_RADIUS: Int = 15;
     private const val SPOT_INFLATE: Double = 0.002;
+    private const val SPAWN_MILLIS: Long = 3500L;
     private val SPOT: AABB = AABB(BlockPos(27, 81, 18)).inflate(SPOT_INFLATE);
     private val MIDDLE: AABB = AABB(BlockPos(5, 68, 5)).inflate(SPOT_INFLATE);
     private val CODES: Regex = Regex("§.");
@@ -108,7 +109,7 @@ object SpiritESPModule : Module {
     }
 
     fun OnSoon() {
-        if (WantsTitle()) SpiritTitle.Start(SpawnDing.Value);
+        if (WantsTitle()) SpiritBears.Title.Start(SPAWN_MILLIS, SpawnDing.Value);
     }
 
     fun Hidden(Target: Entity): Boolean {

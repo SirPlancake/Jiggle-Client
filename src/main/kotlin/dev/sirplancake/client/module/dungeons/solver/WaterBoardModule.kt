@@ -155,7 +155,6 @@ object WaterBoardModule : Module {
             Reset();
             return;
         }
-        val Passed: Int = ServerClock.Take();
         val MinX: Int = Dungeon.RoomCorner(Player.x);
         val MinZ: Int = Dungeon.RoomCorner(Player.z);
         val Known: RoomFrame? = Frame;
@@ -170,7 +169,7 @@ object WaterBoardModule : Module {
         val Gates: Int = ReadGates(Level, Known) ?: return;
         Collect();
         val Running: WaterBoardRun? = Run;
-        if (Running == null) Wait(Level, Known, Flipped, Gates) else Follow(Level, Known, Running, Flipped, Gates, Passed);
+        if (Running == null) Wait(Level, Known, Flipped, Gates) else Follow(Level, Known, Running, Flipped, Gates, ServerClock.Passed);
     }
 
     private fun Find(Level: ClientLevel, MinX: Int, MinZ: Int): RoomFrame? {

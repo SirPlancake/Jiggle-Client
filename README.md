@@ -94,6 +94,7 @@ Every feature is off until you turn it on.
 | Leap Menu | Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen or press 1 to 4. |
 | Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |
 | Mage Beam | Draws mage beams as solid lines in your colour instead of particles. |
+| Blood Camp | Shows where and when the Watcher's mobs spawn, and counts down to killing the first ones. |
 | Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. |
 
 ### Dungeon messages
