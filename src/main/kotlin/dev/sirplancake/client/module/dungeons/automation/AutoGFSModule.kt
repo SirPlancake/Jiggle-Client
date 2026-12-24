@@ -15,6 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import java.lang.ref.WeakReference;
 
 object AutoGFSModule : Module {
     private const val COMMAND: String = "gfs ";
@@ -40,7 +41,7 @@ object AutoGFSModule : Module {
     override val Stored: List<Setting<*>> = listOf(Pearls, Leaps, Superboom);
 
     private val Waiting: ArrayDeque<Pair<String, IntSetting>> = ArrayDeque();
-    private var RunLevel: ClientLevel? = null;
+    private var RunLevel: WeakReference<ClientLevel?> = WeakReference(null);
     private var Cooldown: Int = 0;
 
     override fun Register() {
@@ -62,8 +63,8 @@ object AutoGFSModule : Module {
 
     private fun Refill() {
         val Level: ClientLevel = Minecraft.getInstance().level ?: return;
-        if (!Enabled || Level === RunLevel || !Dungeon.IsDungeon()) return;
-        RunLevel = Level;
+        if (!Enabled || Level === RunLevel.get() || !Dungeon.IsDungeon()) return;
+        RunLevel = WeakReference(Level);
         Cooldown = 0;
         Waiting.clear();
         Waiting.addAll(listOf("ENDER_PEARL" to Pearls, "SPIRIT_LEAP" to Leaps, "SUPERBOOM_TNT" to Superboom));
@@ -72,7 +73,7 @@ object AutoGFSModule : Module {
     private fun Tick(Game: Minecraft) {
         if (Waiting.isEmpty()) return;
         val Self: LocalPlayer? = Game.player;
-        if (!Enabled || Self == null || Game.level !== RunLevel) {
+        if (!Enabled || Self == null || Game.level !== RunLevel.get()) {
             Waiting.clear();
             return;
         }

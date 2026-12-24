@@ -3,11 +3,12 @@ package dev.sirplancake.client.util.hypixel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.LivingEntity;
+import java.lang.ref.WeakReference;
 
 object DeadMobs {
     private const val DEATH_EVENT: Byte = 3;
     private val Seen: MutableSet<Int> = mutableSetOf();
-    private var LastLevel: ClientLevel? = null;
+    private var LastLevel: WeakReference<ClientLevel?> = WeakReference(null);
 
     fun OnEntityEvent(Target: LivingEntity, Event: Byte) {
         if (Event != DEATH_EVENT) return;
@@ -22,7 +23,8 @@ object DeadMobs {
 
     private fun CheckLevel() {
         val Level: ClientLevel? = Minecraft.getInstance().level;
-        if (Level !== LastLevel) Seen.clear();
-        LastLevel = Level;
+        if (Level === LastLevel.get()) return;
+        LastLevel = WeakReference(Level);
+        Seen.clear();
     }
 }

@@ -2,12 +2,13 @@ package dev.sirplancake.client.util.hypixel.map;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
+import java.lang.ref.WeakReference;
 import kotlin.math.roundToInt;
 
 object CurrentRoom {
     const val OUTSIDE: Int = -1;
     private val Known: MutableMap<Int, RoomInfo> = mutableMapOf();
-    private var LastLevel: ClientLevel? = null;
+    private var LastLevel: WeakReference<ClientLevel?> = WeakReference(null);
 
     fun Shares(Level: ClientLevel, Self: Entity, Target: Entity): Boolean {
         val Here: Int = CellOf(Self);
@@ -26,9 +27,9 @@ object CurrentRoom {
     }
 
     fun InfoAt(Level: ClientLevel, Cell: Int): RoomInfo? {
-        if (Level !== LastLevel) {
+        if (Level !== LastLevel.get()) {
             Known.clear();
-            LastLevel = Level;
+            LastLevel = WeakReference(Level);
         }
         val Found: RoomInfo = Known[Cell] ?: WorldScan.FindRoom(Level, Cell) ?: return null;
         Known[Cell] = Found;

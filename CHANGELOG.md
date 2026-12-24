@@ -64,6 +64,7 @@
 - Auto Loadout: no longer equips the Start loadout when you reconnect or turn it on in the boss room
 - Auto Loadout: tries up to three times when the loadout menu doesn't open, and waits while another menu is open
 - Museum Crafter recognizes every donated set by its Museum name, such as Salmon Armor and Vanquisher Armor
+- The last dungeon no longer stays in memory after you leave it, so the game uses less memory between runs
 
 ## 1.0.4
 

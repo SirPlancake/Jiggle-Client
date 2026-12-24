@@ -30,6 +30,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import java.lang.ref.WeakReference;
 import kotlin.math.abs;
 
 object LeapMenuModule : Module {
@@ -91,7 +92,7 @@ object LeapMenuModule : Module {
 
     private val LastClasses: MutableMap<String, String> = mutableMapOf();
     private val Hovers: FloatArray = FloatArray(PLACES);
-    private var Shown: Screen? = null;
+    private var Shown: WeakReference<Screen?> = WeakReference(null);
     private var OpenedAt: Long = 0L;
     private var LastFrame: Long = 0L;
     private var ClickedAt: Long = 0L;
@@ -124,8 +125,8 @@ object LeapMenuModule : Module {
     @JvmStatic
     fun Draw(Open: Screen, Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
         if (Open !is AbstractContainerScreen<*>) return;
-        if (Open !== Shown) {
-            Shown = Open;
+        if (Open !== Shown.get()) {
+            Shown = WeakReference(Open);
             OpenedAt = System.nanoTime();
             Hovers.fill(0.0f);
         }

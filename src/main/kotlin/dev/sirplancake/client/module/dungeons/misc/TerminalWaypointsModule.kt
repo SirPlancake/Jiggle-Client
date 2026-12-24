@@ -188,6 +188,7 @@ object TerminalWaypointsModule : Module {
     }
 
     private fun Clear() {
+        RunLevel = null;
         Section = 0;
         LastCompleted = "";
         Done.clear();

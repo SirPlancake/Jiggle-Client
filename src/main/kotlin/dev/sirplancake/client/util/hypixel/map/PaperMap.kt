@@ -7,6 +7,7 @@ import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import java.lang.ref.WeakReference;
 import kotlin.math.roundToInt;
 
 class PaperMap {
@@ -23,12 +24,12 @@ class PaperMap {
         private const val TURN_STEP: Float = 22.5f;
         private val ROOM_SIZES: Set<Int> = setOf(16, 18);
         private val FRESH: MutableSet<MapId> = mutableSetOf();
-        private var FreshLevel: ClientLevel? = null;
+        private var FreshLevel: WeakReference<ClientLevel?> = WeakReference(null);
 
         @JvmStatic
         fun OnMapData(World: ClientLevel?, Id: MapId, HasColors: Boolean) {
-            if (World !== FreshLevel) {
-                FreshLevel = World;
+            if (World !== FreshLevel.get()) {
+                FreshLevel = WeakReference(World);
                 FRESH.clear();
             }
             if (HasColors) FRESH.add(Id);
@@ -52,7 +53,7 @@ class PaperMap {
     fun Read(Game: Minecraft, World: ClientLevel): List<Marker>? {
         Id = Game.player?.inventory?.getItem(MAP_SLOT)?.get(DataComponents.MAP_ID) ?: Id;
         val Known: MapId = Id ?: return null;
-        if (World !== FreshLevel || Known !in FRESH) return null;
+        if (World !== FreshLevel.get() || Known !in FRESH) return null;
         val Data: MapItemSavedData = World.getMapData(Known) ?: return null;
         Colors = Data.colors;
         if (RoomSize == 0 && !Calibrate()) return null;

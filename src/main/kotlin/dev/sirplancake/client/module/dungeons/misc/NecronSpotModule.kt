@@ -15,6 +15,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
+import java.lang.ref.WeakReference;
 
 object NecronSpotModule : Module {
     private const val NECRON: String = "[BOSS] Necron:";
@@ -33,7 +34,7 @@ object NecronSpotModule : Module {
     private val SpotColor: IntSetting = IntSetting("color", 0x55A855F7);
     override val Stored: List<Setting<*>> = listOf(ThroughWalls, SpotColor);
 
-    private var FightLevel: ClientLevel? = null;
+    private var FightLevel: WeakReference<ClientLevel?> = WeakReference(null);
 
     override fun Register() {
         ClientReceiveMessageEvents.GAME.register {
@@ -52,17 +53,13 @@ object NecronSpotModule : Module {
     }
 
     private fun Hear(Text: String) {
-        if (Text.startsWith(NECRON)) FightLevel = Minecraft.getInstance().level;
-        if (Text.startsWith(WITHER_KING)) FightLevel = null;
+        if (Text.startsWith(NECRON)) FightLevel = WeakReference(Minecraft.getInstance().level);
+        if (Text.startsWith(WITHER_KING)) FightLevel.clear();
     }
 
     private fun Render(Context: WorldContext) {
-        val Fight: ClientLevel = FightLevel ?: return;
-        if (Fight !== Minecraft.getInstance().level) {
-            FightLevel = null;
-            return;
-        }
-        if (!Enabled) return;
+        val Fight: ClientLevel = FightLevel.get() ?: return;
+        if (!Enabled || Fight !== Minecraft.getInstance().level) return;
         for (Spot: BlockPos in Remaining(Fight)) WorldRenderUtil.Box(Context, AABB(Spot), SpotColor.Value, ThroughWalls.Value);
     }
 
