@@ -128,9 +128,9 @@ object HidePlayersModule : Module {
     fun Apply(Target: Entity, State: LivingEntityRenderState) {
         Ghosts.remove(State);
         if (!Transparent.Value || !Affects(Target)) return;
+        if (State.isInvisible && !State.isInvisibleToPlayer) return;
         Ghosts.add(State);
         State.isInvisible = true;
-        State.isInvisibleToPlayer = false;
     }
 
     private fun Affects(Target: Entity): Boolean {

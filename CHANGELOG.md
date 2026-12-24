@@ -3,6 +3,7 @@
 ## Next
 
 - One broken value in the config file no longer resets your other settings and API key, and a copy of the broken file is kept
+- Hide Players no longer shows players who are invisible
 
 ## 1.0.4
 
