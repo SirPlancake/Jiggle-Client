@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.sirplancake.client.JiggleClient;
 import dev.sirplancake.client.module.misc.other.PersonalViewerModule;
+import dev.sirplancake.client.util.DownloadUtil;
 import dev.sirplancake.client.util.JsonUtil;
 import net.minecraft.client.Minecraft;
 import java.io.IOException;
@@ -49,6 +50,10 @@ object HypixelAPI {
     private var Calculator: NetworthCalculator? = null;
     @Volatile
     private var PricedAt: Long = 0L;
+    @Volatile
+    private var PriceProblem: Throwable? = null;
+    @Volatile
+    private var PriceFailedAt: Long = 0L;
 
     fun Load(Name: String, OnLoaded: (PlayerProfiles) -> Unit, OnFailed: (String) -> Unit) {
         Run({
@@ -84,7 +89,7 @@ object HypixelAPI {
                 Minecraft.getInstance().execute {
                     OnLoaded(Result);
                 };
-            } catch (Problem: Exception) {
+            } catch (Problem: Throwable) {
                 val Reason: String = Explain(Problem);
                 Minecraft.getInstance().execute {
                     OnFailed(Reason);
@@ -152,10 +157,27 @@ object HypixelAPI {
         };
     }
 
-    @Synchronized
     private fun Prices(): NetworthCalculator {
+        return SharedPrices(System.nanoTime());
+    }
+
+    @Synchronized
+    private fun SharedPrices(AskedAt: Long): NetworthCalculator {
         val Known: NetworthCalculator? = Calculator;
         if (Known != null && System.currentTimeMillis() - PricedAt < PRICE_MILLIS) return Known;
+        PriceProblem?.let {
+            Problem: Throwable -> if (PriceFailedAt - AskedAt > 0L) throw Problem;
+        };
+        try {
+            return LoadPrices();
+        } catch (Problem: Throwable) {
+            PriceProblem = Problem;
+            PriceFailedAt = System.nanoTime();
+            throw Problem;
+        }
+    }
+
+    private fun LoadPrices(): NetworthCalculator {
         val ItemList: JsonObject = Items ?: FetchPublic(ITEMS_URL, "Couldn't load the item list from Hypixel.");
         val Loaded: NetworthCalculator = NetworthCalculator(PriceTable(FetchPublic(PRICES_URL, "Couldn't load the item prices."), ItemList));
         Items = ItemList;
@@ -177,14 +199,14 @@ object HypixelAPI {
     }
 
     private fun Send(Request: HttpRequest.Builder): HttpResponse<String> {
-        return HTTP.send(Request.timeout(TIMEOUT).header("User-Agent", "Minecraft-Mod").GET().build(), HttpResponse.BodyHandlers.ofString());
+        return DownloadUtil.Send(HTTP, Request.header("User-Agent", "Minecraft-Mod").GET().build(), HttpResponse.BodyHandlers.ofString());
     }
 
     private fun Parse(Response: HttpResponse<String>): JsonObject {
         return JsonParser.parseString(Response.body()).asJsonObject;
     }
 
-    private fun Explain(Problem: Exception): String {
+    private fun Explain(Problem: Throwable): String {
         if (Problem is ProfileProblem) return Problem.message ?: "";
         JiggleClient.LOGGER.warn("Could not load a profile: {}", Problem.toString());
         return if (Problem is IOException) "Couldn't reach the API. Check your connection." else "Couldn't read that profile.";

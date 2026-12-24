@@ -32,7 +32,7 @@
 - Menu search results can be scrolled and no longer run out of the menu
 - The update reminder no longer appears for an update you've already downloaded
 - Auto Experiments: Superpairs no longer wastes a pick and 5 seconds on every power-up, so it finds more pairs in less time
-- An update that stops halfway is given up after 30 seconds without data, so `/jc update` works again without a restart
+- An update that stops halfway is given up after 15 seconds without data, so `/jc update` works again without a restart
 - A leftover update for another Minecraft version is deleted instead of installed
 - Auto Experiments: Ultra Round now stops Ultrasequencer early when you set it lower than the last reward
 - Water Board only says START once the old water is gone, and notices right away when the water is turned back on
@@ -50,6 +50,7 @@
 - With Roughly Enough Items installed, terminals and the Leap Menu no longer flood the log, and its item list can't take your clicks there
 - Auto Experiments: Chronomatron gets the last note right after a lag spike, and stops instead of guessing when it missed one
 - Leap Menu now shows which room your teammates are in even when Dungeon Map is off
+- The profile viewer and Museum Crafter no longer wait forever when a download stalls
 
 ## 1.0.4
 
