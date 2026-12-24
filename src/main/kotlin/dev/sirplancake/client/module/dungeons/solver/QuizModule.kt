@@ -43,6 +43,7 @@ object QuizModule : Module {
     private const val ROOM_SIZE: Double = 31.0;
     private val LETTERS: String = "ⓐⓑⓒ";
     private val CODES: Regex = Regex("§.");
+    private val SPACES: Regex = Regex("\\s+");
     private val HEADER: Regex = Regex("^Question #\\d+$");
     private const val HEADER_START: String = "Question #";
     private const val SEARCH: Int = 3;
@@ -168,7 +169,7 @@ object QuizModule : Module {
             Options[Letter] = Option;
             val Known: List<String> = Answers ?: return Message;
             val Matches: Boolean = Known.any {
-                Answer: String -> Line.endsWith(Answer);
+                Answer: String -> Option == Answer;
             };
             if (Matches) {
                 Correct = Letter;
@@ -211,9 +212,7 @@ object QuizModule : Module {
                 Unpick(Hologram);
                 continue;
             }
-            val Option: Int = Options.indexOfFirst {
-                Text: String? -> Text != null && Label.contains(Text);
-            };
+            val Option: Int = OptionOf(Label);
             if (Option == NONE) continue;
             Unpick(Hologram);
             Labels[Option] = Hologram.position();
@@ -221,6 +220,15 @@ object QuizModule : Module {
             val Painted: Component = Component.literal(Label).withStyle(if (Option == Correct) ChatFormatting.GREEN else ChatFormatting.RED);
             if (Hologram.customName != Painted) Hologram.customName = Painted;
         }
+    }
+
+    private fun OptionOf(Label: String): Int {
+        val Text: String = Label.replace(SPACES, " ");
+        return Options.indices.filter {
+            Index: Int -> Text.contains(Options[Index] ?: return@filter false);
+        }.maxByOrNull {
+            Index: Int -> Options[Index]?.length ?: 0;
+        } ?: NONE;
     }
 
     private fun Unpick(Hologram: ArmorStand) {
