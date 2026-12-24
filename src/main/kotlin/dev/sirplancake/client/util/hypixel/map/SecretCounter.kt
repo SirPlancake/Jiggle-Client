@@ -1,7 +1,6 @@
 package dev.sirplancake.client.util.hypixel.map;
 
 import kotlin.math.abs;
-import kotlin.math.roundToInt;
 
 class SecretCounter {
     companion object {
@@ -42,7 +41,7 @@ class SecretCounter {
     fun Follow(Rooms: List<Room>, Markers: List<PaperMap.Marker>, Here: RoomInfo?, Listed: Int) {
         val Now: Long = System.currentTimeMillis();
         for (Spot: PaperMap.Marker in Markers) {
-            val Cell: Int = Spot.Z.roundToInt() * DungeonMap.SIZE + Spot.X.roundToInt();
+            val Cell: Int = Spot.Cell() ?: continue;
             val Inside: Room = Rooms.firstOrNull {
                 Target: Room -> Cell in Target.Cells;
             } ?: continue;

@@ -7,6 +7,7 @@ import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import kotlin.math.roundToInt;
 
 class PaperMap {
     companion object {
@@ -34,7 +35,13 @@ class PaperMap {
         }
     }
 
-    class Marker(val X: Float, val Z: Float, val Yaw: Float);
+    class Marker(val X: Float, val Z: Float, val Yaw: Float) {
+        fun Cell(): Int? {
+            val Column: Int = X.roundToInt();
+            val Row: Int = Z.roundToInt();
+            return if (Column in 0 until DungeonMap.SIZE && Row in 0 until DungeonMap.SIZE) Row * DungeonMap.SIZE + Column else null;
+        }
+    }
 
     private var Id: MapId? = null;
     private var Colors: ByteArray = ByteArray(0);

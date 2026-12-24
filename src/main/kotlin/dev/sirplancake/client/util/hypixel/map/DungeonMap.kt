@@ -76,9 +76,7 @@ object DungeonMap {
     }
 
     fun NameAt(Spot: PaperMap.Marker): String? {
-        val Column: Int = Spot.X.roundToInt();
-        val Row: Int = Spot.Z.roundToInt();
-        return if (Column in 0 until SIZE && Row in 0 until SIZE) Infos[Row * SIZE + Column]?.Name else null;
+        return Infos[Spot.Cell() ?: return null]?.Name;
     }
 
     fun IsCleared(Cell: Int): Boolean {
