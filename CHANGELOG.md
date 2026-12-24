@@ -31,6 +31,7 @@
 - Museum Crafter counts starred items such as a starred Bone Necklace as the item itself, so it no longer crafts a second one
 - Menu search results can be scrolled and no longer run out of the menu
 - The update reminder no longer appears for an update you've already downloaded
+- Auto Experiments: Superpairs no longer wastes a pick and 5 seconds on every power-up, so it finds more pairs in less time
 
 ## 1.0.4
 

@@ -21,6 +21,9 @@ class SuperpairsSolver : ExperimentSolver {
         private const val BOOK: String = "enchanted_book";
         private const val BOTTLE: String = "experience_bottle";
         private const val EXP: String = "enchanting exp";
+        private const val POWER_UP: String = "powerup";
+        private const val SECOND_PROMPT: String = "second";
+        private const val INSTANT_PROMPT: String = "instantly";
         private val CLICKS_LEFT: Regex = Regex("(?i)clicks?\\s*(?:left|remaining)\\D*(\\d+)|(?:remaining|left)\\s*clicks?\\D*(\\d+)");
         private val XP_AMOUNT: Regex = Regex("([\\d.]+)\\s*([kKmM]?)\\s*Enchanting Exp");
     }
@@ -29,6 +32,8 @@ class SuperpairsSolver : ExperimentSolver {
     override val Game: String = "Superpairs";
 
     private val Seen: MutableMap<Int, String> = mutableMapOf();
+    private val PowerUps: MutableSet<Int> = mutableSetOf();
+    private var Prompt: String = "";
     private var Ticks: Int = 0;
     private var RevealWait: Int = 0;
     private var FlipWait: Int = 0;
@@ -40,6 +45,8 @@ class SuperpairsSolver : ExperimentSolver {
 
     override fun Reset() {
         Seen.clear();
+        PowerUps.clear();
+        Prompt = "";
         Ticks = 0;
         RevealWait = 0;
         FlipWait = 0;
@@ -71,9 +78,20 @@ class SuperpairsSolver : ExperimentSolver {
             Index: Int, Entry: Slot ->
             val Stack: ItemStack = Entry.item;
             if (IsHidden(Stack)) Hidden.add(Index);
-            else if (IsReward(Stack) && Index !in Seen) Seen[Index] = KeyOf(Stack);
+            else if (IsReward(Stack) && Index !in Seen) Note(Index, Stack);
         };
+        Prompt = Hidden.firstOrNull()?.let {
+            Index: Int -> ExperimentMenu.Name(Slots[Index].item);
+        } ?: "";
         return Hidden;
+    }
+
+    private fun Note(Index: Int, Stack: ItemStack) {
+        Seen[Index] = KeyOf(Stack);
+        val PowerUp: Boolean = ExperimentMenu.Lore(Stack).any {
+            Line: String -> Line.contains(POWER_UP, true);
+        };
+        if (PowerUp) PowerUps.add(Index);
     }
 
     private fun Begin(Hidden: List<Int>, Left: Int?): Result {
@@ -82,6 +100,11 @@ class SuperpairsSolver : ExperimentSolver {
                 ClearPair();
                 FlipWait = 0;
             }
+            return Result.WAITING;
+        }
+        if (PairB in PowerUps) {
+            if (Prompt.contains(SECOND_PROMPT)) First = PairA;
+            ClearPair();
             return Result.WAITING;
         }
         if (MismatchShowing(Hidden)) {
@@ -95,6 +118,10 @@ class SuperpairsSolver : ExperimentSolver {
         Planned = Known?.second ?: -1;
         if (First == -1) return Result.FINISHED;
         ExperimentMenu.Click(First);
+        if (Prompt.contains(INSTANT_PROMPT)) {
+            Release();
+            Settle = SETTLE_TICKS;
+        }
         return Result.CLICKED;
     }
 
@@ -107,11 +134,11 @@ class SuperpairsSolver : ExperimentSolver {
     private fun Finish(Hidden: List<Int>): Result {
         val Key: String? = Seen[First];
         if (Key == null || First in Hidden) {
-            if (++RevealWait > REVEAL_LIMIT) {
-                First = -1;
-                Planned = -1;
-                RevealWait = 0;
-            }
+            if (++RevealWait > REVEAL_LIMIT) Release();
+            return Result.WAITING;
+        }
+        if (First in PowerUps) {
+            Release();
             return Result.WAITING;
         }
         RevealWait = 0;
@@ -126,6 +153,12 @@ class SuperpairsSolver : ExperimentSolver {
         return Result.CLICKED;
     }
 
+    private fun Release() {
+        First = -1;
+        Planned = -1;
+        RevealWait = 0;
+    }
+
     private fun SecondPick(Key: String, Hidden: List<Int>): Int {
         if (Planned != -1) return Planned;
         val Twin: Int = Twin(First, Key, Hidden);
@@ -133,13 +166,13 @@ class SuperpairsSolver : ExperimentSolver {
         val Unknown: Int = RandomUnknown(Hidden, First);
         if (Unknown != -1) return Unknown;
         return Hidden.firstOrNull {
-            Index: Int -> Index != First;
+            Index: Int -> Index != First && Index !in PowerUps;
         } ?: -1;
     }
 
     private fun BestPair(Hidden: List<Int>): Pair<Int, Int>? {
         val Groups: Map<String, List<Int>> = Seen.filterKeys {
-            Index: Int -> Index in Hidden;
+            Index: Int -> Index in Hidden && Index !in PowerUps;
         }.entries.groupBy({
             Entry: Map.Entry<Int, String> -> Entry.value;
         }, {
