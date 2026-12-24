@@ -220,7 +220,8 @@ object WaterBoardModule : Module {
 
     private fun Verify(Level: ClientLevel, Room: RoomFrame) {
         val Read: Board = ReadBoard(Level, Room) ?: return;
-        if (Read.SlotIn.contentEquals(SlotIn) && Read.Layout.SlotCell.contentEquals(Layout?.SlotCell)) return;
+        val Same: Boolean = Read.Layout.SlotCell.contentEquals(Layout?.SlotCell) && Read.Layout.Walls.contentEquals(Layout?.Walls);
+        if (Same && Read.SlotIn.contentEquals(SlotIn)) return;
         Use(Read);
         Planned = -1;
     }
@@ -364,7 +365,18 @@ object WaterBoardModule : Module {
         return Closed;
     }
 
+    private fun IsLoaded(Level: ClientLevel, Room: RoomFrame): Boolean {
+        return (BOARD_LEFT..BOARD_RIGHT).all {
+            X: Int -> (PLANE_Z..PISTON_Z).all {
+                Z: Int ->
+                val Spot: BlockPos = Room.ToActual(BlockPos(X, BOARD_BOTTOM, Z));
+                Level.chunkSource.hasChunk(Spot.x shr 4, Spot.z shr 4);
+            };
+        };
+    }
+
     private fun ReadBoard(Level: ClientLevel, Room: RoomFrame): Board? {
+        if (!IsLoaded(Level, Room)) return null;
         val Walls: BooleanArray = BooleanArray(GRID_SIZE) { true };
         val Slots: MutableList<Int> = mutableListOf();
         val Levers: MutableList<Int> = mutableListOf();

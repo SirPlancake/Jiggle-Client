@@ -57,6 +57,7 @@
 - Simon Says: shows the right buttons after the quick start skip and when you arrive late, and stays hidden for a round it couldn't fully see
 - Auto Experiments: stops waiting for the table after a minute, and no longer clicks in other menus called Rewards
 - Boulder no longer freezes the game for several seconds after wrong pushes
+- Water Board no longer solves with wrong walls when part of the room loads late
 
 ## 1.0.4
 
