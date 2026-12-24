@@ -61,6 +61,7 @@
 - Full Map only asks the server for extra chunks while you're in a dungeon, not everywhere on Hypixel
 - Auto Experiments: no longer says "No confirm button." when you play Superpairs yourself
 - Dungeon Map no longer counts a teammate at the edge of the map as being in a room on the other side, so secrets go to the right room
+- Auto Loadout: no longer equips the Start loadout when you reconnect or turn it on in the boss room
 
 ## 1.0.4
 

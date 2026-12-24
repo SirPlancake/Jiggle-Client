@@ -71,6 +71,11 @@ object DungeonMap {
         return ((Position - MIDDLE) / BLOCKS).toFloat();
     }
 
+    fun IsRoomCell(Cell: Int): Boolean {
+        val Size: Pair<Int, Int> = FLOOR_SIZES[Dungeon.GetFloor()?.last()] ?: Pair(SIZE, SIZE);
+        return Cell in 0 until CELLS && Cell % SIZE < Size.first && Cell / SIZE < Size.second;
+    }
+
     fun SecretsFound(Target: Room, Info: RoomInfo): String {
         return Counter.Shown(Target, Info);
     }

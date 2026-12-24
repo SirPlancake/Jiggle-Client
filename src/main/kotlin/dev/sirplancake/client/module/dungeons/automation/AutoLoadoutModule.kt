@@ -15,6 +15,8 @@ import dev.sirplancake.client.screen.widget.SwitchWidget;
 import dev.sirplancake.client.util.ChatUtil;
 import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
+import dev.sirplancake.client.util.hypixel.map.CurrentRoom;
+import dev.sirplancake.client.util.hypixel.map.DungeonMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
@@ -147,7 +149,7 @@ object AutoLoadoutModule : Module {
         val Now: Long = System.currentTimeMillis();
         if (EnteredAt == 0L) EnteredAt = Now;
         val Boss: Boolean = InBoss(Player);
-        if (!StartDone && !Boss && Now - EnteredAt > StartDelay.Value) {
+        if (!StartDone && Now - EnteredAt > StartDelay.Value && InRooms(Player)) {
             StartDone = true;
             if (OnStart.Value) Request(StartLoadout.Value);
         }
@@ -156,6 +158,10 @@ object AutoLoadoutModule : Module {
             if (OnBoss.Value) Request(BossLoadout.Value);
         }
         if (Pending.isNotEmpty()) Work(Now);
+    }
+
+    private fun InRooms(Player: LocalPlayer): Boolean {
+        return !DungeonScore.InBoss && DungeonMap.IsRoomCell(CurrentRoom.CellOf(Player));
     }
 
     private fun InBoss(Player: LocalPlayer): Boolean {
