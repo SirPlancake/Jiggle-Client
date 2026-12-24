@@ -24,7 +24,7 @@ object JiggleCommand {
             Dispatcher: CommandDispatcher<FabricClientCommandSource>, _ ->
             Dispatcher.register(ClientCommands.literal("jc")
                 .executes {
-                    Command.SINGLE_SUCCESS;
+                    Open(ConfigScreen(null));
                 }
                 .then(ClientCommands.literal("gui").executes {
                     Open(GUIEditScreen());

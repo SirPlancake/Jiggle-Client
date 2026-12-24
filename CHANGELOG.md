@@ -43,6 +43,7 @@
 - Resizing the window keeps the open tab, scroll position and search text in the menu
 - Copy Message in Custom Chat no longer copies the "(x3)" counter
 - Lag Detector no longer wipes a server title or dungeon alert that arrives as a lag spike ends
+- `/jc` on its own opens the menu
 
 ## 1.0.4
 

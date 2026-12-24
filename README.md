@@ -133,7 +133,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 
 | Command | What it does |
 | --- | --- |
-| `/jc config` | Opens the menu. |
+| `/jc` or `/jc config` | Opens the menu. |
 | `/jc gui` | Moves and resizes the on-screen elements. |
 | `/jc pv [player]` or `/pv [player]` | Opens Personal Viewer. |
 | `/jc museum` | Shows the Museum Crafter plan. |
