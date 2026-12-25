@@ -18,6 +18,7 @@ import net.minecraft.world.phys.AABB;
 import java.lang.ref.WeakReference;
 
 object NecronSpotModule : Module {
+    private const val CORE_OPENED: String = "The Core entrance is opening!";
     private const val NECRON: String = "[BOSS] Necron:";
     private const val WITHER_KING: String = "[BOSS] Wither King:";
     private val SPOTS: List<BlockPos> = BlockPos.betweenClosed(53, 63, 113, 55, 63, 115).map(BlockPos::immutable);
@@ -25,7 +26,7 @@ object NecronSpotModule : Module {
 
     override val ID: String = "necron_spot";
     override val Name: String = "Necron Spot";
-    override val Description: String = "Highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight.";
+    override val Description: String = "Highlights the blocks left in the 3x3 at 54 63 114, from the moment Goldor's core opens.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
     override val Added: String = "1.0.4";
@@ -54,7 +55,7 @@ object NecronSpotModule : Module {
     }
 
     private fun Hear(Text: String) {
-        if (Text.startsWith(NECRON)) FightLevel = WeakReference(Minecraft.getInstance().level);
+        if (Text == CORE_OPENED || Text.startsWith(NECRON)) FightLevel = WeakReference(Minecraft.getInstance().level);
         if (Text.startsWith(WITHER_KING)) FightLevel.clear();
     }
 

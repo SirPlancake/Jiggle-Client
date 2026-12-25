@@ -90,7 +90,7 @@ Every feature except Discord Presence is off until you turn it on. Features that
 | Door ESP | Highlights doorways, coloured by what is behind them, and leads you to the next locked door on the way to Blood. On F7 and M7 it shows the next of Goldor's gates. |
 | Spirit ESP | Highlights the Spirit Bear and Spirit Bow on F4 and M4. |
 | Terminal Waypoints | Marks the terminals, levers and device left in Goldor's section. |
-| Necron Spot | Highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight. |
+| Necron Spot | Highlights the blocks left in the 3x3 at 54 63 114, from the moment Goldor's core opens. |
 | Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |
 | Mage Beam | Draws mage beams as solid lines in your colour instead of particles. |
 | Blood Camp | Shows where and when the Watcher's mobs spawn. |
