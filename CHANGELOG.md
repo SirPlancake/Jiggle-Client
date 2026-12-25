@@ -53,6 +53,7 @@
 - Water Board only says START once the old water is gone, and notices right away when the water is turned back on
 - Custom Chat's text size goes from 50 to 200 everywhere, so Edit GUI and the settings page agree
 - Custom Chat draws the command list at your chat's text size instead of Minecraft's GUI size, and the mouse now highlights and scrolls the right command
+- Custom Chat no longer gets bigger than the game window when its text is large
 - Typing a number in Hide Players' Within box now replaces the ∞
 - Clicking the top right corner of a color picker no longer closes the settings page
 - The right end of the color picker's hue bar now shows red instead of yellow

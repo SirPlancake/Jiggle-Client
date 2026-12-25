@@ -101,7 +101,7 @@ object ChatHUD : HUDElement {
     }
 
     override fun Bounds(): IntArray {
-        return intArrayOf(TextWidth() + Scaled(PADDING) * 2, BoxHeight(CustomChatModule.OpenLines.Value) + HeaderHeight() + Scaled(INPUT_HEIGHT));
+        return intArrayOf(TextWidth() + Scaled(PADDING) * 2, BoxHeight(OpenLines()) + HeaderHeight() + Scaled(INPUT_HEIGHT));
     }
 
     override fun Top(): Int {
@@ -138,8 +138,8 @@ object ChatHUD : HUDElement {
         DrawInput(Graphics, Left, Bottom, Right, 1.0f);
         val Renderer: ActiveTextCollector = Graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE);
         val Lines: List<FormattedCharSequence> = SAMPLES.flatMap {
-            Sample: String -> Game.font.split(Component.literal(Sample), CustomChatModule.Width.Value);
-        }.takeLast(CustomChatModule.OpenLines.Value);
+            Sample: String -> Game.font.split(Component.literal(Sample), WrapWidth());
+        }.takeLast(OpenLines());
         Lines.asReversed().forEachIndexed {
             Index: Int, Line: FormattedCharSequence ->
             val LineTop: Float = (Bottom - Scaled(PADDING) - (Index + 1) * LineHeight()).toFloat();
@@ -151,7 +151,7 @@ object ChatHUD : HUDElement {
     fun Sync(Messages: MutableList<GuiMessage>): Boolean {
         val Enabled: Boolean = CustomChatModule.Enabled;
         val Added: Boolean = Enabled && ChatHistory.Load(Messages);
-        val Current: List<Any> = if (Enabled) listOf(CustomChatModule.Width.Value, ChatSpam.Active(), Viewed(), Query()) else listOf();
+        val Current: List<Any> = if (Enabled) listOf(WrapWidth(), ChatSpam.Active(), Viewed(), Query()) else listOf();
         val Changed: Boolean = Added || Layout != Current;
         Layout = Current;
         if (Changed) Minecraft.getInstance().gui.hud.chat.rescaleChat();
@@ -167,12 +167,13 @@ object ChatHUD : HUDElement {
 
     @JvmStatic
     fun WrapWidth(): Int {
-        return CustomChatModule.Width.Value;
+        val Free: Int = Minecraft.getInstance().window.width - Scaled(PADDING) * 2;
+        return minOf(CustomChatModule.Width.Value, maxOf(CustomChatModule.MIN_WIDTH, (Free / Unit()).toInt()));
     }
 
     @JvmStatic
     fun PageLines(Focused: Boolean): Int {
-        return if (Focused || ChatPeek.IsPeeking()) CustomChatModule.OpenLines.Value else CustomChatModule.ClosedLines.Value;
+        return if (Focused || ChatPeek.IsPeeking()) OpenLines() else CustomChatModule.ClosedLines.Value;
     }
 
     @JvmStatic
@@ -192,7 +193,7 @@ object ChatHUD : HUDElement {
             Line: GuiMessage.Line -> maxOf(Fade(Game.gui.hud.guiTicks - Line.addedTime()), Revealed);
         };
         val Strength: Float = maxOf(Revealed, Lines.firstOrNull()?.let(Ages) ?: 0.0f);
-        val Goal: Float = if (Whole) CustomChatModule.OpenLines.Value.toFloat() else RecentLines(Game, Lines).toFloat();
+        val Goal: Float = if (Whole) OpenLines().toFloat() else RecentLines(Game, Lines).toFloat();
         Height = if (Strength < SETTLED) Goal else Ease(Height, Goal, OPEN_RATE, Seconds);
         if (Strength < SETTLED || Height < SETTLED) return;
         val Left: Int = Left();
@@ -227,12 +228,12 @@ object ChatHUD : HUDElement {
         val Chat: ChatComponent = Minecraft.getInstance().gui.hud.chat;
         ChatInput.EndSearch();
         ChatChannels.Select(ChatChannel.ALL);
-        Layout = listOf(CustomChatModule.Width.Value, ChatSpam.Active(), Viewed(), Query());
+        Layout = listOf(WrapWidth(), ChatSpam.Active(), Viewed(), Query());
         Chat.rescaleChat();
         val Index: Int = Drawn.indexOfFirst {
             Line: GuiMessage.Line -> Line.parent() === Message;
         };
-        Chat.scrollChat(maxOf(0, Index - CustomChatModule.OpenLines.Value / 2));
+        Chat.scrollChat(maxOf(0, Index - OpenLines() / 2));
         Marked = Message;
         MarkedUntil = System.currentTimeMillis() + MARK_MILLISECONDS;
     }
@@ -276,7 +277,7 @@ object ChatHUD : HUDElement {
     fun Capture(Collector: ActiveTextCollector, Lines: List<GuiMessage.Line>) {
         val Pixel: Float = 1.0f / Minecraft.getInstance().window.guiScale;
         val Bottom: Int = PanelBottom(true);
-        val Tall: Int = BoxHeight(CustomChatModule.OpenLines.Value);
+        val Tall: Int = BoxHeight(OpenLines());
         val Area: ScreenRectangle = ScreenRectangle((Left() * Pixel).toInt(), ((Bottom - Tall) * Pixel).toInt(), (Bounds()[0] * Pixel).toInt(), (Tall * Pixel).toInt());
         val Pose: Matrix3x2f = Matrix3x2f().scale(Pixel, Pixel);
         val Parameters: ActiveTextCollector.Parameters = ActiveTextCollector.Parameters(Pose, 1.0f, Area);
@@ -332,7 +333,7 @@ object ChatHUD : HUDElement {
     }
 
     private fun DrawScrollbar(Graphics: GuiGraphicsExtractor, Total: Int, Top: Int, Right: Int, Bottom: Int) {
-        val Page: Int = CustomChatModule.OpenLines.Value;
+        val Page: Int = OpenLines();
         if (Total <= Page) return;
         val Wide: Int = Scaled(SCROLLBAR);
         val BarLeft: Int = Right - (Scaled(PADDING) + Wide) / 2;
@@ -398,7 +399,7 @@ object ChatHUD : HUDElement {
     private fun MessageAt(PointX: Int, PointY: Int): GuiMessage? {
         val Left: Int = Left();
         val Bottom: Int = PanelBottom(true);
-        val High: Int = Bottom - BoxHeight(CustomChatModule.OpenLines.Value) + Scaled(PADDING);
+        val High: Int = Bottom - BoxHeight(OpenLines()) + Scaled(PADDING);
         if (PointX < Left || PointX >= Left + Bounds()[0] || PointY < High || PointY >= Bottom - Scaled(PADDING)) return null;
         val Index: Int = floor((Bottom - Scaled(PADDING) - PointY) / LineHeight().toFloat() + View).toInt();
         return Drawn.getOrNull(Index)?.parent();
@@ -433,7 +434,7 @@ object ChatHUD : HUDElement {
 
     private fun VisibleRows(Total: Int): IntRange {
         val First: Int = maxOf(0, floor(View).toInt());
-        return First..minOf(Total - 1, First + CustomChatModule.OpenLines.Value + 1);
+        return First..minOf(Total - 1, First + OpenLines() + 1);
     }
 
     private fun RowTop(Index: Int, Bottom: Int): Float {
@@ -449,12 +450,17 @@ object ChatHUD : HUDElement {
         return if (CustomChatModule.Tabs.Value) Scaled(ChatTabs.HEIGHT) else 0;
     }
 
+    private fun OpenLines(): Int {
+        val Free: Int = Minecraft.getInstance().window.height - HeaderHeight() - Scaled(INPUT_HEIGHT) - Scaled(PADDING) * 2;
+        return minOf(CustomChatModule.OpenLines.Value, maxOf(CustomChatModule.MIN_LINES, Free / LineHeight()));
+    }
+
     private fun BoxHeight(Lines: Int): Int {
         return Lines * LineHeight() + Scaled(PADDING) * 2;
     }
 
     private fun TextWidth(): Int {
-        return (CustomChatModule.Width.Value * Unit()).roundToInt();
+        return (WrapWidth() * Unit()).roundToInt();
     }
 
     private fun LineHeight(): Int {
