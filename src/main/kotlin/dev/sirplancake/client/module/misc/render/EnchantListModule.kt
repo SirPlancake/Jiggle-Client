@@ -21,7 +21,7 @@ object EnchantListModule : Module {
 
     override val ID: String = "enchant_list";
     override val Name: String = "Enchant List";
-    override val Description: String = "Always shows enchants as a list going down, one on each line.";
+    override val Description: String = "Always shows enchants as a list going down, one on each line, also in /pv.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
     override val Added: String = "1.0.0";
@@ -36,7 +36,7 @@ object EnchantListModule : Module {
     override fun Register() {
         ItemTooltipCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LATE);
         ItemTooltipCallback.EVENT.register(LATE) {
-            Stack: ItemStack, _: Item.TooltipContext, _: TooltipFlag, Lines: MutableList<Component> -> if (Enabled && HasEnchants(Stack) && Wanted(Stack)) Spread(Lines);
+            Stack: ItemStack, _: Item.TooltipContext, _: TooltipFlag, Lines: MutableList<Component> -> if (Lists(Stack, Stack.get(DataComponents.LORE)?.lines()?.map(Component::getString) ?: listOf())) Spread(Lines);
         };
     }
 
@@ -50,9 +50,8 @@ object EnchantListModule : Module {
         ));
     }
 
-    private fun Wanted(Stack: ItemStack): Boolean {
-        val Lore: List<Component> = Stack.get(DataComponents.LORE)?.lines() ?: listOf();
-        return when (ItemGroup.Of(Lore.map(Component::getString))) {
+    fun Lists(Stack: ItemStack, Lore: List<String>): Boolean {
+        return Enabled && HasEnchants(Stack) && when (ItemGroup.Of(Lore)) {
             ItemGroup.WEAPON -> Weapons.Value;
             ItemGroup.ARMOR -> Armor.Value;
             ItemGroup.EQUIPMENT -> Equipment.Value;

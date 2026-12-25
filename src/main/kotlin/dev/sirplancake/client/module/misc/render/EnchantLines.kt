@@ -23,6 +23,11 @@ object EnchantLines {
         return Pieces(Read(Line)).map(::Build);
     }
 
+    fun Show(Line: String, Listed: Boolean): List<String> {
+        if (!Listed) return listOf(Line);
+        return Split(Component.literal(Line)).map(Component::getString);
+    }
+
     private fun Flatten(Line: Component, Parent: Style): List<Component> {
         val Look: Style = Line.style.applyTo(Parent);
         return listOf<Component>(Line.plainCopy().withStyle(Look)) + Line.siblings.flatMap {

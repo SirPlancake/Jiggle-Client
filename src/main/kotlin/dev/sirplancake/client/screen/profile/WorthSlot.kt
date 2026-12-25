@@ -1,5 +1,7 @@
 package dev.sirplancake.client.screen.profile;
 
+import dev.sirplancake.client.module.misc.render.EnchantLines;
+import dev.sirplancake.client.module.misc.render.EnchantListModule;
 import dev.sirplancake.client.profile.WorthItem;
 import dev.sirplancake.client.util.NumberUtil;
 import dev.sirplancake.client.util.ThemeUtil;
@@ -33,7 +35,10 @@ object WorthSlot {
 
     private fun Explain(Item: WorthItem, Place: String): List<String> {
         val Amount: String = if (Item.Count > 1) " §8x" + NumberUtil.Whole(Item.Count.toDouble()) else "";
-        val Named: List<String> = listOf(Item.Name + Amount) + Item.Lore;
+        val Listed: Boolean = EnchantListModule.Lists(Item.Icon, Item.Lore);
+        val Named: List<String> = listOf(Item.Name + Amount) + Item.Lore.flatMap {
+            Line: String -> EnchantLines.Show(Line, Listed);
+        };
         if (Item.Value <= 0.0) return Named;
         return Named + listOf("", "§7Estimated Value: §6" + NumberUtil.Short(Item.Value), "§7Stored In: §a" + Place, "", "§eClick to see the breakdown!");
     }

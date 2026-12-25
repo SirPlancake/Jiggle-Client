@@ -59,6 +59,7 @@
 - Copy Message in Custom Chat no longer copies the "(x3)" counter
 - Lag Detector no longer wipes a server title or dungeon alert that arrives as a lag spike ends
 - `/jc` on its own opens the menu
+- Enchant List also works on the items in `/pv`
 - Terminal Waypoints: no longer skips a section when Hypixel sends the message for its last device twice
 - Necron Spot: Through Walls is now off by default and has a warning badge. A setting you already saved stays as it is
 - Auto Donate only gives away items Museum Crafter made on the profile you're playing, and never ones with an upgrade such as etherwarp or ability scrolls
