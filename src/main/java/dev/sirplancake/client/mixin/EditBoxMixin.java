@@ -1,6 +1,5 @@
 package dev.sirplancake.client.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.sirplancake.client.hud.chat.ChatInput;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,10 +31,5 @@ public class EditBoxMixin {
     @ModifyVariable(method = "findClickedPositionInText", at = @At("HEAD"), argsOnly = true)
     private MouseButtonEvent OnFind(MouseButtonEvent Event) {
         return ChatInput.Owns(this) ? ChatInput.Unscaled(Event, (EditBox) (Object) this) : Event;
-    }
-
-    @ModifyReturnValue(method = "getScreenX", at = @At("RETURN"))
-    private int OnScreenX(int Position) {
-        return ChatInput.Owns(this) ? ChatInput.Scaled(Position, (EditBox) (Object) this) : Position;
     }
 }

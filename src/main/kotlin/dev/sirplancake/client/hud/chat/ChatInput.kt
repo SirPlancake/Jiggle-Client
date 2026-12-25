@@ -7,18 +7,19 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import kotlin.math.ceil;
 import kotlin.math.roundToInt;
 
 object ChatInput {
     private const val LONGEST: Int = 256;
-    private const val VANILLA_BOTTOM: Int = 12;
-    private const val SUGGESTION_SPACE: Int = 126;
+    private const val VANILLA_FLOOR: Int = 14;
+    private const val LIST_HEIGHT: Int = 126;
     private const val COMMAND: String = "/";
 
     private var Box: EditBox? = null;
     private var Draft: String = "";
     private var Scale: Float = 1.0f;
-    private var Rise: Int = 0;
+    private var ListFloor: Int = 0;
     var Searching: Boolean = false
         private set;
 
@@ -99,23 +100,29 @@ object ChatInput {
         Field.width = maxOf(1, ((Right - Left) / Unit).toInt());
         val Longest: Int = if (Searching || Field.value.startsWith(COMMAND)) LONGEST else LONGEST - ChatChannels.Prefix().length;
         if (Field.value.length <= Longest) Field.setMaxLength(Longest);
-        val Height: Int = Minecraft.getInstance().window.guiScaledHeight;
-        Rise = maxOf(Field.y - 2, SUGGESTION_SPACE) - (Height - VANILLA_BOTTOM - 2);
-    }
-
-    @JvmStatic
-    fun Offset(): Int {
-        return if (CustomChatModule.Enabled) Rise else 0;
+        ListFloor = maxOf(Field.y - 2, ceil(LIST_HEIGHT * Scale).toInt());
     }
 
     @JvmStatic
     fun Room(): Int {
-        return Minecraft.getInstance().window.guiScaledWidth - (Box?.x ?: 0);
+        return ((Minecraft.getInstance().window.guiScaledWidth - (Box?.x ?: 0)) / Scale).toInt();
     }
 
     @JvmStatic
     fun Lifted(Event: MouseButtonEvent): MouseButtonEvent {
-        return MouseButtonEvent(Event.x(), Event.y() - Offset(), Event.buttonInfo());
+        return MouseButtonEvent(ListX(Event.x()), ListY(Event.y()), Event.buttonInfo());
+    }
+
+    @JvmStatic
+    fun ListX(X: Double): Double {
+        val Field: EditBox = Box ?: return X;
+        return if (Owns(Field)) Field.x + (X - Field.x) / Scale else X;
+    }
+
+    @JvmStatic
+    fun ListY(Y: Double): Double {
+        val Field: EditBox = Box ?: return Y;
+        return if (Owns(Field)) VanillaFloor() + (Y - ListFloor) / Scale else Y;
     }
 
     @JvmStatic
@@ -125,10 +132,12 @@ object ChatInput {
 
     @JvmStatic
     fun Begin(Graphics: GuiGraphicsExtractor, Field: EditBox) {
-        Graphics.pose().pushMatrix();
-        Graphics.pose().translate(Field.x.toFloat(), Field.y.toFloat());
-        Graphics.pose().scale(Scale, Scale);
-        Graphics.pose().translate(-Field.x.toFloat(), -Field.y.toFloat());
+        Resize(Graphics, Field.x, Field.y, Field.y);
+    }
+
+    @JvmStatic
+    fun BeginList(Graphics: GuiGraphicsExtractor, Field: EditBox) {
+        Resize(Graphics, Field.x, VanillaFloor(), ListFloor);
     }
 
     @JvmStatic
@@ -136,8 +145,14 @@ object ChatInput {
         return MouseButtonEvent(Field.x + (Event.x() - Field.x) / Scale, Event.y(), Event.buttonInfo());
     }
 
-    @JvmStatic
-    fun Scaled(Position: Int, Field: EditBox): Int {
-        return Field.x + ((Position - Field.x) * Scale).roundToInt();
+    private fun Resize(Graphics: GuiGraphicsExtractor, Left: Int, OldY: Int, NewY: Int) {
+        Graphics.pose().pushMatrix();
+        Graphics.pose().translate(Left.toFloat(), NewY.toFloat());
+        Graphics.pose().scale(Scale, Scale);
+        Graphics.pose().translate(-Left.toFloat(), -OldY.toFloat());
+    }
+
+    private fun VanillaFloor(): Int {
+        return Minecraft.getInstance().window.guiScaledHeight - VANILLA_FLOOR;
     }
 }

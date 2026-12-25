@@ -27,9 +27,7 @@ public class CommandSuggestionsMixin {
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void OnDraw(CallbackInfo Info, @Local(argsOnly = true) GuiGraphicsExtractor Graphics) {
         Moved = ChatInput.Owns(input);
-        if (!Moved) return;
-        Graphics.pose().pushMatrix();
-        Graphics.pose().translate(0.0f, ChatInput.Offset());
+        if (Moved) ChatInput.BeginList(Graphics, input);
     }
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
