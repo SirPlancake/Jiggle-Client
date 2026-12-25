@@ -2,6 +2,8 @@
 
 ## Next
 
+- Door ESP only shows the next Goldor gate, and its box is one block thick. It no longer shows through walls unless you turn on Gate Through Walls. The Broken Gate color is gone
+
 ## 1.1.0
 
 - New: Tooltip Scrolling folds an item's lore line by line while you hold Shift and scroll up, and brings it back when you scroll down. It can also move the tooltip instead, and other tooltip mods no longer react to the same scroll

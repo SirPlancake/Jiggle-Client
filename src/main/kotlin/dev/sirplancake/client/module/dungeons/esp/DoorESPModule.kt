@@ -41,12 +41,13 @@ object DoorESPModule : Module {
     private const val GATE_BROKEN: String = "The gate has been destroyed!";
     private const val CORE_OPENED: String = "The Core entrance is opening!";
     private const val NO_GATES: Int = -1;
-    private val GATES: List<AABB> = listOf(AABB(95.0, 114.0, 122.0, 106.0, 135.0, 125.0), AABB(18.0, 114.0, 127.0, 20.0, 135.0, 139.0), AABB(1.0, 114.0, 49.0, 15.0, 135.0, 52.0));
+    private const val INFLATE: Double = 0.002;
+    private val GATES: List<AABB> = listOf(AABB(95.0, 114.0, 123.0, 106.0, 135.0, 124.0), AABB(18.5, 114.0, 127.0, 19.5, 135.0, 139.0), AABB(1.0, 114.0, 50.0, 15.0, 135.0, 51.0));
     private val CODES: Regex = Regex("§.");
 
     override val ID: String = "door_esp";
     override val Name: String = "Door ESP";
-    override val Description: String = "Highlights dungeon doorways through walls and leads you to the next locked door on the way to Blood. Shows which of Goldor's gates are broken on F7 and M7.";
+    override val Description: String = "Highlights dungeon doorways through walls and leads you to the next locked door on the way to Blood. Shows Goldor's next gate on F7 and M7.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
     override val Added: String = "1.0.0";
@@ -63,9 +64,9 @@ object DoorESPModule : Module {
     private val KeyColor: IntSetting = IntSetting("key_color", 0x5000FF50);
     private val NoKeyColor: IntSetting = IntSetting("no_key_color", 0x50FF4040);
     private val GateESP: BooleanSetting = BooleanSetting("gates", true);
+    private val GateWalls: BooleanSetting = BooleanSetting("gate_walls", false);
     private val GateColor: IntSetting = IntSetting("gate_color", 0x50FF4040);
-    private val BrokenGateColor: IntSetting = IntSetting("broken_gate_color", 0x5000FF50);
-    override val Stored: List<Setting<*>> = listOf(RoomOnly, OpenColor, ClosedColor, WitherColor, BloodColor, FairyColor, PuzzleColor, MinibossColor, BloodRush, KeyColor, NoKeyColor, GateESP, GateColor, BrokenGateColor);
+    override val Stored: List<Setting<*>> = listOf(RoomOnly, OpenColor, ClosedColor, WitherColor, BloodColor, FairyColor, PuzzleColor, MinibossColor, BloodRush, KeyColor, NoKeyColor, GateESP, GateWalls, GateColor);
 
     private class Mark(val Area: AABB, val Color: Int);
 
@@ -95,7 +96,8 @@ object DoorESPModule : Module {
         return linkedMapOf("Options" to listOf(
             SettingRows.Toggle("My Room Only", RoomOnly),
             SettingRows.Toggle("Blood Rush Tracer", BloodRush),
-            SettingRows.Toggle("Goldor Gates", GateESP)
+            SettingRows.Toggle("Next Goldor Gate", GateESP),
+            SettingRows.Toggle("Gate Through Walls", GateWalls).Danger()
         ), "Colors" to listOf(
             SettingRows.Color("Key Color", KeyColor),
             SettingRows.Color("No Key Color", NoKeyColor),
@@ -106,8 +108,7 @@ object DoorESPModule : Module {
             SettingRows.Color("Fairy Color", FairyColor),
             SettingRows.Color("Puzzle Color", PuzzleColor),
             SettingRows.Color("Miniboss Color", MinibossColor),
-            SettingRows.Color("Gate Color", GateColor),
-            SettingRows.Color("Broken Gate", BrokenGateColor)
+            SettingRows.Color("Gate Color", GateColor)
         ));
     }
 
@@ -227,13 +228,14 @@ object DoorESPModule : Module {
         return if (Target.Opened) OpenColor.Value else ClosedColor.Value;
     }
 
-    private fun RenderGates(Context: WorldContext) {
-        if (!Enabled || !GateESP.Value || BrokenGates == NO_GATES) return;
-        for (Index: Int in GATES.indices) WorldRenderUtil.WallBox(Context, GATES[Index], if (Index < BrokenGates) BrokenGateColor.Value else GateColor.Value);
+    private fun RenderGate(Context: WorldContext) {
+        if (!Enabled || !GateESP.Value) return;
+        val Gate: AABB = GATES.getOrNull(BrokenGates) ?: return;
+        WorldRenderUtil.Box(Context, Gate.inflate(INFLATE), GateColor.Value, GateWalls.Value);
     }
 
     private fun Render(Context: WorldContext) {
-        RenderGates(Context);
+        RenderGate(Context);
         for (Item: Mark in Marks) WorldRenderUtil.WallBox(Context, Item.Area, Item.Color);
         val Target: Door = Next ?: return;
         if (BloodRush.Value) WorldRenderUtil.PointTracer(Context, AreaOf(Target).center, LockColor(Target), true);
