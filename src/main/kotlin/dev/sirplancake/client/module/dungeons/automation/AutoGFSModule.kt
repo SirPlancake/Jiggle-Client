@@ -32,7 +32,7 @@ object AutoGFSModule : Module {
     override val Name: String = "Auto GFS";
     override val Description: String = "Refills pearls, leaps and superboom from your sacks when the run starts.";
     override val Category: Int = Module.DUNGEONS;
-    override val Tab: String = "Other";
+    override val Tab: String = "Automation";
     override val Added: String = "1.0.4";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;

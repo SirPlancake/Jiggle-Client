@@ -42,7 +42,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         private const val VERSION_SHRINK: Float = 0.8f;
         private const val MODULE_COLUMNS: Int = 2;
         private const val PAGE_SHARE: Float = 0.95f;
-        private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Messages", "Rendering", "Other"), Module.MINING to listOf("Rendering"), Module.MISCELLANEOUS to listOf("Rendering", "Automation", "Other"));
+        private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Messages", "Rendering", "Automation", "Other"), Module.MINING to listOf("Rendering"), Module.MISCELLANEOUS to listOf("Rendering", "Automation", "Other"));
         private const val HOVER_RATE: Float = 16.0f;
         private const val SEARCH_TEXT: String = "Search";
         private const val EMPTY_TEXT: String = "There are no settings here yet.";

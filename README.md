@@ -91,11 +91,9 @@ Every feature except Discord Presence is off until you turn it on. Features that
 | Spirit ESP | Highlights the Spirit Bear and Spirit Bow on F4 and M4. |
 | Terminal Waypoints | Marks the terminals, levers and device left in Goldor's section. |
 | Necron Spot | Highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight. |
-| Leap Menu | Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen or press 1 to 4. |
 | Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |
 | Mage Beam | Draws mage beams as solid lines in your colour instead of particles. |
 | Blood Camp | Shows where and when the Watcher's mobs spawn, and counts down to killing the first ones. |
-| Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. |
 
 ### Dungeon messages
 
@@ -109,6 +107,13 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Auto Loadout ⚠️ | Equips loadouts at the start, the boss and when Necron spawns. |
 | Auto GFS ⚠️ | Refills pearls, leaps and superboom from your sacks when the run starts. |
 | Auto Close Chests ⚠️ | Closes secret chests as soon as they open. |
+
+### Other dungeon features
+
+| Feature | What it does |
+| --- | --- |
+| Leap Menu | Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen or press 1 to 4. |
+| Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. |
 
 ### Mining
 

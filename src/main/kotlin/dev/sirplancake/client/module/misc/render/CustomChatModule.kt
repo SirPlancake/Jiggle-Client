@@ -58,27 +58,27 @@ object CustomChatModule : Module {
 
     override fun Settings(): Map<String, List<SettingRow>> {
         return linkedMapOf("Look" to listOf(
+            SettingRows.Toggle("Channel Tabs", Tabs),
+            SettingRows.Toggle("Animations", Animations),
+            SettingRows.Toggle("Highlight Hovered", Highlight),
             SettingRows.Slider("Text Size", TextSize, MIN_SIZE, MAX_SIZE),
             SettingRows.Slider("Width", Width, MIN_WIDTH, MAX_WIDTH),
             SettingRows.Slider("Lines Open", OpenLines, MIN_LINES, MAX_LINES),
             SettingRows.Slider("Lines Closed", ClosedLines, MIN_LINES, MAX_LINES),
             SettingRows.Slider("Seconds Shown", Seconds, SHORTEST_TIME, LONGEST_TIME),
-            SettingRows.Slider("Messages Kept", History, LEAST_HISTORY, MOST_HISTORY),
             SettingRows.Color("Background", Background),
             SettingRows.Color("Accent", Accent)
         ), "Messages" to listOf(
-            SettingRows.Toggle("Channel Tabs", Tabs),
             SettingRows.Toggle("Chat Peek (" + JiggleKeys.PEEK_CHAT.translatedKeyMessage.string + ")", Peek),
             SettingRows.Toggle("Save History", KeepHistory),
-            SettingRows.Toggle("Animations", Animations),
-            SettingRows.Toggle("Highlight Hovered", Highlight),
             SettingRows.Toggle("Stack Repeats", Stack),
             SettingRows.Toggle("Hide Ability Spam", HideAbilities),
             SettingRows.Toggle("Hide Autopet", HideAutopet),
             SettingRows.Toggle("Hide Kill Combos", HideCombos),
             SettingRows.Toggle("Hide Sacks", HideSacks),
             SettingRows.Toggle("Hide Stash Reminders", HideStash),
-            SettingRows.Toggle("Hide Lobby Messages", HideLobby)
+            SettingRows.Toggle("Hide Lobby Messages", HideLobby),
+            SettingRows.Slider("Messages Kept", History, LEAST_HISTORY, MOST_HISTORY)
         ));
     }
 }
