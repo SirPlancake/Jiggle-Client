@@ -33,7 +33,7 @@ object PartyFinderModule : Module {
     override val Description: String = "Replaces the dungeon Party Finder with a list of cards that show each party's floor, note, classes and requirements.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
-    override val Added: String = "Next";
+    override val Added: String = "1.1.1";
     override var Enabled: Boolean = false;
 
     private var Open: WeakReference<Screen?> = WeakReference(null);

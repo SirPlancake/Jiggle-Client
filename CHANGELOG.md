@@ -2,6 +2,8 @@
 
 ## Next
 
+## 1.1.1
+
 - New: Party Finder replaces the dungeon Party Finder with a card for each party that shows its floor, note, classes, levels and requirements, and why you can't join. Hover over a card to see the names and missing classes, or search for a floor, class, name or note. You set up the search settings and your own group with dropdowns, text boxes and plus and minus buttons, without signs or an anvil
 - Auto Terminals: Hover mode works with the custom terminal menus of Odin and Devonian, so Terminal Solver no longer has to be on
 - In the menu, the new and warning icons sit where the gear would be when a feature has no settings
