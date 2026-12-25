@@ -2,6 +2,13 @@ package dev.sirplancake.client.screen;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.JiggleClient;
+import dev.sirplancake.client.screen.widget.BaseWidget;
+import dev.sirplancake.client.screen.widget.ColorWidget;
+import dev.sirplancake.client.screen.widget.InputWidget;
+import dev.sirplancake.client.screen.widget.SecretWidget;
+import dev.sirplancake.client.screen.widget.SelectWidget;
+import dev.sirplancake.client.screen.widget.SliderWidget;
+import dev.sirplancake.client.screen.widget.SwitchWidget;
 import dev.sirplancake.client.screen.widget.Transition;
 import dev.sirplancake.client.util.PlasmaUtil;
 import dev.sirplancake.client.util.RenderUtil;
@@ -25,12 +32,15 @@ class SettingsPage(private val Title: String = "", Sections: Map<String, List<Se
         private const val MARKER_GAP: Int = 12;
         private const val TITLE_GROWTH: Float = 1.2f;
         private const val CLOSE_SIZE: Int = 28;
+        private val KINDS: List<Class<out BaseWidget>> = listOf(SelectWidget::class.java, SwitchWidget::class.java, SliderWidget::class.java, InputWidget::class.java, SecretWidget::class.java, ColorWidget::class.java);
         private val CLOSE_ICON: Identifier = Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "textures/icon/x.png");
     }
 
     private val Headings: List<String> = Sections.keys.toList();
     private val Lists: List<WidgetList> = Sections.values.map {
-        Rows: List<SettingRow> -> WidgetList(Rows);
+        Rows: List<SettingRow> -> WidgetList(Rows.sortedBy {
+            Row: SettingRow -> KINDS.indexOf(Row.Control.javaClass);
+        });
     };
     private val CloseHover: Transition = Transition();
     private var Close: Box = Box(0, 0, 0, 0);

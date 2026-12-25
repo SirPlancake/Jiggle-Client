@@ -33,7 +33,7 @@ abstract class MessageModule(override val ID: String, override val Name: String,
     }
 
     override fun Settings(): Map<String, List<SettingRow>> {
-        return linkedMapOf("Show As" to listOf(
+        return linkedMapOf("Message" to listOf(
             SettingRows.Toggle("Title", ShowTitle),
             SettingRows.Toggle("Chat Message", SendChat),
             ChatTarget.Row(SendTo)
