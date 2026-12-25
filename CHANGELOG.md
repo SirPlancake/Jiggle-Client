@@ -7,7 +7,7 @@
 - New: Auto Tip sends /tip all every 15 minutes, so you get Hypixel experience and coins from other players' boosters. Useless answers such as "You already tipped everyone" stay out of the chat
 - New: Chest Profit shows what your dungeon reward chests are worth, after a run and at Croesus, with today's prices, and marks the best two. It can sit next to the menu or be just a number in its title, and counts a Kismet Feather you used on the run as a cost
 - New: Mage Beam draws the beams mages shoot in dungeons as solid lines in your colour, instead of firework particles. You can change the thickness and how long they stay
-- New: Blood Camp shows where and when the Watcher's mobs spawn in the blood room, and counts down to killing the first ones
+- New: Blood Camp shows where and when the Watcher's mobs spawn in the blood room
 - New: Market Search replaces the search sign in the Bazaar and Auction House with a search that suggests items and keeps your last searches
 - New: `/pv` has a Dungeons page with the Catacombs and class levels, secrets, and a card for every floor with its boss, best time and runs. Hover over a card to see the best score and the other times. Levels above 50 count too
 - New: `/pv` has a Storage page that shows the inventory, wardrobe, equipment sets, ender chest, backpacks, personal vault, bags and sacks. Click an item to see what it's worth

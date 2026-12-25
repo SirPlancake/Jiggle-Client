@@ -7,7 +7,6 @@ import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
 import dev.sirplancake.client.util.ChatEvents;
-import dev.sirplancake.client.util.CountdownTitle;
 import dev.sirplancake.client.util.NumberUtil;
 import dev.sirplancake.client.util.WorldRenderUtil;
 import dev.sirplancake.client.util.hypixel.Dungeon;
@@ -20,7 +19,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -33,12 +31,6 @@ object BloodCampModule : Module {
     private const val WATCHER: String = "[BOSS] The Watcher: ";
     private const val FIRST_DONE: String = WATCHER + "Let's see how you can handle this.";
     private const val ALL_DONE: String = WATCHER + "You have proven yourself. You may pass.";
-    private const val EARLIEST_MOVE: Long = 420L;
-    private const val MOVE_STEP: Long = 60L;
-    private const val MOVE_PAUSE: Long = 40L;
-    private const val REACTION: Long = 10L;
-    private const val WARNING: Long = 60L;
-    private const val TICK_MILLIS: Long = 50L;
     private const val TICKS_PER_SECOND: Double = 20.0;
     private const val SOON: Long = 30L;
     private const val VERY_SOON: Long = 10L;
@@ -54,7 +46,7 @@ object BloodCampModule : Module {
 
     override val ID: String = "blood_camp";
     override val Name: String = "Blood Camp";
-    override val Description: String = "Shows where and when the Watcher's mobs spawn, and counts down to killing the first ones.";
+    override val Description: String = "Shows where and when the Watcher's mobs spawn.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
     override val Added: String = "Next";
@@ -62,15 +54,11 @@ object BloodCampModule : Module {
     private val BoxColor: IntSetting = IntSetting("color", 0x55FF5555);
     private val ShowLine: BooleanSetting = BooleanSetting("line", true);
     private val ShowTime: BooleanSetting = BooleanSetting("time", true);
-    private val KillTitle: BooleanSetting = BooleanSetting("kill_title", true);
-    private val KillDing: BooleanSetting = BooleanSetting("kill_ding", true);
-    override val Stored: List<Setting<*>> = listOf(BoxColor, ShowLine, ShowTime, KillTitle, KillDing);
+    override val Stored: List<Setting<*>> = listOf(BoxColor, ShowLine, ShowTime);
 
-    private val Title: CountdownTitle = CountdownTitle("Kill Mobs");
     private val Heads: MutableMap<ArmorStand, BloodHead> = mutableMapOf();
     private var Run: Int = 0;
-    private var OpenedAt: Long = 0L;
-    private var KillAt: Long = 0L;
+    private var Opened: Boolean = false;
     private var Later: Boolean = false;
     private var Done: Boolean = false;
 
@@ -91,46 +79,32 @@ object BloodCampModule : Module {
             SettingRows.Color("Box Color", BoxColor),
             SettingRows.Toggle("Line To Spawn", ShowLine),
             SettingRows.Toggle("Time Left", ShowTime)
-        ), "First Mobs" to listOf(
-            SettingRows.Toggle("Kill Title", KillTitle),
-            SettingRows.Toggle("Kill Ding", KillDing)
         ));
     }
 
     private fun Hear(Text: String) {
         if (!Text.startsWith(WATCHER)) return;
         if (Run != DungeonScore.Run) Reset();
-        if (OpenedAt == 0L) OpenedAt = ServerClock.Now;
+        Opened = true;
+        if (Text == FIRST_DONE) Later = true;
         if (Text == ALL_DONE) Done = true;
-        if (Text != FIRST_DONE) return;
-        Later = true;
-        KillAt = OpenedAt + KillTime(ServerClock.Now - OpenedAt);
     }
 
     private fun Reset() {
         Run = DungeonScore.Run;
-        OpenedAt = 0L;
-        KillAt = 0L;
+        Opened = false;
         Later = false;
         Done = false;
-    }
-
-    private fun KillTime(Spoken: Long): Long {
-        return Math.ceilDiv(maxOf(EARLIEST_MOVE, Spoken + MOVE_PAUSE), MOVE_STEP) * MOVE_STEP - REACTION;
     }
 
     private fun Tick(Game: Minecraft) {
         if (Run != DungeonScore.Run) Reset();
         val Level: ClientLevel? = Game.level;
-        val Player: LocalPlayer? = Game.player;
-        if (!Enabled || Level == null || Player == null || OpenedAt == 0L || Done || !Dungeon.IsClearing()) {
+        if (!Enabled || Level == null || !Opened || Done || !Dungeon.IsClearing()) {
             Heads.clear();
-            Title.Stop();
             return;
         }
         Track(Level);
-        Warn(Player);
-        Title.Tick(Game, BoxColor.Value);
     }
 
     private fun Track(Level: ClientLevel) {
@@ -154,13 +128,6 @@ object BloodCampModule : Module {
 
     private fun IsHead(Stand: ArmorStand): Boolean {
         return Stand.isAlive && Stand.getItemBySlot(EquipmentSlot.HEAD).`is`(Items.PLAYER_HEAD) && DungeonMap.IsBlood(CurrentRoom.CellOf(Stand));
-    }
-
-    private fun Warn(Player: LocalPlayer) {
-        val Left: Long = KillAt - ServerClock.Now;
-        if (!KillTitle.Value || Left !in 1..WARNING || !DungeonMap.IsBlood(CurrentRoom.CellOf(Player))) return;
-        KillAt = 0L;
-        Title.Start(Left * TICK_MILLIS, KillDing.Value);
     }
 
     private fun Render(Context: WorldContext) {

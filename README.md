@@ -93,7 +93,7 @@ Every feature except Discord Presence is off until you turn it on. Features that
 | Necron Spot | Highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight. |
 | Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |
 | Mage Beam | Draws mage beams as solid lines in your colour instead of particles. |
-| Blood Camp | Shows where and when the Watcher's mobs spawn, and counts down to killing the first ones. |
+| Blood Camp | Shows where and when the Watcher's mobs spawn. |
 
 ### Dungeon messages
 
