@@ -14,6 +14,7 @@ import dev.sirplancake.client.screen.widget.SelectWidget;
 import dev.sirplancake.client.screen.widget.SliderWidget;
 import dev.sirplancake.client.screen.widget.SwitchWidget;
 import dev.sirplancake.client.util.ChatUtil;
+import dev.sirplancake.client.util.hypixel.OtherTerminals;
 import dev.sirplancake.client.util.hypixel.Terminals;
 import dev.sirplancake.client.util.hypixel.Terminals.Kind;
 import dev.sirplancake.client.version.Slots;
@@ -188,7 +189,7 @@ object AutoTerminalsModule : Module {
     }
 
     private fun Hovered(Open: AbstractContainerScreen<*>, Answers: List<Terminals.Click>): Terminals.Click? {
-        val Index: Int = TerminalSolverModule.HoveredSlot(Open) ?: run {
+        val Index: Int = TerminalSolverModule.HoveredSlot(Open) ?: OtherTerminals.HoveredSlot() ?: run {
             val Over: Slot = Slots.Hovered(Open) ?: return null;
             Open.menu.slots.indexOf(Over);
         };
