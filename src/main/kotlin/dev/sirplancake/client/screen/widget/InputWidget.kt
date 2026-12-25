@@ -53,6 +53,10 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         return Focused;
     }
 
+    override fun Refocus() {
+        if (Focused) Focused = true;
+    }
+
     override fun Cursor(MouseX: Int, MouseY: Int): CursorType? {
         return if (IsOver(MouseX, MouseY)) CursorTypes.IBEAM else null;
     }

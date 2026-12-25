@@ -31,7 +31,6 @@ object DungeonsPage {
     private const val FLOOR_BEST: Int = 94;
     private const val FLOOR_NOTE: Int = 112;
     private const val NONE: String = "-";
-    private val BOSSES: List<String> = listOf("The Watcher", "Bonzo", "Scarf", "The Professor", "Thorn", "Livid", "Sadan", "Necron");
 
     fun Draw(Painter: ProfilePainter, Profile: SkyBlockProfile): Int {
         if (Profile.Hidden) {
@@ -80,14 +79,11 @@ object DungeonsPage {
     }
 
     private fun DrawFloor(Painter: ProfilePainter, Floor: FloorStat, X: Int, Y: Int, Width: Int, Height: Int) {
-        val Boss: String = BOSSES[Floor.Name.last().digitToIntOrNull() ?: 0];
-        val Metal: String = if (Floor.Name.startsWith('M')) "DIAMOND_" else "GOLD_";
-        val Icon: ItemStack = if (Boss == BOSSES.first()) ProfileIcons.Of("catacombs") else ProfileIcons.Head(Metal + Boss.substringAfterLast(' ').uppercase() + "_HEAD");
         val Best: String = if (Floor.FastestSPlus > 0.0) "S+ " + Time(Floor.FastestSPlus) else if (Floor.FastestS > 0.0) "S " + Time(Floor.FastestS) else Time(Floor.Fastest);
         val Color: Int = if (Floor.FastestSPlus > 0.0) GOLD else if (Best == NONE) ThemeUtil.MUTED_FOREGROUND else ThemeUtil.FOREGROUND;
-        DrawCard(Painter, Icon, listOf(Floor.Name, Best, if (Floor.Runs > 0) Whole(Floor.Runs) + " runs" else "No runs"), Color, X, Y, Width, Height);
+        DrawCard(Painter, ProfileIcons.Floor(Floor.Name), listOf(Floor.Name, Best, if (Floor.Runs > 0) Whole(Floor.Runs) + " runs" else "No runs"), Color, X, Y, Width, Height);
         Painter.Explain(X, Y, Width, Height) {
-            listOf("§a" + Boss, "", Row("Runs", Whole(Floor.Runs)), Row("Best Score", Whole(Floor.BestScore)), Row("Fastest", Time(Floor.Fastest)), Row("Fastest S", Time(Floor.FastestS)), Row("Fastest S+", Time(Floor.FastestSPlus)));
+            listOf("§a" + ProfileIcons.Boss(Floor.Name), "", Row("Runs", Whole(Floor.Runs)), Row("Best Score", Whole(Floor.BestScore)), Row("Fastest", Time(Floor.Fastest)), Row("Fastest S", Time(Floor.FastestS)), Row("Fastest S+", Time(Floor.FastestSPlus)));
         };
     }
 

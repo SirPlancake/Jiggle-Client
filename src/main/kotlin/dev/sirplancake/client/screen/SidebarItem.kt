@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import kotlin.math.roundToInt;
 
-class SidebarItem(val Name: String, IconName: String, private val Centered: Boolean = false) {
+class SidebarItem(val Name: String, IconName: String, private val Centered: Boolean = false, private val Rest: Float = 0.0f) {
     companion object {
         private const val HOVER_RATE: Float = 16.0f;
         private const val ICON_SIZE: Int = 20;
@@ -22,11 +22,11 @@ class SidebarItem(val Name: String, IconName: String, private val Centered: Bool
 
     private val Icon: Identifier = Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "textures/icon/" + IconName + ".png");
     var Bounds: Box = Box(0, 0, 0, 0);
-    private var Hover: Float = 0.0f;
+    private var Hover: Float = Rest;
     private var LastFrame: Long = System.nanoTime();
 
     fun Draw(Graphics: GuiGraphicsExtractor, Hovered: Boolean, Selected: Boolean, Opacity: Float) {
-        Hover = AnimationUtil.Approach(Hover, if (Hovered || Selected) 1.0f else 0.0f, HOVER_RATE, AnimationUtil.SecondsSince(LastFrame));
+        Hover = AnimationUtil.Approach(Hover, if (Hovered || Selected) 1.0f else Rest, HOVER_RATE, AnimationUtil.SecondsSince(LastFrame));
         LastFrame = System.nanoTime();
         Bounds.DrawSection(Graphics, Opacity, ARGB.srgbLerp(Hover, ThemeUtil.BORDER, ThemeUtil.HOVER_BORDER), ARGB.srgbLerp(Hover, ThemeUtil.SURFACE, ThemeUtil.HOVER_SURFACE));
         val Color: Int = RenderUtil.WithAlpha(ARGB.srgbLerp(Hover, ThemeUtil.MUTED_FOREGROUND, ThemeUtil.FOREGROUND), Opacity);

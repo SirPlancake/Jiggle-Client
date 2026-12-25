@@ -5,9 +5,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.sirplancake.client.module.dungeons.misc.ChestProfitModule;
 import dev.sirplancake.client.module.dungeons.misc.LeapMenuModule;
+import dev.sirplancake.client.module.dungeons.misc.PartyFinderModule;
 import dev.sirplancake.client.module.dungeons.solver.TerminalSolverModule;
 import dev.sirplancake.client.module.misc.automation.AutoExperimentsModule;
 import dev.sirplancake.client.module.misc.automation.MuseumCrafterModule;
+import dev.sirplancake.client.screen.ScreenCover;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,6 +43,11 @@ public class ContainerScreenMixin {
             Info.setReturnValue(true);
             return;
         }
+        if (PartyFinderModule.Handles(Self)) {
+            PartyFinderModule.Click(Self, Event.x(), Event.y(), Event.button());
+            Info.setReturnValue(true);
+            return;
+        }
         if (!TerminalSolverModule.Handles(Self)) return;
         TerminalSolverModule.Click(Self, Event.x(), Event.y(), Event.button());
         Info.setReturnValue(true);
@@ -58,9 +65,15 @@ public class ContainerScreenMixin {
         MuseumCrafterModule.OnManualClose();
     }
 
-    @Inject(method = {"mouseReleased", "mouseDragged"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
+    private void OnDrag(CallbackInfoReturnable<Boolean> Info) {
+        if (ScreenCover.Covers((Screen) (Object) this)) Info.setReturnValue(true);
+    }
+
+    @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
     private void OnRelease(CallbackInfoReturnable<Boolean> Info) {
-        Screen Self = (Screen) (Object) this;
-        if (LeapMenuModule.Handles(Self) || TerminalSolverModule.Handles(Self)) Info.setReturnValue(true);
+        if (!ScreenCover.Covers((Screen) (Object) this)) return;
+        PartyFinderModule.Release();
+        Info.setReturnValue(true);
     }
 }

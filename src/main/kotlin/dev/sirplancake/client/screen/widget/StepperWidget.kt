@@ -6,7 +6,7 @@ import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-class StepperWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget() {
+class StepperWidget(private val Minimum: Int, private val Maximum: Int, private var Value: Int, Label: (Int) -> String = Int::toString, private val OnChange: (Int) -> Unit) : BaseWidget() {
     companion object {
         const val WIDTH: Int = 140;
         const val HEIGHT: Int = 36;
@@ -15,7 +15,7 @@ class StepperWidget(private val Minimum: Int, private val Maximum: Int, private 
 
     private val Minus: IconButtonWidget = IconButtonWidget(IconButtonWidget.Icon.MINUS, true);
     private val Plus: IconButtonWidget = IconButtonWidget(IconButtonWidget.Icon.PLUS, true);
-    private val Number: NumberInputWidget = NumberInputWidget(Minimum, Maximum, Value) {
+    private val Number: NumberInputWidget = NumberInputWidget(Minimum, Maximum, Value, Label) {
         Typed: Int -> Set(Typed);
     };
 
@@ -46,6 +46,10 @@ class StepperWidget(private val Minimum: Int, private val Maximum: Int, private 
 
     override fun IsTyping(): Boolean {
         return Number.IsTyping();
+    }
+
+    override fun Refocus() {
+        Number.Refocus();
     }
 
     override fun Blur() {

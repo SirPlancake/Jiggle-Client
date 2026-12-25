@@ -113,6 +113,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Feature | What it does |
 | --- | --- |
 | Leap Menu | Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen or press 1 to 4. |
+| Party Finder | Replaces the dungeon Party Finder with a card for each party that shows its floor, note, classes, levels and requirements. Hover over a card for the names and missing classes. The search settings and group builder use dropdowns, text boxes and plus and minus buttons. Turn Skyblocker's Fancy Party Finder off to use it. |
 | Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. A used Kismet Feather counts as a cost. |
 
 ### Mining

@@ -64,6 +64,10 @@ class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, priv
         Field.CharTyped(Text);
     }
 
+    override fun Refocus() {
+        Field.Refocus();
+    }
+
     override fun Cursor(MouseX: Int, MouseY: Int): CursorType? {
         return Field.Cursor(MouseX, MouseY);
     }

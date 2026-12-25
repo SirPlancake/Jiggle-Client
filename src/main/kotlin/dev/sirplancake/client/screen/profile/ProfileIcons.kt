@@ -17,6 +17,7 @@ object ProfileIcons {
         "Accessories" to Items.TOTEM_OF_UNDYING, "Backpacks" to Items.BUNDLE, "Sacks" to Items.BARREL, "Museum" to Items.ITEM_FRAME, "Personal Vault" to Items.IRON_DOOR,
         "Potion Bag" to Items.POTION, "Fishing Bag" to Items.COD, "Quiver" to Items.ARROW, "Candy Bag" to Items.COOKIE, "Toolkits" to Items.GOLDEN_HOE
     );
+    private val BOSSES: List<String> = listOf("The Watcher", "Bonzo", "Scarf", "The Professor", "Thorn", "Livid", "Sadan", "Necron");
     private val STACKS: MutableMap<String, ItemStack> = HashMap();
 
     fun Of(Name: String): ItemStack {
@@ -29,5 +30,15 @@ object ProfileIcons {
         return STACKS.getOrPut(ID) {
             ItemLook.Listed(ID, null);
         };
+    }
+
+    fun Boss(Floor: String): String {
+        return BOSSES[Floor.last().digitToIntOrNull() ?: 0];
+    }
+
+    fun Floor(Name: String): ItemStack {
+        val Boss: String = Boss(Name);
+        if (Boss == BOSSES.first()) return Of("catacombs");
+        return Head((if (Name.startsWith('M')) "DIAMOND_" else "GOLD_") + Boss.substringAfterLast(' ').uppercase() + "_HEAD");
     }
 }

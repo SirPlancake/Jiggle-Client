@@ -57,6 +57,9 @@ abstract class BaseWidget {
         return false;
     }
 
+    open fun Refocus() {
+    }
+
     open fun Blur() {
         Focused = false;
     }

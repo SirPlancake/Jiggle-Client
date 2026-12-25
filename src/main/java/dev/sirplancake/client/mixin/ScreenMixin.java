@@ -2,6 +2,7 @@ package dev.sirplancake.client.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.sirplancake.client.module.dungeons.misc.LeapMenuModule;
+import dev.sirplancake.client.module.dungeons.misc.PartyFinderModule;
 import dev.sirplancake.client.module.dungeons.solver.TerminalSolverModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,11 +18,13 @@ public class ScreenMixin {
     private void OnRender(CallbackInfo Info, @Local(argsOnly = true) GuiGraphicsExtractor Graphics) {
         Screen Self = (Screen) (Object) this;
         boolean Leaping = LeapMenuModule.Handles(Self);
-        if (!Leaping && !TerminalSolverModule.Handles(Self)) return;
+        boolean Finding = PartyFinderModule.Handles(Self);
+        if (!Leaping && !Finding && !TerminalSolverModule.Handles(Self)) return;
         Minecraft Game = Minecraft.getInstance();
         int MouseX = (int) Game.mouseHandler.getScaledXPos(Game.getWindow());
         int MouseY = (int) Game.mouseHandler.getScaledYPos(Game.getWindow());
         if (Leaping) LeapMenuModule.Draw(Self, Graphics, MouseX, MouseY);
+        else if (Finding) PartyFinderModule.Draw(Graphics, MouseX, MouseY);
         else TerminalSolverModule.Draw(Self, Graphics, MouseX, MouseY);
         Info.cancel();
     }
