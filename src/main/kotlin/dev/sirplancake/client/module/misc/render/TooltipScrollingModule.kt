@@ -35,14 +35,14 @@ object TooltipScrollingModule : Module {
 
     override val ID: String = "tooltip_scrolling";
     override val Name: String = "Tooltip Scrolling";
-    override val Description: String = "Hold Ctrl and scroll up to fold an item's lore line by line. Scroll down to bring it back.";
+    override val Description: String = "Hold Shift and scroll up to fold an item's lore line by line. Scroll down to bring it back.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
     override val Added: String = "Next";
     override var Enabled: Boolean = false;
     private val Mode: StringSetting = StringSetting("style", FOLD);
     private val FoldFrom: StringSetting = StringSetting("fold_from", BOTTOM);
-    private val HeldKey: StringSetting = StringSetting("key", CONTROL);
+    private val HeldKey: StringSetting = StringSetting("held_key", SHIFT);
     private val Speed: IntSetting = IntSetting("lines", LEAST_LINES, LEAST_LINES..MOST_LINES);
     private val Reverse: BooleanSetting = BooleanSetting("reverse", false);
     override val Stored: List<Setting<*>> = listOf(Mode, FoldFrom, HeldKey, Speed, Reverse);
@@ -55,7 +55,7 @@ object TooltipScrollingModule : Module {
         return linkedMapOf("Options" to listOf(
             SettingRows.Choice("Style", Mode, listOf(FOLD, MOVE)),
             SettingRows.Choice("Fold From", FoldFrom, listOf(BOTTOM, TOP)),
-            SettingRows.Choice("Key To Hold", HeldKey, listOf(CONTROL, SHIFT, ALT, NO_KEY)),
+            SettingRows.Choice("Key To Hold", HeldKey, listOf(SHIFT, CONTROL, ALT, NO_KEY)),
             SettingRows.Slider("Lines Per Scroll", Speed, LEAST_LINES, MOST_LINES),
             SettingRows.Toggle("Reverse Direction", Reverse)
         ));
@@ -125,10 +125,10 @@ object TooltipScrollingModule : Module {
     private fun IsKeyHeld(): Boolean {
         val Game: Minecraft = Minecraft.getInstance();
         return when (HeldKey.Value) {
-            SHIFT -> Game.hasShiftDown();
+            CONTROL -> Game.hasControlDown();
             ALT -> Game.hasAltDown();
             NO_KEY -> true;
-            else -> Game.hasControlDown();
+            else -> Game.hasShiftDown();
         };
     }
 }

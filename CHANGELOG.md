@@ -2,7 +2,7 @@
 
 ## Next
 
-- New: Tooltip Scrolling folds an item's lore line by line while you hold Ctrl and scroll up, and brings it back when you scroll down. It can also move the tooltip instead, and other tooltip mods no longer react to the same scroll
+- New: Tooltip Scrolling folds an item's lore line by line while you hold Shift and scroll up, and brings it back when you scroll down. It can also move the tooltip instead, and other tooltip mods no longer react to the same scroll
 - New: Custom Chat shows the whole chat while you hold Z, and the mouse wheel scrolls through it. You can turn this off in its settings and change the key in Minecraft's controls
 - New: Auto Tip sends /tip all every 15 minutes, so you get Hypixel experience and coins from other players' boosters. Useless answers such as "You already tipped everyone" stay out of the chat
 - New: Chest Profit shows what your dungeon reward chests are worth, after a run and at Croesus, with today's prices, and marks the best two. It can sit next to the menu or be just a number in its title, and counts a Kismet Feather you used on the run as a cost

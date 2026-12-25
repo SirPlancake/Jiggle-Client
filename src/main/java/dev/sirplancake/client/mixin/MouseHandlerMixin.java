@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MouseHandlerMixin {
     @WrapMethod(method = "onScroll")
     private void OnWheel(long Window, double Across, double Up, Operation<Void> Original) {
-        if (!TooltipScrollingModule.Scroll(Up) && !ChatPeek.Scroll(Up)) Original.call(Window, Across, Up);
+        if (!TooltipScrollingModule.Scroll(Up == 0.0 ? -Across : Up) && !ChatPeek.Scroll(Up)) Original.call(Window, Across, Up);
     }
 
     @WrapOperation(method = "onButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z"))
