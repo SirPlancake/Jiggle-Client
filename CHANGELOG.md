@@ -103,6 +103,7 @@
 - Boulder solver: sees boulders that were pushed into the front row and starts from where you stand, so it no longer points at buttons you can't use
 - No more warning about the plasma shader in the log when the game starts
 - Removed the `/jc demo` command
+- Golden, Jade and Rose Dragons above level 100 no longer show up to two levels too high in the profile viewer
 
 ## 1.0.4
 

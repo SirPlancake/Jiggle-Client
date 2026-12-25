@@ -6,7 +6,6 @@ object Leveling {
     private const val SKYBLOCK_STEP: Double = 100.0;
     private const val PET_CAP: Int = 100;
     private const val DRAGON_CAP: Int = 200;
-    private const val DRAGON_FIRST: Double = 5555.0;
     private const val DRAGON_STEP: Double = 1_886_700.0;
     private const val BINGO: String = "BINGO";
     private const val PHOENIX: String = "PHOENIX";
@@ -63,7 +62,7 @@ object Leveling {
     }
 
     private fun DragonSteps(): List<Double> {
-        return listOf(0.0, DRAGON_FIRST) + List(DRAGON_CAP - PET_CAP - 2) {
+        return List(DRAGON_CAP - PET_CAP) {
             _: Int -> DRAGON_STEP;
         };
     }
