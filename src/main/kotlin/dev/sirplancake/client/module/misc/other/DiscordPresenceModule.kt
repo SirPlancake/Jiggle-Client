@@ -26,7 +26,7 @@ object DiscordPresenceModule : Module {
     private const val HELD_ITEM: String = "Held Item";
     private const val NOTHING: String = "Nothing";
     private const val GRASS_PICTURE: String = "https://cdn.discordapp.com/app-icons/356875570916753438/166fbad351ecdd02d11a3b464748f66b.png?size=512";
-    private const val CAKE_PICTURE: String = "https://raw.githubusercontent.com/SirPlancake/Jiggle-Client/main/.github/images/cake.png";
+    private const val CAKE_PICTURE: String = "cake";
     private const val REPOSITORY: String = "https://github.com/SirPlancake/Jiggle-Client";
     private const val MASTER: Char = 'M';
     private const val TEXT_LIMIT: Int = 128;
