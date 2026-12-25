@@ -21,6 +21,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.Slot;
 import kotlin.math.abs;
 import kotlin.math.roundToInt;
@@ -32,11 +34,13 @@ object ChestProfitModule : Module {
     private const val RIGHT: String = "Right Of Menu";
     private const val TITLE: String = "In Title";
     private const val LOADING: String = "Loading prices...";
+    private const val TITLE_LOADING: String = "Loading...";
+    private const val TITLE_PROBLEM: String = "No prices";
+    private const val LONG_NAME: String = "Catacombs - ";
     private const val MENU_WIDTH: Int = 176;
     private const val TITLE_X: Int = 8;
-    private const val TITLE_Y: Int = 6;
-    private const val ABOVE_Y: Int = -11;
     private const val TITLE_GAP: Int = 4;
+    private const val LIGHT_TITLE: Int = 128;
     private const val TITLE_PROFIT: Int = 0xFF15803D.toInt();
     private const val TITLE_LOSS: Int = 0xFFB91C1C.toInt();
     private const val SLOT_SIZE: Int = 16;
@@ -99,10 +103,27 @@ object ChestProfitModule : Module {
             val Y: Int = Menu.TopPos() + Marked.y;
             Graphics.fill(X, Y, X + SLOT_SIZE, Y + SLOT_SIZE, RenderUtil.WithAlpha(Color, MARK_OPACITY));
         }
-        if (Place.Value == TITLE) return DrawTitle(View, Menu, Graphics);
+        if (Place.Value == TITLE) return;
         RenderUtil.BeginHighResolution(Graphics);
         DrawPanel(View.Rows, Menu, Graphics);
         RenderUtil.EndHighResolution(Graphics);
+    }
+
+    @JvmStatic
+    fun DrawTitle(Open: AbstractContainerScreen<*>, Graphics: GuiGraphicsExtractor, Title: Component, X: Int, Y: Int, Color: Int): Component {
+        val View: Panel = Shown ?: return Title;
+        if (View.Menu !== Open || Place.Value != TITLE) return Title;
+        val TextFont: Font = Minecraft.getInstance().font;
+        val Text: String = View.Total.Value.ifEmpty {
+            if (Market.Problem == null) TITLE_LOADING else TITLE_PROBLEM;
+        };
+        val Left: Int = MENU_WIDTH - TITLE_X - TextFont.width(Text);
+        val Light: Boolean = ARGB.green(Color) >= LIGHT_TITLE;
+        val TextColor: Int = if (View.Total.Value.isEmpty()) Color else if (Light) View.Total.ValueColor else if (Text.startsWith("-")) TITLE_LOSS else TITLE_PROFIT;
+        Graphics.text(TextFont, Text, Left, Y, TextColor, Light);
+        return listOf(Title, Component.literal(Title.string.replace(LONG_NAME, ""))).firstOrNull {
+            Name: Component -> X + TextFont.width(Name) + TITLE_GAP <= Left;
+        } ?: Component.empty();
     }
 
     private fun Tick(Game: Minecraft) {
@@ -159,15 +180,6 @@ object ChestProfitModule : Module {
         val Sign: String = if (Chest.Profit < 0.0) "-" else "+";
         val Value: String = Sign + NumberUtil.Short(abs(Chest.Profit)) + if (Chest.Unsure) "?" else "";
         return Row(Chest.Name, Value, Color, if (Chest.Profit < 0.0) ThemeUtil.OUTDATED else ThemeUtil.LATEST);
-    }
-
-    private fun DrawTitle(View: Panel, Menu: ContainerScreenAccessor, Graphics: GuiGraphicsExtractor) {
-        val TextFont: Font = Minecraft.getInstance().font;
-        val Text: String = View.Total.Value.ifEmpty(View.Total::Label);
-        val Width: Int = TextFont.width(Text);
-        val Fits: Boolean = TextFont.width(View.Menu.title) + TITLE_GAP + Width <= MENU_WIDTH - TITLE_X * 2;
-        val Color: Int = if (!Fits) View.Total.ValueColor else if (Text.startsWith("-")) TITLE_LOSS else TITLE_PROFIT;
-        Graphics.text(TextFont, Text, Menu.LeftPos() + MENU_WIDTH - TITLE_X - Width, Menu.TopPos() + (if (Fits) TITLE_Y else ABOVE_Y), Color, !Fits);
     }
 
     private fun DrawPanel(Rows: List<Row>, Menu: ContainerScreenAccessor, Graphics: GuiGraphicsExtractor) {

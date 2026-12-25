@@ -1,16 +1,20 @@
 package dev.sirplancake.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.sirplancake.client.module.dungeons.misc.ChestProfitModule;
 import dev.sirplancake.client.module.dungeons.misc.LeapMenuModule;
 import dev.sirplancake.client.module.dungeons.solver.TerminalSolverModule;
 import dev.sirplancake.client.module.misc.automation.AutoExperimentsModule;
 import dev.sirplancake.client.module.misc.automation.MuseumCrafterModule;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,6 +26,11 @@ public class ContainerScreenMixin {
     @Inject(method = "extractContents", at = @At("TAIL"))
     private void OnContents(CallbackInfo Info, @Local(argsOnly = true) GuiGraphicsExtractor Graphics) {
         ChestProfitModule.Draw((AbstractContainerScreen<?>) (Object) this, Graphics);
+    }
+
+    @WrapOperation(method = "extractLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 0))
+    private void OnTitle(GuiGraphicsExtractor Graphics, Font Letters, Component Title, int X, int Y, int Color, boolean Shadow, Operation<Void> Original) {
+        Original.call(Graphics, Letters, ChestProfitModule.DrawTitle((AbstractContainerScreen<?>) (Object) this, Graphics, Title, X, Y, Color), X, Y, Color, Shadow);
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
