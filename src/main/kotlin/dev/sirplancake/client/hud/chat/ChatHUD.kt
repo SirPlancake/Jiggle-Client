@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.hud.HUDElement;
-import dev.sirplancake.client.module.misc.render.ChatPeekModule;
 import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import dev.sirplancake.client.screen.GUIEditScreen;
 import dev.sirplancake.client.util.AnimationUtil;
@@ -173,7 +172,7 @@ object ChatHUD : HUDElement {
 
     @JvmStatic
     fun PageLines(Focused: Boolean): Int {
-        return if (Focused || ChatPeekModule.IsPeeking()) CustomChatModule.OpenLines.Value else CustomChatModule.ClosedLines.Value;
+        return if (Focused || ChatPeek.IsPeeking()) CustomChatModule.OpenLines.Value else CustomChatModule.ClosedLines.Value;
     }
 
     @JvmStatic
@@ -182,7 +181,7 @@ object ChatHUD : HUDElement {
         if (Game.gui.screen() is GUIEditScreen) return;
         val Seconds: Float = AnimationUtil.SecondsSince(LastFrame);
         LastFrame = System.nanoTime();
-        val Whole: Boolean = Focused || ChatPeekModule.IsPeeking();
+        val Whole: Boolean = Focused || ChatPeek.IsPeeking();
         Drawn = Lines;
         if (Focused) ChatChannels.Read();
         Follow(Lines, Scroll);

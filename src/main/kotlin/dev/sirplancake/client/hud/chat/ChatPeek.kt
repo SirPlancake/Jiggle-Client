@@ -1,33 +1,20 @@
-package dev.sirplancake.client.module.misc.render;
+package dev.sirplancake.client.hud.chat;
 
 import dev.sirplancake.client.input.JiggleKeys;
-import dev.sirplancake.client.module.Module;
-import dev.sirplancake.client.screen.SettingRow;
+import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 
-object ChatPeekModule : Module {
+object ChatPeek {
     private const val LINES_PER_SCROLL: Int = 7;
-
-    override val ID: String = "chat_peek";
-    override val Name: String = "Chat Peek";
-    override val Description: String = "Hold Z to see the whole chat without opening it, and scroll to read older messages. Change the key in Minecraft's controls.";
-    override val Category: Int = Module.MISCELLANEOUS;
-    override val Tab: String = "Rendering";
-    override val Added: String = "Next";
-    override var Enabled: Boolean = false;
 
     private var Peeking: Boolean = false;
 
-    override fun Register() {
+    fun Register() {
         ClientTickEvents.END_CLIENT_TICK.register {
             Game: Minecraft -> Update(Game);
         };
-    }
-
-    override fun Settings(): Map<String, List<SettingRow>> {
-        return mapOf();
     }
 
     @JvmStatic
@@ -47,7 +34,7 @@ object ChatPeekModule : Module {
     private fun Update(Game: Minecraft) {
         val Before: Boolean = Peeking;
         val Chat: ChatComponent = Game.gui.hud.chat;
-        Peeking = Enabled && JiggleKeys.PEEK_CHAT.isDown && Game.gui.screen() == null;
+        Peeking = CustomChatModule.Enabled && CustomChatModule.Peek.Value && JiggleKeys.PEEK_CHAT.isDown && Game.gui.screen() == null;
         if (Before && !Peeking && !Chat.isChatFocused) Chat.resetChatScroll();
     }
 }

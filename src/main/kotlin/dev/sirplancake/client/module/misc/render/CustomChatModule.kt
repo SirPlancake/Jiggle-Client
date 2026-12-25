@@ -4,6 +4,8 @@ import dev.sirplancake.client.config.BooleanSetting;
 import dev.sirplancake.client.config.IntSetting;
 import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.hud.chat.ChatHistory;
+import dev.sirplancake.client.hud.chat.ChatPeek;
+import dev.sirplancake.client.input.JiggleKeys;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRows;
@@ -22,7 +24,7 @@ object CustomChatModule : Module {
 
     override val ID: String = "custom_chat";
     override val Name: String = "Custom Chat";
-    override val Description: String = "Replaces the vanilla chat with a cleaner one you can move and resize in the GUI editor.";
+    override val Description: String = "Replaces the vanilla chat with a cleaner one you can move and resize in the GUI editor. Chat Peek shows all of it while you hold a key.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
     override val Added: String = "1.0.4";
@@ -36,6 +38,7 @@ object CustomChatModule : Module {
     val Background: IntSetting = IntSetting("background", 0xBF09090B.toInt());
     val Accent: IntSetting = IntSetting("accent", 0xFFA855F7.toInt());
     val Tabs: BooleanSetting = BooleanSetting("tabs", true);
+    val Peek: BooleanSetting = BooleanSetting("peek", true);
     val KeepHistory: BooleanSetting = BooleanSetting("keep_history", true);
     val Animations: BooleanSetting = BooleanSetting("animations", true);
     val Highlight: BooleanSetting = BooleanSetting("highlight", true);
@@ -46,10 +49,11 @@ object CustomChatModule : Module {
     val HideSacks: BooleanSetting = BooleanSetting("hide_sacks", false);
     val HideStash: BooleanSetting = BooleanSetting("hide_stash", false);
     val HideLobby: BooleanSetting = BooleanSetting("hide_lobby", false);
-    override val Stored: List<Setting<*>> = listOf(TextSize, Width, OpenLines, ClosedLines, Seconds, History, Background, Accent, Tabs, KeepHistory, Animations, Highlight, Stack, HideAbilities, HideAutopet, HideCombos, HideSacks, HideStash, HideLobby);
+    override val Stored: List<Setting<*>> = listOf(TextSize, Width, OpenLines, ClosedLines, Seconds, History, Background, Accent, Tabs, Peek, KeepHistory, Animations, Highlight, Stack, HideAbilities, HideAutopet, HideCombos, HideSacks, HideStash, HideLobby);
 
     override fun Register() {
         ChatHistory.Register();
+        ChatPeek.Register();
     }
 
     override fun Settings(): Map<String, List<SettingRow>> {
@@ -64,6 +68,7 @@ object CustomChatModule : Module {
             SettingRows.Color("Accent", Accent)
         ), "Messages" to listOf(
             SettingRows.Toggle("Channel Tabs", Tabs),
+            SettingRows.Toggle("Chat Peek (" + JiggleKeys.PEEK_CHAT.translatedKeyMessage.string + ")", Peek),
             SettingRows.Toggle("Save History", KeepHistory),
             SettingRows.Toggle("Animations", Animations),
             SettingRows.Toggle("Highlight Hovered", Highlight),
