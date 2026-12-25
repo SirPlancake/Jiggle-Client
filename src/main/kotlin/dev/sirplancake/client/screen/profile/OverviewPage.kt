@@ -52,7 +52,7 @@ object OverviewPage {
         val Right: Int = PANEL_WIDTH - PADDING;
         Painter.Card(0, 0, PANEL_WIDTH, Height);
         Painter.Text(Title, (PANEL_WIDTH - Painter.TextWidth(Title, TitleSize)) / 2, NAME, ThemeUtil.FOREGROUND, TitleSize);
-        Painter.Figure(PADDING, FIGURE_TOP, PANEL_WIDTH - PADDING * 2, StatsTop - FIGURE_TOP);
+        Painter.Figure(PADDING, FIGURE_TOP, PANEL_WIDTH - PADDING * 2, StatsTop - FIGURE_TOP, Profile.Worth?.Worn ?: listOf());
         Stats(Profile).forEachIndexed {
             Index: Int, Stat: Triple<String, String, Int> ->
             Painter.Text(Stat.first, PADDING, StatsTop + FIRST_STAT + STAT_HEIGHT * Index, ThemeUtil.MUTED_FOREGROUND);

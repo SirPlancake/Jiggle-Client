@@ -184,7 +184,7 @@ class ProfileScreen(Name: String) : JiggleScreen(Component.literal("Profile View
     override fun mouseDragged(Event: MouseButtonEvent, DeltaX: Double, DeltaY: Double): Boolean {
         Modal?.Drag(Event.y());
         Scroller.Drag(Event.y());
-        Figure.Drag(Event, DeltaX, DeltaY);
+        Figure.Drag(DeltaX, DeltaY);
         SearchField.MouseDragged(RenderUtil.ToRealPixels(Event.x()), RenderUtil.ToRealPixels(Event.y()));
         return true;
     }

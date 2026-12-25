@@ -3,6 +3,7 @@ package dev.sirplancake.client.screen.profile;
 import dev.sirplancake.client.profile.LevelProgress;
 import dev.sirplancake.client.profile.NameStyle;
 import dev.sirplancake.client.profile.WorthItem;
+import dev.sirplancake.client.screen.Box;
 import dev.sirplancake.client.util.NumberUtil;
 import dev.sirplancake.client.util.RainbowUtil;
 import dev.sirplancake.client.util.RenderUtil;
@@ -178,12 +179,18 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         Text(HIDDEN, Left + HIDDEN_ICON + GAP, CenterY, ThemeUtil.MUTED_FOREGROUND, HIDDEN_SIZE);
     }
 
-    fun Figure(X: Int, Y: Int, FigureWidth: Int, Height: Int) {
+    fun Figure(X: Int, Y: Int, FigureWidth: Int, Height: Int, Worn: List<WorthItem?>) {
         if (Opacity < FIGURE_OPACITY) return;
         val Scale: Int = Minecraft.getInstance().window.guiScale;
         RenderUtil.EndHighResolution(Graphics);
-        Player.Draw(Graphics, RealX(X) / Scale, RealY(Y) / Scale, (FigureWidth * Unit / Scale).toInt(), (Height * Unit / Scale).toInt());
+        Player.Draw(Graphics, Box(RealX(X) / Scale, RealY(Y) / Scale, (FigureWidth * Unit / Scale).toInt(), (Height * Unit / Scale).toInt()), Worn.map(::Look));
         RenderUtil.BeginHighResolution(Graphics);
+    }
+
+    private fun Look(Piece: WorthItem?): ItemStack {
+        if (Piece == null) return ItemStack.EMPTY;
+        LoadIcon(Piece);
+        return if (Piece.HasIcon()) Piece.Icon else ItemStack.EMPTY;
     }
 
     fun Compact(Name: String, Icon: ItemStack, Experience: Double, Progress: LevelProgress, X: Int, Y: Int, RowWidth: Int, Height: Int) {

@@ -20,7 +20,7 @@ class StorageReader(private val Pricer: ItemPricer, private val Member: JsonObje
         }
     }
 
-    private val Armor: List<WorthItem?> = Items("inventory", "inv_armor").reversed();
+    val Armor: List<WorthItem?> = Items("inventory", "inv_armor").reversed();
     private val Equipment: List<WorthItem?> = Items("inventory", "equipment_contents");
 
     fun Read(): List<Storage> {

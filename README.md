@@ -137,7 +137,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Enchant List | Shows enchants as a list, one on each line. |
 | Tooltip Scrolling | Folds an item's lore line by line while you hold Shift and scroll, or moves the tooltip. |
 | Market Search | Replaces the Bazaar's and Auction House's search sign with a search that suggests items, keeps your last searches, and can add stars or the highest pet level. |
-| Personal Viewer | Shows a player's SkyBlock profile: skills, slayers, networth, dungeons and everything in their storage. |
+| Personal Viewer | Shows a player's SkyBlock profile: the armor they're wearing, skills, slayers, networth, dungeons and everything in their storage. |
 | Lag Detector | Shows when the server stops responding and for how long. |
 | Discord Presence | Shows in Discord that you're playing SkyBlock, where you are and for how long, with your level, purse or held item below. On by default. |
 

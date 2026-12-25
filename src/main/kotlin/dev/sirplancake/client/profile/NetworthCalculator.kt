@@ -53,14 +53,15 @@ class NetworthCalculator(val Prices: PriceTable) {
             Essence(Member),
             Priced("Museum", Donated(Museum))
         ) + Stored;
-        val Storages: List<Storage> = StorageReader(Pricer, Member).Read() + Categories.filter {
+        val Reader: StorageReader = StorageReader(Pricer, Member);
+        val Storages: List<Storage> = Reader.Read() + Categories.filter {
             Category: WorthCategory -> Category.Name in LISTED && Category.Items.isNotEmpty();
         }.map {
             Category: WorthCategory -> Storage(Category.Name, StorageReader.Sheets(Category.Items));
         };
         return Networth(Categories.filter {
             Category: WorthCategory -> Category.Value > 0.0;
-        }.sortedByDescending(WorthCategory::Value), Notes(Source, Museum), Storages);
+        }.sortedByDescending(WorthCategory::Value), Notes(Source, Museum), Storages, Reader.Armor);
     }
 
     private fun Notes(Source: WorthSource, Museum: JsonObject?): List<String> {

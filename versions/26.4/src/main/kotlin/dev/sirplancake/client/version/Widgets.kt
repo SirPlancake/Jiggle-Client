@@ -16,10 +16,6 @@ object Widgets {
         Widget.setVisible(Shown);
     }
 
-    fun Draw(Graphics: GuiGraphicsExtractor, Widget: AbstractWidget) {
-        Widget.extractRenderState(Graphics);
-    }
-
     fun AfterDraw(Open: Screen, Action: (GuiGraphicsExtractor) -> Unit) {
         ScreenEvents.afterExtract(Open).register {
             _: Screen, Graphics: GuiGraphicsExtractor -> Action(Graphics);

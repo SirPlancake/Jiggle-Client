@@ -30,7 +30,7 @@ class WorthCategory(val Name: String, val Value: Double, Found: List<WorthItem>)
     val Items: List<WorthItem> = Found.sortedByDescending(WorthItem::Value);
 }
 
-class Networth(val Categories: List<WorthCategory>, val Notes: List<String>, val Storages: List<Storage>) {
+class Networth(val Categories: List<WorthCategory>, val Notes: List<String>, val Storages: List<Storage>, val Worn: List<WorthItem?>) {
     val Total: Double = Categories.sumOf(WorthCategory::Value);
     val Hidden: Boolean = Categories.isEmpty() && Notes.isNotEmpty();
     private val Ranked: List<Pair<WorthItem, String>> = Categories.flatMap {
