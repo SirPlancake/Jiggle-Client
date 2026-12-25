@@ -60,7 +60,6 @@ object WaterBoardModule : Module {
     private const val LEAD: Int = 20;
     private const val RESYNC: Int = 100;
     private const val SETTLE: Int = 20;
-    private const val STILL: Int = 100;
     private const val RETRY: Int = 40;
     private const val VERIFY: Int = 20;
     private const val TICKS_PER_SECOND: Double = 20.0;
@@ -186,10 +185,10 @@ object WaterBoardModule : Module {
 
     private fun Drained(Level: ClientLevel, Room: RoomFrame): Boolean {
         val Now: IntArray = ReadWater(Level, Room);
-        Steady = if (Now.contentEquals(LastWater)) Steady + 1 else 0;
+        Steady = if (Now.contentEquals(LastWater)) Steady + ServerClock.Passed else 0;
         Refilled = if (Now[Cell(SPOUT_X, SOURCE_Y)] >= 0) Refilled + 1 else 0;
         LastWater = Now;
-        if (IsWet(Now) && Refilled < SETTLE && Steady < STILL) return false;
+        if (IsWet(Now) && Refilled < SETTLE && Steady < SETTLE) return false;
         Draining = false;
         return true;
     }
@@ -198,7 +197,7 @@ object WaterBoardModule : Module {
         val Read: Board = ReadBoard(Level, Room) ?: return false;
         val Gates: Int = ReadGates(Level, Room) ?: return false;
         val SourceOn: Boolean = Read.Water[Cell(SPOUT_X, SOURCE_Y)] >= 0;
-        if (IsWet(Read.Water) && !SourceOn && Steady < STILL) {
+        if (IsWet(Read.Water) && !SourceOn && Steady < SETTLE) {
             Drain();
             return false;
         }
@@ -401,7 +400,7 @@ object WaterBoardModule : Module {
                     Slots.add(Cell(X, Y));
                     Levers.add(BackLever);
                     In.add(false);
-                } else if (Clear && (Y <= OPEN_TOP || X == SPOUT_X)) {
+                } else if (Clear && IsOpen(X, Y)) {
                     Walls[Cell(X, Y)] = false;
                 }
             }
@@ -423,10 +422,14 @@ object WaterBoardModule : Module {
         for (Y: Int in BOARD_BOTTOM..WATER_TOP) {
             for (X: Int in BOARD_LEFT..BOARD_RIGHT) {
                 val Front: BlockState = Level.getBlockState(Room.ToActual(BlockPos(X, Y, PLANE_Z)));
-                if (Front.`is`(Blocks.WATER)) Water[Cell(X, Y)] = Front.getValue(LiquidBlock.LEVEL);
+                if (IsOpen(X, Y) && Front.`is`(Blocks.WATER)) Water[Cell(X, Y)] = Front.getValue(LiquidBlock.LEVEL);
             }
         }
         return Water;
+    }
+
+    private fun IsOpen(X: Int, Y: Int): Boolean {
+        return Y <= OPEN_TOP || X == SPOUT_X;
     }
 
     private fun IsWet(Water: IntArray): Boolean {
