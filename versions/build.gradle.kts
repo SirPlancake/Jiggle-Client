@@ -78,7 +78,7 @@ loom {
     runs {
         named("client") {
             property("devauth.enabled", "true")
-            runDir = if (hasDevMods) "../../run" else "../../run/$minecraftVersion"
+            runDir = if (hasDevMods) "../../run" else "../../run/${project.name}"
             if (hasDevMods) property("fabric.remapClasspathFile", rootDir.resolve("dev/remap-classpath.txt").absolutePath)
         }
     }
