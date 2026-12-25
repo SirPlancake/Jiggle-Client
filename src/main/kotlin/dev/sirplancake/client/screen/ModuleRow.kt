@@ -48,7 +48,7 @@ class ModuleRow(private val Module: Module) {
         RenderUtil.BeginHighResolution(Graphics);
         val Scale: Float = RenderUtil.TextScale();
         RenderUtil.Text(Graphics, Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
-        HintIconWidget.RenderAll(Graphics, Icons, Gear.X, CenterY, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()), Opacity);
+        HintIconWidget.RenderAll(Graphics, Icons, if (HasSettings) Gear.X else Gear.X + GearSize + RenderUtil.ScalePixels(HintIconWidget.GAP), CenterY, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()), Opacity);
         if (HasSettings) Gear.Render(Graphics, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()));
         Switch.Render(Graphics, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()));
         RenderUtil.EndHighResolution(Graphics);

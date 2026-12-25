@@ -4,6 +4,7 @@
 
 - New: Party Finder replaces the dungeon Party Finder with a card for each party that shows its floor, note, classes, levels and requirements, and why you can't join. Hover over a card to see the names and missing classes, or search for a floor, class, name or note. You set up the search settings and your own group with dropdowns, text boxes and plus and minus buttons, without signs or an anvil
 - Auto Terminals: Hover mode works with the custom terminal menus of Odin and Devonian, so Terminal Solver no longer has to be on
+- In the menu, the new and warning icons sit where the gear would be when a feature has no settings
 - Necron Spot shows as soon as Goldor's core opens, instead of when the Necron fight starts
 - Door ESP only shows the next Goldor gate, and its box is one block thick. It no longer shows through walls unless you turn on Gate Through Walls. The Broken Gate color is gone
 - Water Board no longer waits 5 seconds for water to drain that can't reach the board

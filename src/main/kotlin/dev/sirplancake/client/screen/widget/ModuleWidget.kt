@@ -8,6 +8,7 @@ class ModuleWidget(Enabled: Boolean, OnToggle: (Boolean) -> Unit, private val Ha
     companion object {
         private const val GAP: Int = 12;
         const val WIDTH: Int = IconButtonWidget.SIZE + GAP + SwitchWidget.WIDTH;
+        const val BARE_WIDTH: Int = WIDTH - IconButtonWidget.SIZE - HintIconWidget.GAP;
         const val HEIGHT: Int = IconButtonWidget.SIZE;
     }
 

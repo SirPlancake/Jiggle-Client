@@ -10,7 +10,7 @@ class HintIconWidget private constructor(private val File: String, private val C
     companion object {
         private const val UNRELEASED: String = "Next";
         private const val ICON_SIZE: Int = 17;
-        private const val GAP: Int = 6;
+        const val GAP: Int = 6;
         private const val RADIUS: Int = 6;
         private const val HOVER_OPACITY: Float = 0.24f;
 

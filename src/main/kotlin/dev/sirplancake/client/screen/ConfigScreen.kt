@@ -309,12 +309,13 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
     }
 
     private fun Card(Module: Module): SettingRow {
+        val HasSettings: Boolean = Module.Settings().isNotEmpty();
         val Widget: ModuleWidget = ModuleWidget(Module.Enabled, {
             Value: Boolean -> Module.Enabled = Value;
-        }, Module.Settings().isNotEmpty()) {
+        }, HasSettings) {
             ShowPage(SettingsPage(Module.Name, Module.Settings()));
         };
-        val Row: SettingRow = SettingRow.Fixed(Module.Name, Widget, ModuleWidget.WIDTH, ModuleWidget.HEIGHT);
+        val Row: SettingRow = SettingRow.Fixed(Module.Name, Widget, if (HasSettings) ModuleWidget.WIDTH else ModuleWidget.BARE_WIDTH, ModuleWidget.HEIGHT);
         Row.Icons = HintIconWidget.For(Module);
         return Row;
     }
