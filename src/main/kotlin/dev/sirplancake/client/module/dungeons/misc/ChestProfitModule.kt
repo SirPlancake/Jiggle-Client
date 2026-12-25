@@ -64,7 +64,7 @@ object ChestProfitModule : Module {
     override val Added: String = "Next";
     override var Enabled: Boolean = false;
     private val Selling: StringSetting = StringSetting("selling", SELL_OFFER);
-    private val Place: StringSetting = StringSetting("place", LEFT);
+    private val Place: StringSetting = StringSetting("place", TITLE);
     private val CountEssence: BooleanSetting = BooleanSetting("count_essence", true);
     private val CountKismet: BooleanSetting = BooleanSetting("count_kismet", true);
     private val MarkBest: BooleanSetting = BooleanSetting("mark_best", true);
@@ -88,7 +88,7 @@ object ChestProfitModule : Module {
             SettingRows.Toggle("Count Essence", CountEssence),
             SettingRows.Toggle("Count Used Kismet Feather", CountKismet)
         ), "Look" to listOf(
-            SettingRows.Choice("Show Profit", Place, listOf(LEFT, RIGHT, TITLE)),
+            SettingRows.Choice("Show Profit", Place, listOf(TITLE, LEFT, RIGHT)),
             SettingRows.Toggle("Mark Best Chests", MarkBest)
         ));
     }
