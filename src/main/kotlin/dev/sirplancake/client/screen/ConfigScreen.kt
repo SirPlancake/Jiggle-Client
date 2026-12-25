@@ -7,6 +7,7 @@ import dev.sirplancake.client.input.JiggleKeys;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.module.ModuleManager;
 import dev.sirplancake.client.screen.widget.ModuleWidget;
+import dev.sirplancake.client.screen.widget.HintIconWidget;
 import dev.sirplancake.client.screen.widget.InputWidget;
 import dev.sirplancake.client.screen.widget.Transition;
 import dev.sirplancake.client.update.VersionChecker;
@@ -314,8 +315,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
             ShowPage(SettingsPage(Module.Name, Module.Settings()));
         };
         val Row: SettingRow = SettingRow.Fixed(Module.Name, Widget, ModuleWidget.WIDTH, ModuleWidget.HEIGHT);
-        Row.Dangerous = Module.Dangerous;
-        Row.Added = Module.Added;
+        Row.Icons = HintIconWidget.For(Module);
         return Row;
     }
 

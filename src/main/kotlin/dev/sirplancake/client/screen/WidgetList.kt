@@ -3,6 +3,7 @@ package dev.sirplancake.client.screen;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.screen.widget.BaseWidget;
+import dev.sirplancake.client.screen.widget.HintIconWidget;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.Minecraft;
@@ -130,7 +131,7 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
             Open.RenderOverlay(Graphics, X, Y);
             RenderUtil.EndHighResolution(Graphics);
         }
-        val Hint: String? = if (Open == null) DangerHint(MouseX.toDouble(), MouseY.toDouble()) else null;
+        val Hint: String? = if (Open == null) IconHint(MouseX.toDouble(), MouseY.toDouble()) else null;
         Tooltip.Draw(Graphics, Hint, X, Y);
     }
 
@@ -138,29 +139,26 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
         val CenterY: Int = RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0);
         val Left: Int = RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + if (Cards) RenderUtil.ScalePixels(CARD_PADDING) else 0;
         val Scale: Float = LabelScale(Row, Left);
-        val Added: String? = Row.Added;
-        if (Added == null) RenderUtil.Text(Graphics, Row.Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale) else FeatureLabel.Draw(Graphics, Row.Label, Added, Left, CenterY, Scale, Opacity);
-        if (Row.Dangerous) DangerBadge.Draw(Graphics, Row.Badge, DangerBadge.LeftOf(Row.Control.X), CenterY, MouseX, MouseY, Opacity);
+        RenderUtil.Text(Graphics, Row.Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        HintIconWidget.RenderAll(Graphics, Row.Icons, Row.Control.X, CenterY, MouseX, MouseY, Opacity);
         Row.Control.Render(Graphics, MouseX, MouseY);
     }
 
     private fun LabelScale(Row: SettingRow, Left: Int): Float {
         val Scale: Float = RenderUtil.TextScale();
-        val Edge: Int = if (Row.Dangerous) DangerBadge.LeftOf(Row.Control.X) else Row.Control.X;
-        val Room: Int = Edge - RenderUtil.ScalePixels(LABEL_MARGIN) - Left;
+        val Room: Int = HintIconWidget.LeftOf(Row.Control.X, Row.Icons.size) - RenderUtil.ScalePixels(LABEL_MARGIN) - Left;
         return Scale * (Room.toFloat() / RenderUtil.TextWidth(Row.Label, Scale)).coerceIn(SMALLEST_LABEL, 1.0f);
     }
 
-    private fun DangerHint(PointX: Double, PointY: Double): String? {
+    private fun IconHint(PointX: Double, PointY: Double): String? {
         if (!Area.Contains(PointX, PointY)) return null;
         val X: Int = RenderUtil.ToRealPixels(PointX);
         val Y: Int = RenderUtil.ToRealPixels(PointY);
-        val Over: Boolean = Rows.any {
-            Row: SettingRow ->
-            val CenterY: Int = RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0);
-            Row.Dangerous && DangerBadge.Contains(DangerBadge.LeftOf(Row.Control.X), CenterY, X, Y);
-        };
-        return if (Over) DangerBadge.TEXT else null;
+        return Rows.flatMap {
+            Row: SettingRow -> Row.Icons;
+        }.firstOrNull {
+            Icon: HintIconWidget -> Icon.IsOver(X, Y);
+        }?.Hint;
     }
 
     private fun HoverCursor(PointX: Double, PointY: Double): CursorType? {
