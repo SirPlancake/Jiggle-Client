@@ -31,7 +31,7 @@ A Fabric client mod for Hypixel SkyBlock on Minecraft 26.2, 26.3 and 26.4.
 3. Download the jar for your Minecraft version from [Releases](https://github.com/SirPlancake/Jiggle-Client/releases/latest) and put it in the same folder. The version is at the end of its name, and the `26.4` jar also works on 26.4.1.
 4. Start the game and press **Right Shift** to open the menu.
 
-Every feature is off until you turn it on. The menu shows the version each one was added in, with a NEW badge if that's the version you have.
+Every feature except Discord Presence is off until you turn it on. The menu shows the version each one was added in, with a NEW badge if that's the version you have.
 
 ## Previews
 
@@ -135,7 +135,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Market Search | Replaces the Bazaar's and Auction House's search sign with a search that suggests items, keeps your last searches, and can add stars or the highest pet level. |
 | Personal Viewer | Shows a player's SkyBlock profile: skills, slayers, networth, dungeons and everything in their storage. |
 | Lag Detector | Shows when the server stops responding and for how long. |
-| Discord Rich Presence | Shows in Discord that you're playing SkyBlock, where you are and for how long, with your level, purse or held item below. |
+| Discord Presence | Shows in Discord that you're playing SkyBlock, where you are and for how long, with your level, purse or held item below. On by default. |
 
 ## Commands
 
