@@ -12,6 +12,7 @@
 - New: `/pv` has a Dungeons page with the Catacombs and class levels, secrets, and a card for every floor with its boss, best time and runs. Hover over a card to see the best score and the other times. Levels above 50 count too
 - New: `/pv` has a Storage page that shows the inventory, wardrobe, equipment sets, ender chest, backpacks, personal vault, bags and sacks. Click an item to see what it's worth
 - New: The player in `/pv` wears their current armor
+- New: Enchants at their highest level are rainbow in `/pv`
 - New: Discord Presence shows in Discord that you're playing SkyBlock, which island or dungeon floor you're on and for how long. A second line can show your SkyBlock level, purse or held item. It's on by default and has a button to the mod's GitHub page
 - New: Features that are new in your version have a sparkle icon in the menu
 - The dungeon features that click for you have their own Automation tab, and Custom Chat's settings are split into Look and Messages

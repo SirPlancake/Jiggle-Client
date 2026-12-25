@@ -1,6 +1,7 @@
 package dev.sirplancake.client.screen;
 
 import dev.sirplancake.client.util.AnimationUtil;
+import dev.sirplancake.client.util.RainbowUtil;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.Minecraft;
@@ -61,7 +62,7 @@ class MenuTooltip {
         RenderUtil.BeginHighResolution(Graphics);
         RenderUtil.RoundedBox(Graphics, Left, Top, Left + Width, Top + Height, RenderUtil.ScalePixels(RADIUS), RenderUtil.WithAlpha(ThemeUtil.BORDER, Opacity), RenderUtil.WithAlpha(ThemeUtil.CARD, Opacity));
         Shown.forEachIndexed {
-            Index: Int, Row: String -> RenderUtil.Text(Graphics, Row, Left + Padding, Top + Padding + (ROW_STEP * Index * Scale).roundToInt(), RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+            Index: Int, Row: String -> RainbowUtil.Line(Graphics, Row, Left + Padding, Top + Padding + (ROW_STEP * Index * Scale).roundToInt(), Opacity, Scale);
         };
         RenderUtil.EndHighResolution(Graphics);
     }

@@ -9,6 +9,7 @@ object EnchantLines {
     private const val COMMA: Char = ',';
     private const val CODE: Char = '§';
     private const val RESET: Char = 'r';
+    private const val BLUE: String = "§9";
     private val COLORS: Set<Char> = "0123456789abcdefzABCDEFZ".toSet();
     private val CODES: Regex = Regex("§.");
     private val ENCHANT: Regex = Regex("[A-Za-z][A-Za-z '-]+ (?:[IVXLCDM]+|\\d+)(?: \\d[\\d.,]*[kKmMbB]?)?");
@@ -24,8 +25,12 @@ object EnchantLines {
     }
 
     fun Show(Line: String, Listed: Boolean): List<String> {
-        if (!Listed) return listOf(Line);
-        return Split(Component.literal(Line)).map(Component::getString);
+        val Enchants: List<String> = Split(Component.literal(Line)).map(Component::getString);
+        val Shown: List<String> = Enchants.map(MaxEnchants::Shine);
+        if (Listed) return Shown;
+        if (Shown == Enchants) return listOf(Line);
+        val Ending: String = if (Line.replace(CODES, "").trim().endsWith(COMMA)) "$BLUE$COMMA" else "";
+        return listOf(Shown.joinToString(BLUE + SEPARATOR) + Ending);
     }
 
     private fun Flatten(Line: Component, Parent: Style): List<Component> {
