@@ -28,7 +28,7 @@ object MarketSearchModule : Module {
     override val Description: String = "Replaces the search sign of the Bazaar and Auction House with a search that suggests items and keeps your last searches.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Other";
-    override val Added: String = "Next";
+    override val Added: String = "1.1.0";
     override var Enabled: Boolean = false;
     val MaxLevel: BooleanSetting = BooleanSetting("max_level", false);
     val Stars: IntSetting = IntSetting("stars", 0, 0..MOST_STARS);

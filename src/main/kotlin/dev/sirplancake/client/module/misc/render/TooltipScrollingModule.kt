@@ -38,7 +38,7 @@ object TooltipScrollingModule : Module {
     override val Description: String = "Hold Shift and scroll up to fold an item's lore line by line. Scroll down to bring it back.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
-    override val Added: String = "Next";
+    override val Added: String = "1.1.0";
     override var Enabled: Boolean = false;
     private val Mode: StringSetting = StringSetting("style", FOLD);
     private val FoldFrom: StringSetting = StringSetting("fold_from", BOTTOM);

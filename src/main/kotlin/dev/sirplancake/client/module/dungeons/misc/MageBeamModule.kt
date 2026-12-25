@@ -27,7 +27,7 @@ object MageBeamModule : Module {
     override val Description: String = "Draws the beams that mages shoot in dungeons as solid lines in your colour instead of particles.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
-    override val Added: String = "Next";
+    override val Added: String = "1.1.0";
     override var Enabled: Boolean = false;
     private val BeamColor: IntSetting = IntSetting("color", 0xFF55FFFF.toInt());
     private val Thickness: IntSetting = IntSetting("thickness", 6, 1..WIDEST);

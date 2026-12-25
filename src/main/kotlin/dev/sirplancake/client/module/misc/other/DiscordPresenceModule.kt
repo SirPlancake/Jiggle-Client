@@ -39,7 +39,7 @@ object DiscordPresenceModule : Module {
     override val Description: String = "Discord Rich Presence that shows you're playing SkyBlock, where you are and for how long.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Other";
-    override val Added: String = "Next";
+    override val Added: String = "1.1.0";
     override var Enabled: Boolean = true;
     private val ShowLocation: BooleanSetting = BooleanSetting("show_location", true);
     private val SecondLine: StringSetting = StringSetting("second_line", LEVEL);
