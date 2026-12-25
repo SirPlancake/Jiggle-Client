@@ -62,8 +62,9 @@ object ChestProfitModule : Module {
     private val Selling: StringSetting = StringSetting("selling", SELL_OFFER);
     private val Place: StringSetting = StringSetting("place", LEFT);
     private val CountEssence: BooleanSetting = BooleanSetting("count_essence", true);
+    private val CountKismet: BooleanSetting = BooleanSetting("count_kismet", true);
     private val MarkBest: BooleanSetting = BooleanSetting("mark_best", true);
-    override val Stored: List<Setting<*>> = listOf(Selling, Place, CountEssence, MarkBest);
+    override val Stored: List<Setting<*>> = listOf(Selling, Place, CountEssence, CountKismet, MarkBest);
 
     private class Row(val Label: String, val Value: String, val LabelColor: Int, val ValueColor: Int);
 
@@ -80,7 +81,8 @@ object ChestProfitModule : Module {
     override fun Settings(): Map<String, List<SettingRow>> {
         return linkedMapOf("Prices" to listOf(
             SettingRows.Choice("Bazaar Price", Selling, listOf(SELL_OFFER, INSTANT_SELL)),
-            SettingRows.Toggle("Count Essence", CountEssence)
+            SettingRows.Toggle("Count Essence", CountEssence),
+            SettingRows.Toggle("Count Used Kismet Feather", CountKismet)
         ), "Look" to listOf(
             SettingRows.Choice("Show Profit", Place, listOf(LEFT, RIGHT, TITLE)),
             SettingRows.Toggle("Mark Best Chests", MarkBest)
@@ -114,8 +116,9 @@ object ChestProfitModule : Module {
         if (Tier == null && !RUN.matches(Title)) return null;
         val Prices: Market = Market.Latest() ?: return Panel(Open, listOf(Row(Market.Problem ?: LOADING, "", ThemeUtil.MUTED_FOREGROUND, ThemeUtil.FOREGROUND)));
         val Reader: ChestReader = ChestReader(Prices, Selling.Value == INSTANT_SELL, CountEssence.Value);
+        val Feather: Double = if (Tier != null && CountKismet.Value) Reader.UsedFeather(Open.menu.slots) else 0.0;
         val Chests: List<ChestLoot> = Open.menu.slots.mapNotNull {
-            Entry: Slot -> Reader.Read(Entry, Tier ?: HypixelUtil.Clean(Entry.item.hoverName.string));
+            Entry: Slot -> Reader.Read(Entry, Tier ?: HypixelUtil.Clean(Entry.item.hoverName.string), Feather);
         }.sortedByDescending(ChestLoot::Profit);
         if (Chests.isEmpty()) return null;
         if (Tier != null) return Panel(Open, Details(Chests.first()));
@@ -144,11 +147,12 @@ object ChestProfitModule : Module {
 
     private fun Details(Chest: ChestLoot): List<Row> {
         val Cost: String = if (Chest.Cost == 0.0) "Free" else "-" + NumberUtil.Short(Chest.Cost);
+        val Feather: List<Row> = if (Chest.Feather == 0.0) listOf() else listOf(Row("Kismet Feather", "-" + NumberUtil.Short(Chest.Feather), ThemeUtil.MUTED_FOREGROUND, ThemeUtil.FOREGROUND));
         return listOf(Total(Chest, ThemeUtil.FOREGROUND)) + Chest.Rewards.sortedByDescending {
             Reward: ChestReward -> Reward.Worth ?: Double.MAX_VALUE;
         }.map {
             Reward: ChestReward -> Row(Reward.Name, Reward.Worth?.let(NumberUtil::Short) ?: "?", ThemeUtil.MUTED_FOREGROUND, ThemeUtil.FOREGROUND);
-        } + Row(if (Chest.NeedsKey) "Cost with key" else "Cost", Cost, ThemeUtil.MUTED_FOREGROUND, ThemeUtil.FOREGROUND);
+        } + Row(if (Chest.NeedsKey) "Cost with key" else "Cost", Cost, ThemeUtil.MUTED_FOREGROUND, ThemeUtil.FOREGROUND) + Feather;
     }
 
     private fun Total(Chest: ChestLoot, Color: Int): Row {

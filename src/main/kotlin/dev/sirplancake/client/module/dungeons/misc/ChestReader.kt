@@ -10,10 +10,10 @@ import net.minecraft.world.inventory.Slot;
 
 class ChestReward(val Name: String, val Worth: Double?);
 
-class ChestLoot(val Place: Slot, val Name: String, val Rewards: List<ChestReward>, val Cost: Double, val NeedsKey: Boolean, val Closed: Boolean) {
+class ChestLoot(val Place: Slot, val Name: String, val Rewards: List<ChestReward>, val Cost: Double, val Feather: Double, val NeedsKey: Boolean, val Closed: Boolean) {
     val Profit: Double = Rewards.sumOf {
         Reward: ChestReward -> Reward.Worth ?: 0.0;
-    } - Cost;
+    } - Cost - Feather;
     val Unsure: Boolean = Rewards.any {
         Reward: ChestReward -> Reward.Worth == null;
     };
@@ -24,6 +24,8 @@ class ChestReader(private val Prices: Market, private val Instantly: Boolean, pr
         private const val CONTENTS: String = "Contents";
         private const val COST: String = "Cost";
         private const val KEY: String = "Dungeon Chest Key";
+        private const val FEATHER: String = "Kismet Feather";
+        private const val REROLLED: String = "You already rerolled a chest!";
         private const val ESSENCE: String = " Essence";
         private const val EPIC_CODE: String = "§5";
         private val COINS: Regex = Regex("([\\d,]+) Coins");
@@ -35,15 +37,18 @@ class ChestReader(private val Prices: Market, private val Instantly: Boolean, pr
         private val EPIC: TextColor? = TextColor.fromLegacyFormat(ChatFormatting.DARK_PURPLE);
     }
 
-    val KeyPrice: Double = Prices.Find(KEY)?.let {
-        ID: String -> Prices.Price(ID, false);
-    } ?: 0.0;
+    val KeyPrice: Double = Buying(KEY);
 
-    fun Read(Place: Slot, Name: String): ChestLoot? {
-        val Lore: List<Component> = Place.item.get(DataComponents.LORE)?.lines() ?: return null;
-        val Lines: List<String> = Lore.map {
-            Line: Component -> HypixelUtil.Clean(Line.string);
+    fun UsedFeather(Places: List<Slot>): Double {
+        val Rerolled: Boolean = Places.any {
+            Place: Slot -> REROLLED in Texts(Lore(Place));
         };
+        return if (Rerolled) Buying(FEATHER) else 0.0;
+    }
+
+    fun Read(Place: Slot, Name: String, Feather: Double): ChestLoot? {
+        val Lore: List<Component> = Lore(Place);
+        val Lines: List<String> = Texts(Lore);
         val From: Int = Lines.indexOf(CONTENTS);
         val Until: Int = Lines.indexOf(COST);
         if (From < 0 || Until < From) return null;
@@ -53,7 +58,22 @@ class ChestReader(private val Prices: Market, private val Instantly: Boolean, pr
         val Costs: List<String> = Lines.drop(Until + 1).takeWhile(String::isNotEmpty);
         val NeedsKey: Boolean = KEY in Costs;
         val Coins: Double = Costs.firstNotNullOfOrNull(COINS::find)?.let(::Amount) ?: 0.0;
-        return ChestLoot(Place, Name, Rewards, Coins + (if (NeedsKey) KeyPrice else 0.0), NeedsKey, Lines.any(CLOSED::contains));
+        return ChestLoot(Place, Name, Rewards, Coins + (if (NeedsKey) KeyPrice else 0.0), Feather, NeedsKey, Lines.any(CLOSED::contains));
+    }
+
+    private fun Lore(Place: Slot): List<Component> {
+        return Place.item.get(DataComponents.LORE)?.lines() ?: listOf();
+    }
+
+    private fun Texts(Lore: List<Component>): List<String> {
+        return Lore.map {
+            Line: Component -> HypixelUtil.Clean(Line.string);
+        };
+    }
+
+    private fun Buying(Name: String): Double {
+        val ID: String = Prices.Find(Name) ?: return 0.0;
+        return Prices.Price(ID, false) ?: 0.0;
     }
 
     private fun Reward(Text: String, Line: Component): ChestReward? {

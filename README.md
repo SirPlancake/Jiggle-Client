@@ -113,7 +113,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Feature | What it does |
 | --- | --- |
 | Leap Menu | Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen or press 1 to 4. |
-| Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. |
+| Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. A used Kismet Feather counts as a cost. |
 
 ### Mining
 
