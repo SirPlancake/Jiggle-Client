@@ -130,7 +130,6 @@ object AutoExperimentsModule : Module {
     private var DayChecked: Boolean = false;
     private var DayStartedAt: Long = 0L;
     private var LimitSaid: Int = 0;
-    private var BudgetSaid: Int = 0;
     private var RenewStep: Int = 0;
     private var RenewedBefore: Int = -1;
     private var NeedBottles: Boolean = false;
@@ -446,7 +445,6 @@ object AutoExperimentsModule : Module {
         DayStartedAt = 0L;
         CoinsSpent = 0L;
         LimitSaid = 0;
-        BudgetSaid = 0;
     }
 
     private fun CountRenewal(Used: Int) {
@@ -574,7 +572,7 @@ object AutoExperimentsModule : Module {
             Index: Int -> TierRank(Slots[Index].item, Index);
         };
         if (Top != null && Top != Best && CanBuyBottles()) {
-            if (BudgetSaid != Budget.Value) Say("Buying bottles.");
+            Say("Buying bottles.");
             NeedBottles = true;
             BackToTable();
             return;
@@ -610,8 +608,7 @@ object AutoExperimentsModule : Module {
         val Cost: String? = ExperimentMenu.Lore(Stack).firstNotNullOfOrNull {
             Line: String -> START_COST.find(Line)?.groupValues?.get(1);
         };
-        val Reason: String = if (BuyingFailed) "" else " and the bottle budget is used";
-        return ExperimentMenu.Name(Stack) + " needs " + (Cost ?: "more") + " levels" + Reason + ", so " + Chosen + " was not played.";
+        return Chosen + " wasn't played. " + ExperimentMenu.Name(Stack) + " needs " + (Cost ?: "more") + " levels";
     }
 
     private fun Play(CanClick: Boolean, Now: Long) {
@@ -735,14 +732,14 @@ object AutoExperimentsModule : Module {
         val Levels: Int = CostOf(Stack, "XP Levels");
         val Have: Int = Game.player?.experienceLevel ?: 0;
         if (Levels > 0 && Have < Levels && CanBuyBottles()) {
-            if (BudgetSaid != Budget.Value) Say("Need " + Levels + " levels, buying bottles.");
+            Say("Need " + Levels + " levels, buying bottles.");
             LevelGoal = Levels;
             NeedBottles = true;
             Move(Step.CHOOSE_GAME);
             return;
         }
         if (Levels > 0 && Have < Levels && Bottles.Value) {
-            StopOnBudget("Can't afford renew, it needs " + Levels + " levels.");
+            StopOnBudget("Couldn't renew. It needs " + Levels + " levels");
             return;
         }
         val Bits: Int = CostOf(Stack, "Bits");
@@ -824,10 +821,10 @@ object AutoExperimentsModule : Module {
     }
 
     private fun StopOnBudget(Why: String) {
-        if (BuyingFailed) return Done(Why);
-        val Said: Boolean = BudgetSaid == Budget.Value;
-        BudgetSaid = Budget.Value;
-        Done(if (Said) null else Why);
+        if (BuyingFailed) return Done(Why + ".");
+        val Next: String = if (CoinsSpent == 0L) "Raise the budget to carry on." else "Open the table again to spend another " + Budget.Value + "M.";
+        CoinsSpent = 0L;
+        Done(Why + ", and another bottle would go over your " + Budget.Value + "M budget. " + Next);
     }
 
     private fun LeaveBottles() {

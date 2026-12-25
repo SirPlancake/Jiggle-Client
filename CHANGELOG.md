@@ -93,6 +93,7 @@
 - Phoenix and Gold Golem pets show their real rarity, level and value in the profile viewer instead of a worthless Common pet
 - Museum Crafter plans with 95% of your coin limit, so a price that goes up no longer stops it halfway through an item
 - Auto Experiments no longer says the bottle budget is used when it stopped buying for another reason, such as no Titanic bottle on sale
+- Auto Experiments says every time that it stopped because of the bottle budget, and opening the table again then gives it a new budget
 - Auto Experiments: the bottle budget also starts over when you renew by hand on a new day
 - The Spirit Bear countdown only removes its own title, not one that arrives as it ends
 - The names of Auto Close Chests and Auto Experiments no longer run into their warning badge in the menu
