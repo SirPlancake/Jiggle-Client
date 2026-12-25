@@ -31,6 +31,7 @@ object LightsDeviceModule : Module {
     override val Description: String = "Shows which levers still have to be flipped on the lights device.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
     private val LeverColor: IntSetting = IntSetting("lever_color", 0x5500FF50);

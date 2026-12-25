@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 object PrinceMessageModule : MessageModule("prince_message", "Prince Message", "Announces when the Prince dies.", TitleOn = true) {
+    override val Added: String = "1.0.0";
+
     private var SaidRun: Int = 0;
 
     override fun Tick(Game: Minecraft) {

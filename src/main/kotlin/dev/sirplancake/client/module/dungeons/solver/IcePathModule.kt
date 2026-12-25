@@ -50,6 +50,7 @@ object IcePathModule : Module {
     override val Description: String = "Highlights the Ice Path silverfish and draws the way to the exit.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val HighlightColor: IntSetting = IntSetting("highlight_color", 0x3300FF50);
     private val Tracer: BooleanSetting = BooleanSetting("tracer", true);

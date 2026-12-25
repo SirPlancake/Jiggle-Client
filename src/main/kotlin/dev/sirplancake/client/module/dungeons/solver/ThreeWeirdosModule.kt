@@ -65,6 +65,7 @@ object ThreeWeirdosModule : Module {
     override val Description: String = "Highlights the NPC and chest that hold the Three Weirdos reward.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val CorrectColor: IntSetting = IntSetting("highlight_color", 0x3300FF50);
     private val WrongColor: IntSetting = IntSetting("incorrect_color", 0x33FF4040);

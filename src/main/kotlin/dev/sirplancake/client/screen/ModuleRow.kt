@@ -42,13 +42,12 @@ class ModuleRow(private val Module: Module) {
         val SwitchWidth: Int = RenderUtil.ScalePixels(SwitchWidget.WIDTH);
         val SwitchHeight: Int = RenderUtil.ScalePixels(SwitchWidget.HEIGHT);
         val GearSize: Int = RenderUtil.ScalePixels(IconButtonWidget.SIZE);
-        val Scale: Float = RenderUtil.TextScale();
         Switch.SetBounds(Right - SwitchWidth, CenterY - SwitchHeight / 2, SwitchWidth, SwitchHeight);
         Gear.SetBounds(Switch.X - RenderUtil.ScalePixels(GEAR_GAP) - GearSize, CenterY - GearSize / 2, GearSize, GearSize);
         Switch.Opacity = Opacity;
         Gear.Opacity = Opacity;
         RenderUtil.BeginHighResolution(Graphics);
-        RenderUtil.Text(Graphics, Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        FeatureLabel.Draw(Graphics, Label, Module.Added, Left, CenterY, RenderUtil.TextScale(), Opacity);
         if (Dangerous) DangerBadge.Draw(Graphics, Badge, DangerBadge.LeftOf(Gear.X), CenterY, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()), Opacity);
         if (HasSettings) Gear.Render(Graphics, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()));
         Switch.Render(Graphics, RenderUtil.ToRealPixels(MouseX.toDouble()), RenderUtil.ToRealPixels(MouseY.toDouble()));

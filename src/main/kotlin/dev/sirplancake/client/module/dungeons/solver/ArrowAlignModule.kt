@@ -37,6 +37,7 @@ object ArrowAlignModule : Module {
     override val Description: String = "Shows how many clicks each arrow on the arrow align device needs.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
     private val TextColor: IntSetting = IntSetting("text_color", 0xFF00FF50.toInt());

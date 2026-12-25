@@ -99,6 +99,7 @@ object QuizModule : Module {
     override val Description: String = "Highlights the right answer to Oruo's questions.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val HighlightColor: IntSetting = IntSetting("highlight_color", 0x5500FF50);
     private val WrongColor: IntSetting = IntSetting("wrong_color", 0x55FF4040);

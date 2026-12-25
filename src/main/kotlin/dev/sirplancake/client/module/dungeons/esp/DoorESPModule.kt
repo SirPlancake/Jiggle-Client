@@ -49,6 +49,7 @@ object DoorESPModule : Module {
     override val Description: String = "Highlights dungeon doorways through walls and leads you to the next locked door on the way to Blood. Shows which of Goldor's gates are broken on F7 and M7.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val RoomOnly: BooleanSetting = BooleanSetting("room_only", true);
     private val OpenColor: IntSetting = IntSetting("open_color", 0x3022C55E);

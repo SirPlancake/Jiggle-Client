@@ -28,6 +28,7 @@ object NecronSpotModule : Module {
     override val Description: String = "Highlights the blocks left in the 3x3 at 54 63 114 during the Necron fight.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.4";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
     private val ThroughWalls: BooleanSetting = BooleanSetting("through_walls", false);

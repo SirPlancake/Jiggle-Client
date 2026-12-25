@@ -37,6 +37,7 @@ object StarredMobESPModule : Module {
     override val Description: String = "Highlights starred mobs and minibosses in your dungeon room. Minibosses are left out in the F4 and M4 boss fight.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val Marks: ESPMarks = ESPMarks();
     private val RoomOnly: BooleanSetting = BooleanSetting("room_only", true);

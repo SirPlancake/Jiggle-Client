@@ -36,6 +36,7 @@ object LagDetectorModule : Module {
     override val Description: String = "Shows when the server stops responding and for how long.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Other";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val Style: StringSetting = StringSetting("style", TITLE);
     private val Delay: IntSetting = IntSetting("delay", 300);

@@ -33,6 +33,7 @@ object AutoGFSModule : Module {
     override val Description: String = "Refills pearls, leaps and superboom from your sacks when the run starts.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
+    override val Added: String = "1.0.4";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;
     private val Pearls: IntSetting = IntSetting("pearls", SMALL_STACK);

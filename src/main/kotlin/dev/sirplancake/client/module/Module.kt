@@ -15,6 +15,7 @@ interface Module {
     val Description: String;
     val Category: Int;
     val Tab: String;
+    val Added: String;
     val Floors: String
         get() = "";
     var Enabled: Boolean;

@@ -41,6 +41,7 @@ object IceFillModule : Module {
     override val Description: String = "Draws a path over each Ice Fill board that crosses every ice block once.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val PathColor: IntSetting = IntSetting("path_color", 0xFF00FF50.toInt());
     private val ThroughWalls: BooleanSetting = BooleanSetting("through_walls", false);

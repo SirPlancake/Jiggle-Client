@@ -25,6 +25,7 @@ object CustomChatModule : Module {
     override val Description: String = "Replaces the vanilla chat with a cleaner one you can move and resize in the GUI editor.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.4";
     override var Enabled: Boolean = false;
     val TextSize: IntSetting = IntSetting("text_size", 65, MIN_SIZE..MAX_SIZE);
     val Width: IntSetting = IntSetting("width", 320, MIN_WIDTH..MAX_WIDTH);

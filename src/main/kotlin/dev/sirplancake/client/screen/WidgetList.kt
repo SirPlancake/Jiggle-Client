@@ -138,7 +138,8 @@ class WidgetList(private val Rows: List<SettingRow>, private val Columns: Int = 
         val CenterY: Int = RenderUtil.ToRealPixels(Row.Bounds.Top + Row.Bounds.Height / 2.0);
         val Left: Int = RenderUtil.ToRealPixels(Row.Bounds.Left.toDouble()) + if (Cards) RenderUtil.ScalePixels(CARD_PADDING) else 0;
         val Scale: Float = LabelScale(Row, Left);
-        RenderUtil.Text(Graphics, Row.Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        val Added: String? = Row.Added;
+        if (Added == null) RenderUtil.Text(Graphics, Row.Label, Left, CenterY - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale) else FeatureLabel.Draw(Graphics, Row.Label, Added, Left, CenterY, Scale, Opacity);
         if (Row.Dangerous) DangerBadge.Draw(Graphics, Row.Badge, DangerBadge.LeftOf(Row.Control.X), CenterY, MouseX, MouseY, Opacity);
         Row.Control.Render(Graphics, MouseX, MouseY);
     }

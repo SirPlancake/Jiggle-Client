@@ -15,6 +15,8 @@ object MelodyMessageModule : MessageModule("melody_message", "Melody Message", "
     private const val ACTIVATED: String = " activated a terminal!";
     private val SLOTS: IntArray = intArrayOf(25, 34);
 
+    override val Added: String = "1.0.0";
+
     private var Current: AbstractContainerScreen<*>? = null;
     private var Stage: Int = -1;
     private var SeenAt: Long = 0;

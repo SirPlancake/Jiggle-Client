@@ -77,6 +77,7 @@ object LeapMenuModule : Module {
     override val Description: String = "Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
+    override val Added: String = "1.0.4";
     override var Enabled: Boolean = false;
     private val Order: StringSetting = StringSetting("order", BY_CLASS);
     private val NumberKeys: BooleanSetting = BooleanSetting("number_keys", true);

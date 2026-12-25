@@ -58,6 +58,7 @@ object ArrowTracerModule : Module {
     override val Description: String = "Shows where your arrow will fly and land while you hold a bow, and makes the target glow.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val ShowPath: BooleanSetting = BooleanSetting("path", true);
     private val PathColor: IntSetting = IntSetting("path_color", 0x55FFFFFF);

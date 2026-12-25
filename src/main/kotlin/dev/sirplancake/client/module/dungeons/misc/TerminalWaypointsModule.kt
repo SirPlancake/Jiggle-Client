@@ -69,6 +69,7 @@ object TerminalWaypointsModule : Module {
     override val Description: String = "Marks the terminals, levers and device left in Goldor's current section.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
     private val View: StringSetting = StringSetting("view", BY_CLASS);

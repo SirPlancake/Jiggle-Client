@@ -24,6 +24,7 @@ object EnchantListModule : Module {
     override val Description: String = "Always shows enchants as a list going down, one on each line.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val Weapons: BooleanSetting = BooleanSetting("weapons", false);
     private val Armor: BooleanSetting = BooleanSetting("armor", true);

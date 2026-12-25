@@ -19,6 +19,7 @@ class SettingRow(val Label: String, val Control: BaseWidget, val Height: Int, va
 
     var Bounds: Box = Box(0, 0, 0, 0);
     var Dangerous: Boolean = false;
+    var Added: String? = null;
     val Badge: Transition = Transition();
 
     fun Danger(): SettingRow {

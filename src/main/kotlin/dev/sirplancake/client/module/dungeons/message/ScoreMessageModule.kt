@@ -19,6 +19,7 @@ object ScoreMessageModule : MessageModule("score_message", "Score Message", "Ann
     private const val BEST_SCORE: Int = 300;
     private const val STEADY_CHECKS: Int = 4;
 
+    override val Added: String = "1.0.0";
     private val Score270: BooleanSetting = BooleanSetting("score_270", true);
     private val Score300: BooleanSetting = BooleanSetting("score_300", true);
     override val Stored: List<Setting<*>> = listOf(Score270, Score300, ShowTitle, SendChat, SendTo);

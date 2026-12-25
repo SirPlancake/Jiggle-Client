@@ -61,6 +61,7 @@ object MuseumCrafterModule : Module {
     override val Description: String = "Buys materials and Supercrafts the cheapest missing Museum items up to a milestone. Type /jc museum to see the plan.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Automation";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;
     private val Milestone: IntSetting = IntSetting("milestone", 5);

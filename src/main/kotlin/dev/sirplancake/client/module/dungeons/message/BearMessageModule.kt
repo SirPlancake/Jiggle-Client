@@ -16,6 +16,7 @@ object BearMessageModule : MessageModule("bear_message", "Bear Message", "Announ
     private const val FEWEST_MOBS: Int = 10;
     private const val MOST_MOBS: Int = 50;
 
+    override val Added: String = "1.0.0";
     private val NeededMobs: IntSetting = IntSetting("needed_mobs", 30);
     override val Stored: List<Setting<*>> = listOf(ShowTitle, SendChat, SendTo, NeededMobs);
 

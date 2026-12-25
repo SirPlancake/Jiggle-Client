@@ -9,6 +9,7 @@ object HideEffectsModule : Module {
     override val Description: String = "Hides the potion effects shown next to your inventory.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
 
     override fun Settings(): Map<String, List<SettingRow>> {

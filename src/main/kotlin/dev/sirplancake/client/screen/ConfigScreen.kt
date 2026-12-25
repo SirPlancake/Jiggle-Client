@@ -315,6 +315,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         };
         val Row: SettingRow = SettingRow.Fixed(Module.Name, Widget, ModuleWidget.WIDTH, ModuleWidget.HEIGHT);
         Row.Dangerous = Module.Dangerous;
+        Row.Added = Module.Added;
         return Row;
     }
 

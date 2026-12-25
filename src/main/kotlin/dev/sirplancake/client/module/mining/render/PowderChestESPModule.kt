@@ -31,6 +31,7 @@ object PowderChestESPModule : Module {
     override val Description: String = "Highlights the treasure chests you uncover while powder mining.";
     override val Category: Int = Module.MINING;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val Color: IntSetting = IntSetting("color", 0x3300FF50);
     private val Tracer: BooleanSetting = BooleanSetting("tracer", true);

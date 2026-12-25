@@ -92,6 +92,7 @@ object WaterBoardModule : Module {
     override val Description: String = "Shows which levers to flip before the water, then one lever at a time with a countdown.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val ClickColor: IntSetting = IntSetting("click_color", 0x5500FF50);
     private val NextColor: IntSetting = IntSetting("next_color", 0x55FFAA00);

@@ -32,6 +32,7 @@ object AutoCloseChestsModule : Module {
     override val Description: String = "Closes secret chests as soon as they open.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;
     private val Delay: IntSetting = IntSetting("delay", 30);

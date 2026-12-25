@@ -32,6 +32,7 @@ object DiscordPresenceModule : Module {
     override val Description: String = "Shows in Discord that you're playing SkyBlock, where you are and for how long.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Other";
+    override val Added: String = "Next";
     override var Enabled: Boolean = false;
     private val ShowLocation: BooleanSetting = BooleanSetting("show_location", true);
     private val SecondLine: StringSetting = StringSetting("second_line", LEVEL);

@@ -57,6 +57,7 @@ object BloodCampModule : Module {
     override val Description: String = "Shows where and when the Watcher's mobs spawn, and counts down to killing the first ones.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "Next";
     override var Enabled: Boolean = false;
     private val BoxColor: IntSetting = IntSetting("color", 0x55FF5555);
     private val ShowLine: BooleanSetting = BooleanSetting("line", true);

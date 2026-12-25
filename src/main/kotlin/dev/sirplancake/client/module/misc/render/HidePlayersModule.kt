@@ -38,6 +38,7 @@ object HidePlayersModule : Module {
     override val Description: String = "Makes nearby players see-through at your chosen opacity, or hides them completely.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val Transparent: BooleanSetting = BooleanSetting("transparent", true);
     private val Opacity: IntSetting = IntSetting("opacity", 25);

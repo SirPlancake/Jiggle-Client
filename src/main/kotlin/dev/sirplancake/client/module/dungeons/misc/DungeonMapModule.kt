@@ -26,6 +26,7 @@ object DungeonMapModule : Module {
     override val Description: String = "Shows the whole dungeon, the blood route, secrets, your team and the score.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     val FullMap: BooleanSetting = BooleanSetting("full_map", false);
     val BloodRoute: BooleanSetting = BooleanSetting("blood_route", true);

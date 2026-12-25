@@ -31,7 +31,7 @@ A Fabric client mod for Hypixel SkyBlock on Minecraft 26.2, 26.3 and 26.4.
 3. Download the jar for your Minecraft version from [Releases](https://github.com/SirPlancake/Jiggle-Client/releases/latest) and put it in the same folder. The version is at the end of its name, and the `26.4` jar also works on 26.4.1.
 4. Start the game and press **Right Shift** to open the menu.
 
-Every feature is off until you turn it on.
+Every feature is off until you turn it on. The menu shows the version each one was added in, with a NEW badge if that's the version you have.
 
 ## Previews
 

@@ -67,6 +67,7 @@ object TerminalSolverModule : Module {
     override val Description: String = "Shows Floor 7 terminals as a clean grid of what to click.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
     private val CurrentColor: IntSetting = IntSetting("current_color", 0xFF22C55E.toInt());

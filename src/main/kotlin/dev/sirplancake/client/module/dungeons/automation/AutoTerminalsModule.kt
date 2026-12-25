@@ -55,6 +55,7 @@ object AutoTerminalsModule : Module {
     override val Description: String = "Clicks Floor 7 terminals for you, by itself or as you hover the answers.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
+    override val Added: String = "1.0.0";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;

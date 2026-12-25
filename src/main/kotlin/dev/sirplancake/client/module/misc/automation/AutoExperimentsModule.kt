@@ -93,6 +93,7 @@ object AutoExperimentsModule : Module {
     override val Description: String = "Plays Chronomatron, Ultrasequencer and Superpairs at the Experimentation Table, then renews and buys bottles if you let it.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Automation";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;
     private val Chronomatron: BooleanSetting = BooleanSetting("chronomatron", true);

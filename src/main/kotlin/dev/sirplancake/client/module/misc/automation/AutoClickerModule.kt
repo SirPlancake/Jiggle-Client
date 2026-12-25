@@ -39,6 +39,7 @@ object AutoClickerModule : Module {
     override val Description: String = "Clicks for you while you hold use or attack, at a set speed.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Automation";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;
     private val Button: StringSetting = StringSetting("button", ATTACK);

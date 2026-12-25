@@ -12,6 +12,8 @@ object CryptsMessageModule : MessageModule("crypts_message", "Crypts Message", "
     private const val CHECK_TICKS: Int = 5;
     private const val MAX_CRYPTS: Int = 5;
 
+    override val Added: String = "1.0.0";
+
     private var Said: Int = 0;
     private var Run: Int = 0;
 

@@ -28,6 +28,7 @@ object EntityESPModule : Module {
     override val Description: String = "Highlights floor bosses, secret bats and teammates in dungeons. Bats are left out in the F4 and M4 boss fight.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val Marks: ESPMarks = ESPMarks();
     private val Bosses: BooleanSetting = BooleanSetting("bosses", true);

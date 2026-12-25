@@ -32,6 +32,7 @@ object FuckDioriteModule : Module {
     override val Description: String = "Turns the diorite in Storm's pillars into coloured glass so you can see through it.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override val Floors: String = "F7/M7";
     override var Enabled: Boolean = false;
 

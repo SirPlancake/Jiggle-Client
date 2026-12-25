@@ -29,6 +29,7 @@ object TicTacToeModule : Module {
     override val Description: String = "Highlights the button that wins or draws the Tic Tac Toe puzzle.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val HighlightColor: IntSetting = IntSetting("highlight_color", 0x3300FF50);
     private val Tracer: BooleanSetting = BooleanSetting("tracer", true);

@@ -52,6 +52,7 @@ object AutoLoadoutModule : Module {
     override val Description: String = "Equips loadouts when you enter a dungeon, go through the boss portal and when Necron spawns.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;
     private val OnStart: BooleanSetting = BooleanSetting("on_start", true);

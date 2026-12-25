@@ -8,6 +8,8 @@ object LeapMessageModule : MessageModule("leap_message", "Leap Message", "Announ
     private const val START: String = "You have teleported to ";
     private const val END: String = "!";
 
+    override val Added: String = "1.0.0";
+
     override fun Hear(Text: String) {
         if (!Text.startsWith(START) || !Text.endsWith(END)) return;
         val Name: String = Text.removePrefix(START).removeSuffix(END);

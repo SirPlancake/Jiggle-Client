@@ -54,6 +54,7 @@ object CreeperBeamsModule : Module {
     override val Description: String = "Pairs up the lanterns whose beam runs through the creeper.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val Lines: BooleanSetting = BooleanSetting("lines", true);
     private val HideFinished: BooleanSetting = BooleanSetting("hide_finished", false);

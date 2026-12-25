@@ -57,6 +57,7 @@ object ChestProfitModule : Module {
     override val Description: String = "Shows what's in your dungeon reward chests, what it sells for and which chests are worth opening, both after a run and at Croesus.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
+    override val Added: String = "Next";
     override var Enabled: Boolean = false;
     private val Selling: StringSetting = StringSetting("selling", SELL_OFFER);
     private val Place: StringSetting = StringSetting("place", LEFT);

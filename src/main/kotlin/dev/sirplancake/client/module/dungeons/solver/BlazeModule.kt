@@ -40,6 +40,7 @@ object BlazeModule : Module {
     override val Description: String = "Highlights the blazes in the order they need to be killed.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Solvers";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     private val FirstColor: IntSetting = IntSetting("first_color", 0x5500FF50);
     private val SecondColor: IntSetting = IntSetting("second_color", 0x55FFAA00);

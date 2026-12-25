@@ -33,6 +33,7 @@ object AutoTipModule : Module {
     override val Description: String = "Sends /tip all every few minutes to tip everyone with an active booster, which gives you Hypixel experience and coins in their games.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Automation";
+    override val Added: String = "Next";
     override var Enabled: Boolean = false;
     override val Dangerous: Boolean = true;
     private val Minutes: IntSetting = IntSetting("minutes", 15, SHORTEST_MINUTES..LONGEST_MINUTES);

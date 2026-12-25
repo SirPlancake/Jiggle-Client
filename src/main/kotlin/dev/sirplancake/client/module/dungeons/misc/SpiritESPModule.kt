@@ -47,6 +47,7 @@ object SpiritESPModule : Module {
     override val Description: String = "Highlights the Spirit Bear and Spirit Bow, counts down to the next bear and clears mobs off the bow in the F4 and M4 boss fight.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
+    override val Added: String = "1.0.0";
     override val Floors: String = "F4/M4";
     override var Enabled: Boolean = false;
     private val ShowBear: BooleanSetting = BooleanSetting("bear", true);

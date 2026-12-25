@@ -15,6 +15,7 @@ object PersonalViewerModule : Module {
     override val Description: String = "Shows a player's SkyBlock profile with /pv.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Other";
+    override val Added: String = "1.0.0";
     override var Enabled: Boolean = false;
     val Key: StringSetting = StringSetting("api_key", "");
     override val Stored: List<Setting<*>> = listOf(Key);

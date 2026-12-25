@@ -15,6 +15,7 @@ object ChatPeekModule : Module {
     override val Description: String = "Hold Z to see the whole chat without opening it, and scroll to read older messages. Change the key in Minecraft's controls.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
+    override val Added: String = "Next";
     override var Enabled: Boolean = false;
 
     private var Peeking: Boolean = false;
