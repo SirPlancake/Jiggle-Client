@@ -1,5 +1,6 @@
 package dev.sirplancake.client.screen.profile;
 
+import dev.sirplancake.client.profile.ItemLook;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -9,7 +10,7 @@ object ProfileIcons {
         "FARMING" to Items.GOLDEN_HOE, "MINING" to Items.IRON_PICKAXE, "COMBAT" to Items.IRON_SWORD, "FORAGING" to Items.JUNGLE_SAPLING, "FISHING" to Items.FISHING_ROD,
         "ENCHANTING" to Items.ENCHANTING_TABLE, "ALCHEMY" to Items.BREWING_STAND, "CARPENTRY" to Items.CRAFTING_TABLE, "RUNECRAFTING" to Items.MAGMA_CREAM,
         "SOCIAL" to Items.EMERALD, "TAMING" to Items.WOLF_SPAWN_EGG, "HUNTING" to Items.LEAD, "healer" to Items.GOLDEN_APPLE, "mage" to Items.BLAZE_ROD,
-        "berserk" to Items.IRON_AXE, "archer" to Items.BOW, "tank" to Items.LEATHER_CHESTPLATE, "catacombs" to Items.SKELETON_SKULL,
+        "berserk" to Items.IRON_AXE, "archer" to Items.BOW, "tank" to Items.LEATHER_CHESTPLATE, "catacombs" to Items.SKELETON_SKULL, "Total" to Items.FILLED_MAP,
         "zombie" to Items.ROTTEN_FLESH, "spider" to Items.COBWEB, "wolf" to Items.BONE, "enderman" to Items.ENDER_PEARL, "blaze" to Items.BLAZE_POWDER, "vampire" to Items.REDSTONE,
         "Networth" to Items.GOLD_INGOT, "Slayers" to Items.DIAMOND_SWORD, "Pets" to Items.BONE, "Purse" to Items.GOLD_NUGGET, "Bank" to Items.GOLD_BLOCK, "Inventory" to Items.CHEST,
         "Essence" to Items.NETHER_STAR, "Ender Chest" to Items.ENDER_CHEST, "Wardrobe" to Items.ARMOR_STAND, "Armor" to Items.DIAMOND_CHESTPLATE, "Equipment" to Items.IRON_CHAIN,
@@ -21,6 +22,12 @@ object ProfileIcons {
     fun Of(Name: String): ItemStack {
         return STACKS.getOrPut(Name) {
             ItemStack(ITEMS[Name] ?: Items.PAPER);
+        };
+    }
+
+    fun Head(ID: String): ItemStack {
+        return STACKS.getOrPut(ID) {
+            ItemLook.Listed(ID, null);
         };
     }
 }

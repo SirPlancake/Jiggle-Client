@@ -56,6 +56,10 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         Text(Shown, Right - TextWidth(Shown, Size), CenterY, Color, Size);
     }
 
+    fun TextMiddle(Shown: String, Middle: Int, CenterY: Int, Color: Int = ThemeUtil.FOREGROUND, Size: Float = 1.0f) {
+        Text(Shown, Middle - TextWidth(Shown, Size) / 2, CenterY, Color, Size);
+    }
+
     fun Rainbow(Shown: String, X: Int, CenterY: Int, Size: Float = 1.0f) {
         val Scale: Float = RenderUtil.TextScale() * Size;
         RainbowUtil.Text(Graphics, Shown, RealX(X), RealY(CenterY) - RenderUtil.TextHeight(Scale) / 2, Opacity, Scale);
@@ -133,7 +137,7 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         RainbowUtil.Bar(Graphics, RealX(X), RealY(BarTop), RealX(X + BarWidth), RealY(BarTop + BAR_HEIGHT), Opacity);
     }
 
-    private fun Bar(X: Int, CenterY: Int, BarWidth: Int, Progress: LevelProgress) {
+    fun Bar(X: Int, CenterY: Int, BarWidth: Int, Progress: LevelProgress) {
         if (Progress.Complete) {
             RainbowBar(X, CenterY, BarWidth);
             return;
@@ -213,7 +217,7 @@ class ProfilePainter(private val Graphics: GuiGraphicsExtractor, private val Lef
         return MouseX >= RealX(X) && MouseX < RealX(X + AreaWidth) && MouseY >= RealY(Y) && MouseY < RealY(Y + Height);
     }
 
-    private fun Detail(Experience: Double, Progress: LevelProgress): String {
+    fun Detail(Experience: Double, Progress: LevelProgress): String {
         if (Progress.Maxed) return NumberUtil.Short(Experience) + " XP";
         return NumberUtil.Short(Progress.Current) + " / " + NumberUtil.Short(Progress.Needed) + " XP";
     }
