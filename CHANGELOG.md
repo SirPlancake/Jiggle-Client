@@ -4,6 +4,7 @@
 
 - Highlighted mobs and teammates also glow through walls in places you haven't looked at yet
 - Dungeon Map: teammates far away show their own head instead of an arrow or someone else's head
+- Terminal Solver: turn off Animations, or turn on Hide Items to show only the colors and numbers you click. Melody keeps its items, since they show the timing
 - Auto Terminals: Hover mode works with the custom terminal menu of Odin 0.4.2, and with Devonian's while its Inventory Scale is on
 
 ## 1.1.2

@@ -6,6 +6,7 @@ import dev.sirplancake.client.config.Setting;
 import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
+import dev.sirplancake.client.screen.SettingRows;
 import dev.sirplancake.client.screen.widget.ColorWidget;
 import dev.sirplancake.client.screen.widget.SwitchWidget;
 import dev.sirplancake.client.util.AnimationUtil;
@@ -74,7 +75,9 @@ object TerminalSolverModule : Module {
     private val NextColor: IntSetting = IntSetting("next_color", 0xFFEAB308.toInt());
     private val ThirdColor: IntSetting = IntSetting("third_color", 0xFFF97316.toInt());
     private val BlockWrong: BooleanSetting = BooleanSetting("block_wrong", false);
-    override val Stored: List<Setting<*>> = listOf(CurrentColor, NextColor, ThirdColor, BlockWrong);
+    private val Animations: BooleanSetting = BooleanSetting("animations", true);
+    private val HideItems: BooleanSetting = BooleanSetting("hide_items", false);
+    override val Stored: List<Setting<*>> = listOf(CurrentColor, NextColor, ThirdColor, BlockWrong, Animations, HideItems);
 
     private var Hovered: Int = -1;
     private var ShownMenu: WeakReference<AbstractContainerMenu> = WeakReference(null);
@@ -90,6 +93,9 @@ object TerminalSolverModule : Module {
             Color("Current", CurrentColor),
             Color("Next", NextColor),
             Color("Third", ThirdColor)
+        ), "Look" to listOf(
+            SettingRows.Toggle("Animations", Animations),
+            SettingRows.Toggle("Hide Items", HideItems)
         ), "Clicks" to listOf(
             Fixed("Block Wrong Clicks", SwitchWidget(BlockWrong.Value) {
                 Value: Boolean -> BlockWrong.Value = Value;
@@ -129,9 +135,9 @@ object TerminalSolverModule : Module {
         val Grid: Layout = Layout(Open);
         val RealX: Int = RenderUtil.ToRealPixels(MouseX.toDouble());
         val RealY: Int = RenderUtil.ToRealPixels(MouseY.toDouble());
-        val Seconds: Float = AnimationUtil.SecondsSince(LastFrame).coerceAtMost(1.0f);
+        val Seconds: Float = if (Animations.Value) AnimationUtil.SecondsSince(LastFrame).coerceAtMost(1.0f) else Float.POSITIVE_INFINITY;
         LastFrame = System.nanoTime();
-        val Opening: Float = AnimationUtil.EaseOutCubic(AnimationUtil.SecondsSince(OpenedAt) / OPEN_SECONDS);
+        val Opening: Float = if (Animations.Value) AnimationUtil.EaseOutCubic(AnimationUtil.SecondsSince(OpenedAt) / OPEN_SECONDS) else 1.0f;
         Graphics.fill(0, 0, Graphics.guiWidth(), Graphics.guiHeight(), RenderUtil.WithAlpha(ThemeUtil.OVERLAY, Opening));
         val Box: FloatArray = SmoothPanel(Grid, Seconds);
         val CenterX: Float = (Box[0] + Box[2]) / 2.0f;
@@ -175,7 +181,9 @@ object TerminalSolverModule : Module {
         };
         val Hover: Float = AnimationUtil.Approach(Hovers[Slot] ?: 0.0f, if (Over) 1.0f else 0.0f, HOVER_RATE, Seconds);
         Hovers[Slot] = Hover;
-        val Pressed: Float = Presses[Slot]?.let {
+        val Pressed: Float = Presses[Slot]?.takeIf {
+            Animations.Value;
+        }?.let {
             At: Long -> 1.0f - (AnimationUtil.SecondsSince(At) / PRESS_SECONDS).coerceIn(0.0f, 1.0f);
         } ?: 0.0f;
         val Inset: Int = (Pressed * RenderUtil.ScalePixels(PRESS_INSET)).toInt();
@@ -185,10 +193,10 @@ object TerminalSolverModule : Module {
         val CenterY: Int = Y + Size / 2;
         when (Type) {
             Kind.NUMBERS -> if (Place >= 0) Label(Graphics, Text, Stack.count.toString(), CenterX, CenterY);
-            Kind.SAME_COLOR -> if (Answer != null) Label(Graphics, Text, (if (Answer.Button == Terminals.LEFT_BUTTON) "" else "-") + Answer.Clicks, CenterX, CenterY) else Item(Graphics, Stack, CenterX, CenterY);
+            Kind.SAME_COLOR -> if (Answer != null) Label(Graphics, Text, (if (Answer.Button == Terminals.LEFT_BUTTON) "" else "-") + Answer.Clicks, CenterX, CenterY) else if (!HideItems.Value) Item(Graphics, Stack, CenterX, CenterY);
             Kind.PANES -> {
             };
-            else -> if (Answered || Type == Kind.MELODY) Item(Graphics, Stack, CenterX, CenterY);
+            else -> if (Type == Kind.MELODY || Answered && !HideItems.Value) Item(Graphics, Stack, CenterX, CenterY);
         };
     }
 
