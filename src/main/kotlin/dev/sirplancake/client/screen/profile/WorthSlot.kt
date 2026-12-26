@@ -28,7 +28,7 @@ object WorthSlot {
         return if (Item.Icon.isEmpty) ProfileIcons.Of(Place) else Item.Icon;
     }
 
-    private fun NameColor(Name: String): Int {
+    fun NameColor(Name: String): Int {
         val Code: Char = COLOR_CODE.find(Name)?.value?.last() ?: return ThemeUtil.MUTED_FOREGROUND;
         return ARGB.opaque(TextColor.fromLegacyFormat(ChatFormatting.getByCode(Code) ?: return ThemeUtil.MUTED_FOREGROUND)?.value ?: return ThemeUtil.MUTED_FOREGROUND);
     }

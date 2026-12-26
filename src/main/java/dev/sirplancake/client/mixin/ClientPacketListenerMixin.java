@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import dev.sirplancake.client.module.dungeons.automation.AutoTerminalsModule;
 import dev.sirplancake.client.module.dungeons.misc.PartyFinderModule;
 import dev.sirplancake.client.module.mining.render.PowderChestESPModule;
-import dev.sirplancake.client.module.misc.other.MarketSearchModule;
+import dev.sirplancake.client.module.misc.other.AuctionBazaarModule;
 import dev.sirplancake.client.util.hypixel.map.PaperMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -43,12 +43,12 @@ public class ClientPacketListenerMixin {
 
     @Inject(method = "handleOpenSignEditor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;openTextEdit"), cancellable = true)
     private void OnOpenSign(ClientboundOpenSignEditorPacket Packet, CallbackInfo Info, @Local SignBlockEntity Sign) {
-        if (PartyFinderModule.Answers(Packet, Sign) || MarketSearchModule.INSTANCE.Opens(Packet, Sign)) Info.cancel();
+        if (PartyFinderModule.Answers(Packet, Sign) || AuctionBazaarModule.Answers(Packet, Sign)) Info.cancel();
     }
 
     @WrapOperation(method = "handleContainerClose", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;clientSideCloseContainer()V"))
     private void OnCloseMenu(LocalPlayer Self, Operation<Void> Original) {
-        if (!PartyFinderModule.HoldsScreen(Self)) Original.call(Self);
+        if (!PartyFinderModule.HoldsScreen(Self) && !AuctionBazaarModule.HoldsScreen(Self)) Original.call(Self);
     }
 
     @Inject(method = "handleContainerSetSlot", at = @At("TAIL"))

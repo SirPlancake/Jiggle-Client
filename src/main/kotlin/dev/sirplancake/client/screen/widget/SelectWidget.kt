@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ARGB;
 
-class SelectWidget(private val Options: List<String>, Selected: Set<String>, private val Multiple: Boolean = false, private val OnChange: (Set<String>) -> Unit = {}) : BaseWidget() {
+class SelectWidget(private val Options: List<String>, Selected: Set<String>, private val Multiple: Boolean = false, private val Upward: Boolean = false, private val Colors: Map<String, Int> = mapOf(), private val OnChange: (Set<String>) -> Unit = {}) : BaseWidget() {
     companion object {
         const val WIDTH: Int = 180;
         const val HEIGHT: Int = 36;
@@ -59,7 +59,7 @@ class SelectWidget(private val Options: List<String>, Selected: Set<String>, pri
             val Idle: Int = if (Hovered) ThemeUtil.BORDER else ThemeUtil.CARD;
             val Highlight: Int = if (!Multiple && Option in Chosen) ThemeUtil.ACCENT else Idle;
             RenderUtil.RoundedFill(Graphics, X + Padding, Top, X + Width - Padding, Top + Row, Radius - Padding / 2, RenderUtil.WithAlpha(Highlight, Progress));
-            RenderUtil.Text(Graphics, Option, X + RenderUtil.ScalePixels(PADDING), Top + (Row - RenderUtil.TextHeight(Scale)) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Progress), Scale);
+            RenderUtil.Text(Graphics, Option, X + RenderUtil.ScalePixels(PADDING), Top + (Row - RenderUtil.TextHeight(Scale)) / 2, RenderUtil.WithAlpha(Colors[Option] ?: ThemeUtil.FOREGROUND, Progress), Scale);
             if (Multiple && Option in Chosen) RenderUtil.Icon(Graphics, "check", X + Width - Row - Padding, Top, Row, Row, ICON_SIZE, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Progress));
         };
     }
@@ -121,7 +121,7 @@ class SelectWidget(private val Options: List<String>, Selected: Set<String>, pri
 
     private fun ListTop(): Int {
         val Below: Int = Y + Height + RenderUtil.ScalePixels(GAP);
-        if (Below + ListHeight() <= Minecraft.getInstance().window.height) return Below;
+        if (!Upward && Below + ListHeight() <= Minecraft.getInstance().window.height) return Below;
         return Y - RenderUtil.ScalePixels(GAP) - ListHeight();
     }
 

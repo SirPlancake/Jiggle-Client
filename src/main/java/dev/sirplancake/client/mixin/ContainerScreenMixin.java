@@ -9,6 +9,7 @@ import dev.sirplancake.client.module.dungeons.misc.PartyFinderModule;
 import dev.sirplancake.client.module.dungeons.solver.TerminalSolverModule;
 import dev.sirplancake.client.module.misc.automation.AutoExperimentsModule;
 import dev.sirplancake.client.module.misc.automation.MuseumCrafterModule;
+import dev.sirplancake.client.module.misc.other.AuctionBazaarModule;
 import dev.sirplancake.client.screen.ScreenCover;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -48,6 +49,11 @@ public class ContainerScreenMixin {
             Info.setReturnValue(true);
             return;
         }
+        if (AuctionBazaarModule.Handles(Self)) {
+            AuctionBazaarModule.Click(Self, Event.x(), Event.y(), Event.button());
+            Info.setReturnValue(true);
+            return;
+        }
         if (!TerminalSolverModule.Handles(Self)) return;
         TerminalSolverModule.Click(Self, Event.x(), Event.y(), Event.button());
         Info.setReturnValue(true);
@@ -74,6 +80,7 @@ public class ContainerScreenMixin {
     private void OnRelease(CallbackInfoReturnable<Boolean> Info) {
         if (!ScreenCover.Covers((Screen) (Object) this)) return;
         PartyFinderModule.Release();
+        AuctionBazaarModule.Release();
         Info.setReturnValue(true);
     }
 }

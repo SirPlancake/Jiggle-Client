@@ -11,7 +11,7 @@ class MarketPlace(val Name: String, val Title: String, Key: String, val Goods: (
         private const val BREAK: String = "\n";
     }
 
-    val Shown: BooleanSetting = BooleanSetting(Key, true);
+    val Searches: BooleanSetting = BooleanSetting(Key, true);
     val Saved: StringSetting = StringSetting(Key + "_searches", "");
 
     fun Recent(): List<String> {

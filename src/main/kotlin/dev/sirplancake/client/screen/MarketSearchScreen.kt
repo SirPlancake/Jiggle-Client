@@ -3,7 +3,7 @@ package dev.sirplancake.client.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.module.misc.other.MarketPlace;
-import dev.sirplancake.client.module.misc.other.MarketSearchModule;
+import dev.sirplancake.client.module.misc.other.AuctionBazaarModule;
 import dev.sirplancake.client.profile.Good;
 import dev.sirplancake.client.profile.Market;
 import dev.sirplancake.client.screen.widget.BaseWidget;
@@ -44,20 +44,20 @@ class MarketSearchScreen(private val Place: MarketPlace, Earlier: String, privat
 
     private val Motion: ScreenMotion = ScreenMotion();
     private val CloseHover: Transition = Transition();
-    private val HasOptions: Boolean = Place == MarketSearchModule.AuctionHouse;
+    private val HasOptions: Boolean = Place == AuctionBazaarModule.AuctionHouse;
     private val SearchField: InputWidget = InputWidget(Earlier, QUERY_LENGTH, {
         Letter: Char -> !Letter.isISOControl();
     }, {
         _: String -> ShowRows();
     });
-    private val LevelSwitch: SwitchWidget = SwitchWidget(MarketSearchModule.MaxLevel.Value) {
+    private val LevelSwitch: SwitchWidget = SwitchWidget(AuctionBazaarModule.MaxLevel.Value) {
         Value: Boolean ->
-        MarketSearchModule.MaxLevel.Value = Value;
+        AuctionBazaarModule.MaxLevel.Value = Value;
         ShowRows();
     };
-    private val StarStepper: StepperWidget = StepperWidget(0, MarketSearchModule.MOST_STARS, MarketSearchModule.Stars.Value) {
+    private val StarStepper: StepperWidget = StepperWidget(0, AuctionBazaarModule.MOST_STARS, AuctionBazaarModule.Stars.Value) {
         Value: Int ->
-        MarketSearchModule.Stars.Value = Value;
+        AuctionBazaarModule.Stars.Value = Value;
         ShowRows();
     };
     private val Options: List<BaseWidget> = if (HasOptions) listOf(LevelSwitch, StarStepper) else listOf();
@@ -177,7 +177,7 @@ class MarketSearchScreen(private val Place: MarketPlace, Earlier: String, privat
 
     private fun Submit(Text: String) {
         if (Text.isNotEmpty()) Place.Remember(Text);
-        Query = Known(Text)?.Query(MarketSearchModule.MaxLevel.Value, MarketSearchModule.Stars.Value) ?: Text;
+        Query = Known(Text)?.Query(AuctionBazaarModule.MaxLevel.Value, AuctionBazaarModule.Stars.Value) ?: Text;
         minecraft.gui.setScreen(null);
     }
 
@@ -214,7 +214,7 @@ class MarketSearchScreen(private val Place: MarketPlace, Earlier: String, privat
     }
 
     private fun Title(Match: Good): String {
-        return Match.Title(MarketSearchModule.MaxLevel.Value, MarketSearchModule.Stars.Value);
+        return Match.Title(AuctionBazaarModule.MaxLevel.Value, AuctionBazaarModule.Stars.Value);
     }
 
     private fun Known(Text: String): Good? {

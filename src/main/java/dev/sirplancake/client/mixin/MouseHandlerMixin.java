@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.sirplancake.client.hud.chat.ChatPeek;
 import dev.sirplancake.client.module.dungeons.misc.PartyFinderModule;
+import dev.sirplancake.client.module.misc.other.AuctionBazaarModule;
 import dev.sirplancake.client.module.misc.render.TooltipScrollingModule;
 import dev.sirplancake.client.screen.ScreenCover;
 import net.minecraft.client.MouseHandler;
@@ -42,19 +43,19 @@ public class MouseHandlerMixin {
     private void OnFree(Operation<Void> Original) {
         boolean Grabbed = mouseGrabbed;
         Original.call();
-        if (!Grabbed || !PartyFinderModule.KeepsMouse()) return;
+        if (!Grabbed || !ScreenCover.KeepsMouse()) return;
         mouseGrabbed = true;
         Original.call();
     }
 
     @ModifyExpressionValue(method = "releaseMouse", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getScreenWidth()I"))
     private int OnFreeLeft(int Width) {
-        return PartyFinderModule.KeepsMouse() ? (int) Math.round(KeptLeft * 2.0) : Width;
+        return ScreenCover.KeepsMouse() ? (int) Math.round(KeptLeft * 2.0) : Width;
     }
 
     @ModifyExpressionValue(method = "releaseMouse", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getScreenHeight()I"))
     private int OnFreeTop(int Height) {
-        return PartyFinderModule.KeepsMouse() ? (int) Math.round(KeptTop * 2.0) : Height;
+        return ScreenCover.KeepsMouse() ? (int) Math.round(KeptTop * 2.0) : Height;
     }
 
     @WrapMethod(method = "onScroll")
@@ -80,6 +81,7 @@ public class MouseHandlerMixin {
     @WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDDD)Z"))
     private boolean OnScroll(Screen Open, double MouseX, double MouseY, double ScrollX, double ScrollY, Operation<Boolean> Original) {
         if (PartyFinderModule.Handles(Open)) return PartyFinderModule.Scroll(ScrollY);
+        if (AuctionBazaarModule.Handles(Open)) return AuctionBazaarModule.Scroll(ScrollY);
         return ScreenCover.Covers(Open) ? Open.mouseScrolled(MouseX, MouseY, ScrollX, ScrollY) : Original.call(Open, MouseX, MouseY, ScrollX, ScrollY);
     }
 }
