@@ -26,11 +26,13 @@ object DungeonTeam {
     }
 
     private val Members: MutableMap<String, Member> = linkedMapOf();
+    private var Team: List<Member> = listOf();
     private var Strangers: List<PaperMap.Marker> = listOf();
     private var LastFrame: Long = System.nanoTime();
 
     fun Clear() {
         Members.clear();
+        Team = listOf();
         Strangers = listOf();
     }
 
@@ -49,19 +51,27 @@ object DungeonTeam {
         }.thenBy {
             Entry: PlayerInfo -> Entry.profile.name.lowercase();
         }) ?: return;
-        Listed.forEach {
+        val Found: List<Member> = Listed.mapNotNull {
             Entry: PlayerInfo -> Entry.tabListDisplayName?.string?.replace(CODES, "")?.trim()?.let {
-                Line: String -> Read(Game, Line, Self);
+                Line: String -> Read(Game, Entry, Line, Self);
             };
-        };
+        }.distinct();
+        if (Found.isNotEmpty()) Team = Found;
         if (Markers == null) return;
         Match(Game, Markers);
     }
 
     private fun Match(Game: Minecraft, Markers: List<PaperMap.Marker>) {
         val Nearby: Map<String, AbstractClientPlayer> = NearbyPlayers(Game);
+        val Waiting: MutableList<Member> = Team.filter(Member::Alive).toMutableList();
+        if (InOrder(Waiting, Markers, Nearby)) {
+            Waiting.forEachIndexed {
+                Index: Int, Mate: Member -> Mate.Target = Markers[Index];
+            };
+            Strangers = listOf();
+            return;
+        }
         val Free: MutableList<PaperMap.Marker> = Markers.toMutableList();
-        val Waiting: MutableList<Member> = Members.values.filter(Member::Alive).toMutableList();
         Waiting.removeAll {
             Mate: Member -> Nearby[Mate.Name]?.let {
                 Body: AbstractClientPlayer -> Take(Free, Mate, DungeonMap.ToCell(Body.x), DungeonMap.ToCell(Body.z), NEARBY_REACH);
@@ -74,6 +84,15 @@ object DungeonTeam {
         };
         if (Free.size == 1 && Waiting.size == 1) Waiting.first().Target = Free.removeFirst();
         Strangers = Free;
+    }
+
+    // Hypixel sends the markers of living teammates in tab list order. Teammates we can see tell when the two are out of step, such as right after a death.
+    private fun InOrder(Living: List<Member>, Markers: List<PaperMap.Marker>, Nearby: Map<String, AbstractClientPlayer>): Boolean {
+        return Living.size == Markers.size && Living.indices.all {
+            Index: Int -> Nearby[Living[Index].Name]?.let {
+                Body: AbstractClientPlayer -> hypot(Markers[Index].X - DungeonMap.ToCell(Body.x), Markers[Index].Z - DungeonMap.ToCell(Body.z)) <= NEARBY_REACH;
+            } ?: true;
+        };
     }
 
     private fun Take(Free: MutableList<PaperMap.Marker>, Mate: Member, X: Float, Z: Float, Reach: Float): Boolean {
@@ -97,7 +116,7 @@ object DungeonTeam {
         LastFrame = System.nanoTime();
         val Partial: Float = Game.deltaTracker.getGameTimeDeltaPartialTick(false);
         val Nearby: Map<String, AbstractClientPlayer> = NearbyPlayers(Game);
-        val Shown: List<Member> = Members.values.filter(Member::Alive).onEach {
+        val Shown: List<Member> = Team.filter(Member::Alive).onEach {
             Mate: Member -> Mate.Shown = Nearby[Mate.Name]?.let {
                 Body: AbstractClientPlayer -> MarkerOf(Body, Partial);
             } ?: Glide(Mate, Seconds);
@@ -117,15 +136,16 @@ object DungeonTeam {
         return Unnamed;
     }
 
-    private fun Read(Game: Minecraft, Line: String, Self: String) {
-        val Match: MatchResult = MEMBER.find(Line) ?: return;
+    private fun Read(Game: Minecraft, Entry: PlayerInfo, Line: String, Self: String): Member? {
+        val Match: MatchResult = MEMBER.find(Line) ?: return null;
         val Name: String = Match.groupValues[1];
-        if (Name == Self) return;
+        if (Name == Self) return null;
         val Mate: Member = Members.getOrPut(Name) {
             Member(Name);
         };
         Mate.Alive = Match.groupValues[2] != DEAD;
-        Mate.Skin = Game.connection?.getPlayerInfo(Name)?.skin ?: Mate.Skin;
+        Mate.Skin = (Game.connection?.getPlayerInfo(Name) ?: Entry).skin;
+        return Mate;
     }
 
     private fun MarkerOf(Body: AbstractClientPlayer, Partial: Float): PaperMap.Marker {
