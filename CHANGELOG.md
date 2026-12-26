@@ -2,6 +2,8 @@
 
 ## Next
 
+## 1.1.2
+
 - New: Market Search is now called Auction & Bazaar, and can show the Auctions Browser and Create Auction in the mod's own menu. The browser has categories on the left, items as boxes with their price, filters as dropdowns, and page numbers. Create Auction is a form: pick an item, then choose the type and duration and type the price, such as 2.5m, without a sign. Turn on Custom Menu in its settings; it's off by default. Your settings and last searches stay
 
 ## 1.1.1
