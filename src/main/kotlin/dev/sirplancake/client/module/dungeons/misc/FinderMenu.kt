@@ -1,16 +1,11 @@
 package dev.sirplancake.client.module.dungeons.misc;
 
-import dev.sirplancake.client.util.HypixelUtil;
+import dev.sirplancake.client.util.hypixel.MenuItem;
 import dev.sirplancake.client.util.hypixel.Terminals;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-class FinderItem(val Slot: Int, val Stack: ItemStack) {
+class FinderItem(Slot: Int, Stack: ItemStack) : MenuItem(Slot, Stack, ::Shorten) {
     companion object {
         private const val LONG_QUEUE: String = "Start a New Queue";
         const val QUEUE: String = "Start a Queue";
@@ -25,30 +20,8 @@ class FinderItem(val Slot: Int, val Stack: ItemStack) {
         fun Shorten(Text: String): String {
             return Text.replace(LONG_QUEUE, QUEUE).replace(LONG_SETTINGS, SETTINGS);
         }
-
-        private fun Colored(Line: Component, Around: Style = Style.EMPTY): String {
-            val Look: Style = Line.style.applyTo(Around);
-            return CodeOf(Look) + Line.plainCopy().string + Line.siblings.joinToString("") {
-                Part: Component -> Colored(Part, Look);
-            };
-        }
-
-        private fun CodeOf(Look: Style): String {
-            val Color: TextColor = Look.color ?: return ChatFormatting.WHITE.toString();
-            return (ChatFormatting.entries.firstOrNull {
-                Format: ChatFormatting -> TextColor.fromLegacyFormat(Format) == Color;
-            } ?: ChatFormatting.WHITE).toString();
-        }
     }
 
-    private val Lines: List<Component> = Stack.get(DataComponents.LORE)?.lines() ?: listOf();
-    val Name: String = Shorten(HypixelUtil.Clean(Stack.hoverName.string));
-    val Lore: List<String> = Lines.map {
-        Line: Component -> HypixelUtil.Clean(Line.string);
-    };
-    val Hint: List<String> = (listOf(Stack.hoverName) + Lines).map {
-        Line: Component -> Shorten(Colored(Line));
-    };
     val Party: PartyListing? = PartyListing.Read(Name, Lore);
     val IsHead: Boolean = Stack.`is`(Items.PLAYER_HEAD);
     val IsClose: Boolean = Stack.`is`(Items.BARRIER);

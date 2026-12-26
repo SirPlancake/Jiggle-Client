@@ -1,8 +1,8 @@
 package dev.sirplancake.client.screen;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import dev.sirplancake.client.module.dungeons.misc.FinderEdit;
-import dev.sirplancake.client.module.dungeons.misc.FinderEditor;
+import dev.sirplancake.client.util.hypixel.MenuEdit;
+import dev.sirplancake.client.util.hypixel.MenuEditor;
 import dev.sirplancake.client.module.dungeons.misc.FinderItem;
 import dev.sirplancake.client.module.dungeons.misc.FinderMenu;
 import dev.sirplancake.client.module.dungeons.misc.PartyFinderModule;
@@ -15,31 +15,16 @@ import dev.sirplancake.client.screen.profile.ProfileIcons;
 import dev.sirplancake.client.screen.widget.BaseWidget;
 import dev.sirplancake.client.screen.widget.InputWidget;
 import dev.sirplancake.client.screen.widget.Transition;
-import dev.sirplancake.client.util.PlasmaUtil;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
-import kotlin.math.ceil;
-import kotlin.math.roundToInt;
 
-class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val OnEdit: (String, FinderEdit) -> Unit) {
+class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val OnEdit: (String, MenuEdit) -> Unit) : CardView() {
     companion object {
-        private const val CANVAS_WIDTH: Int = 990;
-        private const val CANVAS_HEIGHT: Int = 576;
-        private const val SIDEBAR_WIDTH: Int = 234;
-        private const val EDGE: Int = 14;
-        private const val GUTTER: Int = 6;
-        private const val BAR_HEIGHT: Int = 48;
-        private const val TITLE_GROWTH: Float = 1.4f;
-        private const val SEARCH_ICON: Int = 20;
-        private const val CLOSE_ICON: Int = 28;
         private const val SEARCH_LENGTH: Int = 32;
-        private const val AWAY: Int = -1;
-        private const val SCROLL_STEP: Int = 60;
         private const val COLUMNS: Int = 2;
         private const val OPTION_HEIGHT: Int = 64;
         private const val OPTION_ICON: Int = 32;
@@ -63,30 +48,19 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         private const val CONFIRM: String = "Confirm Group";
         private const val SEARCH: String = "Search";
         private const val NO_RESULTS: String = "Nothing matches your search.";
-        private const val LOADING: String = "Loading...";
         private const val NO_PARTIES: String = "No parties found.";
-        private const val OTHER_ICON: String = "grid";
-        private val ICONS: Map<String, String> = mapOf(FinderItem.QUEUE to "plus", "Refresh" to "refresh", FinderEditor.BACK to "arrow-left", "Your Party" to "users", FinderItem.SETTINGS to "settings", CONFIRM to "check", "De-list Group" to "minus");
+        private val ICONS: Map<String, String> = mapOf(FinderItem.QUEUE to "plus", "Refresh" to "refresh", MenuEditor.BACK to "arrow-left", "Your Party" to "users", FinderItem.SETTINGS to "settings", CONFIRM to "check", "De-list Group" to "minus");
     }
 
-    private val Motion: ScreenMotion = ScreenMotion();
-    private val Tooltip: MenuTooltip = MenuTooltip();
     private val SearchHighlight: Transition = Transition();
-    private val CloseHover: Transition = Transition();
     private val SearchField: InputWidget = InputWidget("", SEARCH_LENGTH, {
         Letter: Char -> !Letter.isISOControl();
     }, {
         Scroller = Scrollbar();
     });
-    private val Rows: MutableMap<String, SidebarItem> = mutableMapOf();
     private val Fields: MutableMap<String, FinderField> = linkedMapOf();
-    private var Search: Box = Box(0, 0, 0, 0);
-    private var Close: Box = Box(0, 0, 0, 0);
-    private var Scroller: Scrollbar = Scrollbar();
-    private var ContentHeight: Int = 0;
     private var Menu: FinderMenu? = null;
     private var Picked: Int? = null;
-    private var Aimed: Int? = null;
 
     fun Show(Next: FinderMenu) {
         if (Next.Title != Menu?.Title) {
@@ -127,33 +101,18 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         if (Old != null && (Old.IsActive() || IsWaiting(Item.Name) || Old.Shows(Item.Values()))) return;
         val Page: String = Title();
         val Made: FinderField? = FinderField.Of(Page, Item) {
-            Edit: FinderEdit -> OnEdit(Page, Edit);
+            Edit: MenuEdit -> OnEdit(Page, Edit);
         };
         if (Made == null) Fields.remove(Item.Name) else Fields[Item.Name] = Made;
     }
 
     fun Draw(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
-        val Width: Int = Graphics.guiWidth();
-        val Height: Int = Graphics.guiHeight();
         val Edge: Int = ToGuiPixels(EDGE);
-        val CanvasWidth: Int = minOf(ToGuiPixels(CANVAS_WIDTH), Width);
-        val CanvasHeight: Int = minOf(ToGuiPixels(CANVAS_HEIGHT), Height);
-        val Canvas: Box = Box((Width - CanvasWidth) / 2, (Height - CanvasHeight) / 2, CanvasWidth, CanvasHeight);
-        val Sidebar: Box = Box(Canvas.Left + Edge, Canvas.Top + Edge, ToGuiPixels(SIDEBAR_WIDTH), Canvas.Height - Edge * 2);
-        val Content: Box = Box(Sidebar.Right + Edge, Sidebar.Top, Canvas.Right - Sidebar.Right - Edge * 2, Sidebar.Height);
         val BarHeight: Int = ToGuiPixels(BAR_HEIGHT);
-        Close = Box(Content.Right - Edge - BarHeight, Content.Top + Edge, BarHeight, BarHeight);
-        Search = Box(Content.Left + Edge, Close.Top, Close.Left - Content.Left - Edge * 2, BarHeight);
-        val Main: Box = Box(Content.Left, Search.Bottom, Content.Width, Content.Bottom - Search.Bottom);
         val Confirm: FinderItem? = Menu?.Find(CONFIRM);
-        Motion.Update();
         Fields.values.forEach(FinderField::Update);
-        Graphics.fill(0, 0, Width, Height, RenderUtil.WithAlpha(ThemeUtil.OVERLAY, Motion.Opacity));
-        Motion.Begin(Graphics, Width, Height);
-        Canvas.Draw(Graphics, Motion.Opacity);
-        Sidebar.DrawSection(Graphics, Motion.Opacity);
-        Content.DrawSection(Graphics, Motion.Opacity);
-        DrawTitle(Graphics, Box(Sidebar.Left + Edge, Search.Top, Sidebar.Width - Edge * 2, BarHeight));
+        Begin(Graphics, FinderItem.Shorten(Title()));
+        val Main: Box = Box(Content.Left, Search.Bottom, Content.Width, Content.Bottom - Search.Bottom);
         val Dropdown: FinderField? = Fields.values.firstOrNull(FinderField::HasOverlay);
         val PointerX: Int = if (Dropdown == null) MouseX else AWAY;
         DrawSearch(Graphics, PointerX, MouseY);
@@ -161,9 +120,9 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         Aimed = null;
         val SidebarHint: List<String>? = DrawSidebar(Graphics, Box(Sidebar.Left + Edge, Main.Top + Edge, Sidebar.Width - Edge * 2, Main.Height - Edge * 2), PointerX, MouseY);
         val ConfirmHint: List<String>? = Confirm?.let {
-            Item: FinderItem -> DrawRow(Graphics, Item, Box(Search.Left, Main.Bottom - Edge - BarHeight, Main.Width - Edge * 2, BarHeight), true, PointerX, MouseY);
+            Item: FinderItem -> DrawRow(Graphics, Item, Item.Name, ICONS[Item.Name], Box(Search.Left, Main.Bottom - Edge - BarHeight, Main.Width - Edge * 2, BarHeight), true, PointerX, MouseY, Light = CONFIRM_LIGHT);
         };
-        val MainHint: List<String>? = DrawMain(Graphics, if (Confirm == null) Main else Box(Main.Left, Main.Top, Main.Width, Main.Height - Edge - BarHeight), PointerX, MouseY);
+        val MainHint: List<String>? = DrawMain(Graphics, if (Confirm == null) Main else Box(Main.Left, Main.Top, Main.Width, Main.Height - Edge - BarHeight), PointerX, MouseY, ::DrawContents);
         Picked = Aimed;
         if (Dropdown != null) DrawDropdown(Graphics, Dropdown, MouseX, MouseY);
         Motion.End(Graphics);
@@ -193,10 +152,6 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         return Picked;
     }
 
-    fun OverClose(MouseX: Double, MouseY: Double): Boolean {
-        return Close.Contains(MouseX, MouseY);
-    }
-
     fun KeyPressed(Event: KeyEvent): Boolean {
         if (!SearchField.Focused) {
             return Fields.values.any {
@@ -215,18 +170,10 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         return SearchField.Focused || Fields.values.any(FinderField::IsTyping);
     }
 
-    fun Release() {
-        Scroller.Release();
-    }
-
-    fun Scroll(Distance: Double) {
-        Scroller.Scroll(-(Distance * ToGuiPixels(SCROLL_STEP)).roundToInt());
-    }
-
     private fun DrawSidebar(Graphics: GuiGraphicsExtractor, Area: Box, MouseX: Int, MouseY: Int): List<String>? {
         val Height: Int = ToGuiPixels(BAR_HEIGHT);
         val (Pinned: List<FinderItem>, Listed: List<FinderItem>) = (Menu?.Actions ?: listOf()).filterNot {
-            Action: FinderItem -> Action.IsClose || Action.Name == CONFIRM || (Action.Name == FinderEditor.BACK && Menu?.Title == PartyFinderModule.TITLE);
+            Action: FinderItem -> Action.IsClose || Action.Name == CONFIRM || (Action.Name == MenuEditor.BACK && Menu?.Title == PartyFinderModule.TITLE);
         }.partition {
             Action: FinderItem -> Action.Name == FinderItem.SETTINGS;
         };
@@ -234,30 +181,9 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         (Listed + Pinned).forEachIndexed {
             Index: Int, Action: FinderItem ->
             val Top: Int = if (Action in Pinned) Area.Bottom - Height else Area.Top + (Height + ToGuiPixels(EDGE) / 2) * Index;
-            Hint = DrawRow(Graphics, Action, Box(Area.Left, Top, Area.Width, Height), Action in Pinned, MouseX, MouseY) ?: Hint;
+            Hint = DrawRow(Graphics, Action, Action.Name, ICONS[Action.Name], Box(Area.Left, Top, Area.Width, Height), Action in Pinned, MouseX, MouseY) ?: Hint;
         };
         return Hint;
-    }
-
-    private fun DrawRow(Graphics: GuiGraphicsExtractor, Action: FinderItem, Bounds: Box, Centered: Boolean, MouseX: Int, MouseY: Int): List<String>? {
-        val Row: SidebarItem = Rows.getOrPut(Action.Name) {
-            SidebarItem(Action.Name, ICONS[Action.Name] ?: OTHER_ICON, Centered, if (Action.Name == CONFIRM) CONFIRM_LIGHT else 0.0f);
-        };
-        Row.Bounds = Bounds;
-        val Hovered: Boolean = Bounds.Contains(MouseX.toDouble(), MouseY.toDouble());
-        Row.Draw(Graphics, Hovered, false, Motion.Opacity);
-        if (!Hovered) return null;
-        Aimed = Action.Slot;
-        return Action.Hint;
-    }
-
-    private fun DrawTitle(Graphics: GuiGraphicsExtractor, Bar: Box) {
-        val Title: String = FinderItem.Shorten(Menu?.Title ?: PartyFinderModule.TITLE);
-        val Scale: Float = RenderUtil.TextScale() * TITLE_GROWTH;
-        val Shrink: Float = minOf(1.0f, Real(Bar.Width).toFloat() / RenderUtil.TextWidth(Title, Scale));
-        RenderUtil.BeginHighResolution(Graphics);
-        PlasmaUtil.CenteredText(Graphics, Minecraft.getInstance().font, Title, Real(Bar.Left) + Real(Bar.Width) / 2.0f, Real(Bar.Top) + Real(Bar.Height) / 2.0f, Motion.Opacity, Scale * Shrink);
-        RenderUtil.EndHighResolution(Graphics);
     }
 
     private fun DrawSearch(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
@@ -273,33 +199,6 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         SearchField.Render(Graphics, Real(MouseX), Real(MouseY));
         RenderUtil.EndHighResolution(Graphics);
         if (Search.Contains(MouseX.toDouble(), MouseY.toDouble())) Graphics.requestCursor(CursorTypes.IBEAM);
-    }
-
-    private fun DrawClose(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
-        val Hovered: Boolean = OverClose(MouseX.toDouble(), MouseY.toDouble());
-        val Progress: Float = CloseHover.Toward(Hovered);
-        Close.DrawSection(Graphics, Motion.Opacity, ARGB.srgbLerp(Progress, ThemeUtil.BORDER, ThemeUtil.HOVER_BORDER), ARGB.srgbLerp(Progress, ThemeUtil.SURFACE, ThemeUtil.HOVER_SURFACE));
-        RenderUtil.BeginHighResolution(Graphics);
-        RenderUtil.Icon(Graphics, "x", Real(Close.Left), Real(Close.Top), Real(Close.Width), Real(Close.Height), CLOSE_ICON, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Motion.Opacity));
-        RenderUtil.EndHighResolution(Graphics);
-        if (Hovered) Graphics.requestCursor(CursorTypes.POINTING_HAND);
-    }
-
-    private fun DrawMain(Graphics: GuiGraphicsExtractor, Main: Box, MouseX: Int, MouseY: Int): List<String>? {
-        val Area: Box = Box(Main.Left, Main.Top + ToGuiPixels(EDGE) / 2, Main.Width, Main.Height - ToGuiPixels(EDGE) / 2 - 1);
-        if (Area.Width <= 0 || Area.Height <= 0) return null;
-        Scroller.Drag(MouseY.toDouble());
-        Scroller.Update(Area, ContentHeight);
-        val Inside: Boolean = Area.Contains(MouseX.toDouble(), MouseY.toDouble());
-        val Painter: CardPainter = Paint(Graphics, Main, Scroller.Offset(), if (ContentHeight > Area.Height) RenderUtil.ScalePixels(GUTTER) else 0, if (Inside) MouseX else AWAY, if (Inside) MouseY else AWAY);
-        Graphics.enableScissor(Area.Left, Area.Top, Area.Right, Area.Bottom);
-        RenderUtil.BeginHighResolution(Graphics);
-        val Used: Int = DrawContents(Painter);
-        RenderUtil.EndHighResolution(Graphics);
-        Graphics.disableScissor();
-        ContentHeight = ceil((Used * RenderUtil.TextScale() / 2.0f + RenderUtil.ScalePixels(EDGE) * 2) / Minecraft.getInstance().window.guiScale).toInt() - (Main.Height - Area.Height);
-        Scroller.Draw(Graphics, MouseX, MouseY, Motion.Opacity);
-        return Painter.Hint;
     }
 
     private fun DrawContents(Painter: CardPainter): Int {
@@ -392,19 +291,5 @@ class PartyFinderView(private val IsWaiting: (String) -> Boolean, private val On
         if (Member == null) return;
         Painter.Item(ProfileIcons.Of(Member.Class.lowercase()), X + MEMBER_EDGE, Y + (MEMBER_HEIGHT - MEMBER_ICON) / 2, MEMBER_ICON);
         Painter.TextRight(Member.Level, X + Width - MEMBER_EDGE, Y + MEMBER_HEIGHT / 2, Size = SMALL);
-    }
-
-    private fun Paint(Graphics: GuiGraphicsExtractor, Area: Box, Down: Int, Gutter: Int, MouseX: Int, MouseY: Int): CardPainter {
-        val Edge: Int = RenderUtil.ScalePixels(EDGE);
-        val UnitSize: Float = RenderUtil.TextScale() / 2.0f;
-        return CardPainter(Graphics, Real(Area.Left) + Edge, Real(Area.Top - Down) + Edge, ((Real(Area.Width) - Edge * 2 - Gutter) / UnitSize).toInt(), ((Real(Area.Height) - Edge * 2) / UnitSize).toInt(), Motion.Opacity, Real(MouseX), Real(MouseY));
-    }
-
-    private fun Real(Value: Int): Int {
-        return RenderUtil.ToRealPixels(Value.toDouble());
-    }
-
-    private fun ToGuiPixels(Value: Int): Int {
-        return RenderUtil.ScalePixels(Value) / Minecraft.getInstance().window.guiScale;
     }
 }

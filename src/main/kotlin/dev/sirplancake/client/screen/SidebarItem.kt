@@ -33,14 +33,16 @@ class SidebarItem(val Name: String, IconName: String, private val Centered: Bool
         val TextFont: Font = Minecraft.getInstance().font;
         val Size: Int = RenderUtil.ScalePixels(ICON_SIZE);
         val Gap: Int = RenderUtil.ScalePixels(ICON_GAP);
-        val TextWidth: Float = (TextFont.width(Name) - 1) * RenderUtil.TextScale();
+        val FullWidth: Float = (TextFont.width(Name) - 1) * RenderUtil.TextScale();
+        val Room: Int = RenderUtil.ToRealPixels(Bounds.Width.toDouble()) - Size - Gap - RenderUtil.ScalePixels(PADDING) * 2;
+        val TextWidth: Float = minOf(FullWidth, Room.toFloat());
         val Inset: Int = if (Centered) (RenderUtil.ToRealPixels(Bounds.Width.toDouble()) - Size - Gap - TextWidth.roundToInt()) / 2 else RenderUtil.ScalePixels(PADDING);
         val IconLeft: Int = RenderUtil.ToRealPixels(Bounds.Left.toDouble()) + Inset;
         val TextLeft: Int = IconLeft + Size + Gap;
         val CenterY: Int = RenderUtil.ToRealPixels(Bounds.Top + Bounds.Height / 2.0);
         RenderUtil.BeginHighResolution(Graphics);
         Textures.Draw(Graphics, Icon, IconLeft, CenterY - Size / 2, 0.0f, 0.0f, Size, Size, Size, Size, Color);
-        RenderUtil.CenteredText(Graphics, TextFont, Name, TextLeft + TextWidth / 2.0f, CenterY.toFloat(), Color);
+        RenderUtil.CenteredText(Graphics, TextFont, Name, TextLeft + TextWidth / 2.0f, CenterY.toFloat(), Color, RenderUtil.TextScale() * TextWidth / FullWidth);
         RenderUtil.EndHighResolution(Graphics);
     }
 }

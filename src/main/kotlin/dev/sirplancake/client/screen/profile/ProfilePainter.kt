@@ -11,7 +11,6 @@ import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import kotlin.math.roundToInt;
 
@@ -29,9 +28,6 @@ class ProfilePainter(Graphics: GuiGraphicsExtractor, Left: Int, Top: Int, Width:
         private const val COMPACT_SPACE: Int = 38;
         private const val COMPACT_NAME: Int = 7;
         private const val COMPACT_BAR: Int = 9;
-        private const val SLOT_ICON: Int = 34;
-        private const val SLOT_EDGE: Int = 5;
-        private const val SLOT_TINT: Float = 0.55f;
         private const val FIGURE_OPACITY: Float = 0.5f;
         private const val ICON_NANOS: Long = 4_000_000L;
     }
@@ -124,17 +120,6 @@ class ProfilePainter(Graphics: GuiGraphicsExtractor, Left: Int, Top: Int, Width:
         LevelText(Level, Right, NameY, Progress);
         Bar(Inner, Y + Height / 2 + COMPACT_BAR, Right - Inner, Progress);
         if (Hovered(X, Y, RowWidth, Height)) Hint = listOf(Detail(Experience, Progress));
-    }
-
-    fun Slot(Stack: ItemStack, Count: Int, Color: Int, X: Int, Y: Int, Size: Int, Open: (() -> WorthModal)?, Rows: () -> List<String>) {
-        val Over: Boolean = Hovered(X, Y, Size, Size);
-        val Inset: Int = (Size - SLOT_ICON) / 2;
-        Card(X, Y, Size, Size, ARGB.srgbLerp(if (Over) 1.0f else SLOT_TINT, ThemeUtil.BORDER, Color), if (Over) ThemeUtil.HOVER_SURFACE else ThemeUtil.CARD);
-        if (Stack.isEmpty) Fill(X + Size / 4, Y + Size / 4, Size / 2, Size / 2, RADIUS, ThemeUtil.BORDER) else Item(Stack, X + Inset, Y + Inset, SLOT_ICON);
-        if (Count > 1) TextRight(NumberUtil.Compact(Count), X + Size - SLOT_EDGE, Y + Size - SLOT_EDGE * 2, ThemeUtil.FOREGROUND, SMALL);
-        if (!Over) return;
-        Hint = Rows();
-        Picked = Open;
     }
 
     fun Detail(Experience: Double, Progress: LevelProgress): String {

@@ -1,8 +1,7 @@
-package dev.sirplancake.client.module.dungeons.misc;
+package dev.sirplancake.client.util.hypixel;
 
 import dev.sirplancake.client.util.AnimationUtil;
 import dev.sirplancake.client.util.ChatUtil;
-import dev.sirplancake.client.util.hypixel.Terminals;
 import dev.sirplancake.client.version.SignEditor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,7 +14,9 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 
-class FinderEditor(private val OnFail: () -> Unit, private val OnDone: () -> Unit) {
+class MenuEditor(private val OnFail: () -> Unit, private val OnDone: () -> Unit, private val ValueOf: (MenuEdit) -> String? = {
+    _: MenuEdit -> null;
+}) {
     companion object {
         const val BACK: String = "Go Back";
         private const val TIMEOUT_SECONDS: Float = 6.0f;
@@ -23,7 +24,7 @@ class FinderEditor(private val OnFail: () -> Unit, private val OnDone: () -> Uni
         private const val RENAME_SECONDS: Float = 0.15f;
     }
 
-    private val Edits: ArrayDeque<FinderEdit> = ArrayDeque();
+    private val Edits: ArrayDeque<MenuEdit> = ArrayDeque();
     private var Page: String = "";
     private var Step: Int = 0;
     private var StartedAt: Long = 0L;
@@ -41,11 +42,11 @@ class FinderEditor(private val OnFail: () -> Unit, private val OnDone: () -> Uni
 
     fun Waits(Name: String): Boolean {
         return Edits.any {
-            Edit: FinderEdit -> Edit.Name == Name;
+            Edit: MenuEdit -> Edit.Name == Name;
         };
     }
 
-    fun Add(Title: String, Edit: FinderEdit) {
+    fun Add(Title: String, Edit: MenuEdit) {
         if (Edits.lastOrNull()?.Leaves == true) return;
         if (Edits.isEmpty()) Begin();
         Page = Title;
@@ -57,14 +58,14 @@ class FinderEditor(private val OnFail: () -> Unit, private val OnDone: () -> Uni
     }
 
     fun Answers(Request: ClientboundOpenSignEditorPacket, Sign: SignBlockEntity): Boolean {
-        val Asked: FinderStep.Sign = Current() as? FinderStep.Sign ?: return false;
+        val Asked: MenuStep.Sign = Current() as? MenuStep.Sign ?: return false;
         SignEditor.Answer(Request, listOf(Asked.Text) + SignEditor.Lines(Request, Sign).drop(1));
         Step++;
         return true;
     }
 
-    fun Tick(Shown: Screen?, Title: String, Menu: FinderMenu?) {
-        val Edit: FinderEdit = Edits.firstOrNull() ?: return;
+    fun Tick(Shown: Screen?, Title: String, Find: ((String) -> MenuItem?)?) {
+        val Edit: MenuEdit = Edits.firstOrNull() ?: return;
         val Self: LocalPlayer? = Minecraft.getInstance().player;
         if (Self == null || Shown !is AbstractContainerScreen<*>) {
             Edits.clear();
@@ -76,14 +77,14 @@ class FinderEditor(private val OnFail: () -> Unit, private val OnDone: () -> Uni
             return;
         }
         val Container: AbstractContainerMenu = Shown.menu;
-        if (Menu == null || Self.containerMenu !== Container) return;
-        val Next: FinderStep? = Current();
-        if (Next is FinderStep.Anvil) Rename(Self, Container, Next.Text);
-        if (Next is FinderStep.Press) Press(Self, Container, Title, Menu, Next.Name);
-        if (Next == null) Return(Self, Container, Title, Menu, Edit);
+        if (Find == null || Self.containerMenu !== Container) return;
+        val Next: MenuStep? = Current();
+        if (Next is MenuStep.Anvil) Rename(Self, Container, Next.Text);
+        if (Next is MenuStep.Press) Press(Self, Container, Title, Find, Next.Name);
+        if (Next == null) Return(Self, Container, Title, Find, Edit);
     }
 
-    private fun Current(): FinderStep? {
+    private fun Current(): MenuStep? {
         return Edits.firstOrNull()?.Steps?.getOrNull(Step);
     }
 
@@ -106,8 +107,8 @@ class FinderEditor(private val OnFail: () -> Unit, private val OnDone: () -> Uni
         OnFail();
     }
 
-    private fun Press(Self: LocalPlayer, Container: AbstractContainerMenu, Title: String, Menu: FinderMenu, Name: String) {
-        val Found: FinderItem? = Menu.Find(Name);
+    private fun Press(Self: LocalPlayer, Container: AbstractContainerMenu, Title: String, Find: (String) -> MenuItem?, Name: String) {
+        val Found: MenuItem? = Find(Name);
         if (Found == null) {
             if (Title != Page && !IsClicked(Container)) Fail(Self, "I couldn't find " + Name + " here.");
             return;
@@ -131,15 +132,14 @@ class FinderEditor(private val OnFail: () -> Unit, private val OnDone: () -> Uni
         Step++;
     }
 
-    private fun Return(Self: LocalPlayer, Container: AbstractContainerMenu, Title: String, Menu: FinderMenu, Edit: FinderEdit) {
+    private fun Return(Self: LocalPlayer, Container: AbstractContainerMenu, Title: String, Find: (String) -> MenuItem?, Edit: MenuEdit) {
         if (IsClicked(Container)) return;
         if (Title != Page) {
-            val Back: FinderItem = Menu.Find(BACK) ?: return;
+            val Back: MenuItem = Find(BACK) ?: return;
             Click(Self, Container, Back.Slot);
             return;
         }
-        val Value: String? = Menu.Find(Edit.Name)?.Values()?.getOrNull(Edit.Part);
-        if (Edit.Wanted != null && !Edit.Wanted.equals(Value, true)) {
+        if (Edit.Wanted != null && !Edit.Wanted.equals(ValueOf(Edit), true)) {
             Fail(Self, "Hypixel didn't accept your change to " + Edit.Name + ".");
             return;
         }

@@ -1,9 +1,9 @@
 package dev.sirplancake.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.sirplancake.client.module.dungeons.misc.FinderEdit;
+import dev.sirplancake.client.util.hypixel.MenuEdit;
 import dev.sirplancake.client.module.dungeons.misc.FinderItem;
-import dev.sirplancake.client.module.dungeons.misc.FinderStep;
+import dev.sirplancake.client.util.hypixel.MenuStep;
 import dev.sirplancake.client.screen.widget.BaseWidget;
 import dev.sirplancake.client.screen.widget.InputWidget;
 import dev.sirplancake.client.screen.widget.SelectWidget;
@@ -11,7 +11,7 @@ import dev.sirplancake.client.screen.widget.StepperWidget;
 import dev.sirplancake.client.util.AnimationUtil;
 import net.minecraft.client.input.KeyEvent;
 
-class FinderField private constructor(private val Item: FinderItem, private val Kind: Kinds, private val Choices: Map<String, String>, private val OnEdit: (FinderEdit) -> Unit) {
+class FinderField private constructor(private val Item: FinderItem, private val Kind: Kinds, private val Choices: Map<String, String>, private val OnEdit: (MenuEdit) -> Unit) {
     private enum class Kinds {
         CHOICE,
         LEVEL,
@@ -39,7 +39,7 @@ class FinderField private constructor(private val Item: FinderItem, private val 
             Sort: String -> Sort;
         };
 
-        fun Of(Page: String, Item: FinderItem, OnEdit: (FinderEdit) -> Unit): FinderField? {
+        fun Of(Page: String, Item: FinderItem, OnEdit: (MenuEdit) -> Unit): FinderField? {
             if (Page != SEARCH_PAGE && Page != GROUP_PAGE) return null;
             val Values: List<String> = Item.Values();
             val Choices: Map<String, String> = ChoicesOf(Page, Item.Name);
@@ -185,15 +185,15 @@ class FinderField private constructor(private val Item: FinderItem, private val 
         if (Next == Saved[Index]) return;
         Saved[Index] = Next;
         val Checked: Boolean = Kind != Kinds.NOTE && Kind != Kinds.SEARCH;
-        OnEdit(FinderEdit(Item.Name, listOf(FinderStep.Press(Item.Name)) + Steps(Index, Next), Index, if (Checked) Next else null));
+        OnEdit(MenuEdit(Item.Name, listOf(MenuStep.Press(Item.Name)) + Steps(Index, Next), Index, if (Checked) Next else null));
     }
 
-    private fun Steps(Index: Int, Text: String): List<FinderStep> {
+    private fun Steps(Index: Int, Text: String): List<MenuStep> {
         return when (Kind) {
-            Kinds.CHOICE -> listOf(FinderStep.Press(Text));
-            Kinds.RANGE -> listOf(FinderStep.Press(ENDS[Index]), FinderStep.Sign(Text));
-            Kinds.NOTE -> listOf(FinderStep.Anvil(Text));
-            else -> listOf(FinderStep.Sign(Text));
+            Kinds.CHOICE -> listOf(MenuStep.Press(Text));
+            Kinds.RANGE -> listOf(MenuStep.Press(ENDS[Index]), MenuStep.Sign(Text));
+            Kinds.NOTE -> listOf(MenuStep.Anvil(Text));
+            else -> listOf(MenuStep.Sign(Text));
         };
     }
 }

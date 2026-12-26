@@ -5,6 +5,10 @@ import dev.sirplancake.client.module.Module;
 import dev.sirplancake.client.screen.PartyFinderView;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.util.AnimationUtil;
+import dev.sirplancake.client.util.hypixel.MenuEdit;
+import dev.sirplancake.client.util.hypixel.MenuEditor;
+import dev.sirplancake.client.util.hypixel.MenuStep;
+import dev.sirplancake.client.util.hypixel.StillMenu;
 import dev.sirplancake.client.util.hypixel.Terminals;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -15,7 +19,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -23,7 +26,6 @@ import java.lang.ref.WeakReference;
 
 object PartyFinderModule : Module {
     const val TITLE: String = "Party Finder";
-    private const val SETTLE_SECONDS: Float = 0.06f;
     private const val AWAY_SECONDS: Float = 1.0f;
     private const val CLICK_SECONDS: Float = 0.25f;
     private val PAGES: Set<String> = setOf("Search Settings", "Select Floor", "Select Type", "Sort", "Class Level Range", "Dungeon Level Range", "Group Builder");
@@ -36,16 +38,15 @@ object PartyFinderModule : Module {
     override val Added: String = "1.1.1";
     override var Enabled: Boolean = false;
 
-    private var Open: WeakReference<Screen?> = WeakReference(null);
     private var FinderLevel: WeakReference<ClientLevel?> = WeakReference(null);
-    private var Stacks: List<ItemStack> = listOf();
-    private var ChangedAt: Long = 0L;
     private var DrawnAt: Long = 0L;
     private var ClickedAt: Long = 0L;
-    private var Settled: Boolean = false;
+    private val Still: StillMenu = StillMenu();
     private var IsKuudra: Boolean = false;
     private var Latest: FinderMenu? = null;
-    private val Editor: FinderEditor = FinderEditor(::OnFail, ::Reload);
+    private val Editor: MenuEditor = MenuEditor(::OnFail, ::Reload) {
+        Edit: MenuEdit -> Latest?.Find(Edit.Name)?.Values()?.getOrNull(Edit.Part);
+    };
     private var View: PartyFinderView = MakeView();
 
     override fun Register() {
@@ -81,7 +82,7 @@ object PartyFinderModule : Module {
     fun Draw(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
         if (AnimationUtil.SecondsSince(DrawnAt) > AWAY_SECONDS) {
             View = MakeView();
-            Settled = false;
+            Still.Forget();
         }
         DrawnAt = System.nanoTime();
         View.Draw(Graphics, MouseX, MouseY);
@@ -102,10 +103,10 @@ object PartyFinderModule : Module {
         val Slot: Int = View.Press(MouseX, MouseY) ?: return;
         if (Editor.IsBusy()) {
             val Name: String = View.NameOf(Slot) ?: return;
-            Editor.Add(View.Title(), FinderEdit(Name, listOf(FinderStep.Press(Name)), Leaves = true));
+            Editor.Add(View.Title(), MenuEdit(Name, listOf(MenuStep.Press(Name)), Leaves = true));
             return;
         }
-        if (Shown !is AbstractContainerScreen<*> || !Settled || AnimationUtil.SecondsSince(ClickedAt) < CLICK_SECONDS) return;
+        if (Shown !is AbstractContainerScreen<*> || !Still.Settled || AnimationUtil.SecondsSince(ClickedAt) < CLICK_SECONDS) return;
         val Game: Minecraft = Minecraft.getInstance();
         val Self: LocalPlayer = Game.player ?: return;
         ClickedAt = System.nanoTime();
@@ -150,8 +151,10 @@ object PartyFinderModule : Module {
     }
 
     private fun Edit(Shown: Screen?) {
-        val IsRead: Boolean = Shown != null && Handles(Shown) && Settled;
-        Editor.Tick(Shown, Shown?.let(Terminals::TitleOf) ?: "", if (IsRead) Latest else null);
+        val IsRead: Boolean = Shown != null && Handles(Shown) && Still.Settled;
+        Editor.Tick(Shown, Shown?.let(Terminals::TitleOf) ?: "", if (IsRead) Latest?.let {
+            Read: FinderMenu -> Read::Find;
+        } else null);
     }
 
     private fun Reload() {
@@ -164,21 +167,8 @@ object PartyFinderModule : Module {
     }
 
     private fun Follow(Shown: AbstractContainerScreen<*>, Title: String) {
-        val Menu: AbstractContainerMenu = Shown.menu;
-        val Now: List<ItemStack> = (0 until Terminals.ContainerSize(Menu)).map {
-            Slot: Int -> Menu.getSlot(Slot).item;
-        };
-        if (Shown !== Open.get() || Now.size != Stacks.size || Now.indices.any {
-            Slot: Int -> Now[Slot] !== Stacks[Slot];
-        }) {
-            if (Shown !== Open.get()) View.Refocus();
-            Open = WeakReference(Shown);
-            Stacks = Now;
-            ChangedAt = System.nanoTime();
-            Settled = false;
-        }
-        if (Settled || !Menu.carried.isEmpty || Now.all(ItemStack::isEmpty) || AnimationUtil.SecondsSince(ChangedAt) < SETTLE_SECONDS) return;
-        Settled = true;
+        if (Still.IsNew(Shown)) View.Refocus();
+        val Now: List<ItemStack> = Still.Read(Shown, Terminals.ContainerSize(Shown.menu)) ?: return;
         val Read: FinderMenu = FinderMenu(Title, Now);
         if (Title == TITLE) IsKuudra = Read.IsKuudra;
         Latest = Read;

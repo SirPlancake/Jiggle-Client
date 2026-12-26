@@ -2,9 +2,11 @@ package dev.sirplancake.client.screen;
 
 import dev.sirplancake.client.screen.profile.WorthModal;
 import dev.sirplancake.client.screen.widget.BaseWidget;
+import dev.sirplancake.client.util.NumberUtil;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import kotlin.math.roundToInt;
 
@@ -18,6 +20,9 @@ open class CardPainter(protected val Graphics: GuiGraphicsExtractor, private val
         private const val MARKER_WIDTH: Int = 4;
         private const val MARKER_HEIGHT: Int = 16;
         private const val ICON_SIZE: Int = 28;
+        private const val SLOT_ICON: Int = 34;
+        private const val SLOT_EDGE: Int = 5;
+        private const val SLOT_TINT: Float = 0.55f;
         private const val ELLIPSIS: String = "...";
     }
 
@@ -75,19 +80,19 @@ open class CardPainter(protected val Graphics: GuiGraphicsExtractor, private val
         RenderUtil.RoundedFill(Graphics, RealX(X), RealY(Y), RealX(X + FillWidth), RealY(Y + Height), RenderUtil.ScalePixels(Radius), RenderUtil.WithAlpha(Color, Opacity));
     }
 
-    fun Heading(Shown: String, Y: Int): Int {
-        val CenterY: Int = Y + HEADING_HEIGHT / 2;
-        Fill(0, CenterY - MARKER_HEIGHT / 2, MARKER_WIDTH, MARKER_HEIGHT, MARKER_WIDTH / 2, ThemeUtil.RING);
-        Text(Shown, MARKER_WIDTH + GAP, CenterY);
+    fun Heading(Shown: String, Y: Int, Lift: Int = 0, X: Int = 0): Int {
+        val CenterY: Int = Y + HEADING_HEIGHT / 2 - Lift;
+        Fill(X, CenterY - MARKER_HEIGHT / 2, MARKER_WIDTH, MARKER_HEIGHT, MARKER_WIDTH / 2, ThemeUtil.RING);
+        Text(Shown, X + MARKER_WIDTH + GAP, CenterY);
         return Y + HEADING_HEIGHT;
     }
 
-    fun <T> Grid(Values: List<T>, Columns: Int, Height: Int, Y: Int, DrawCell: (T, Int, Int, Int) -> kotlin.Unit): Int {
+    fun <T> Grid(Values: List<T>, Columns: Int, Height: Int, Y: Int, Across: Int = Width, DrawCell: (T, Int, Int, Int) -> kotlin.Unit): Int {
         Values.forEachIndexed {
             Index: Int, Value: T ->
             val Column: Int = Index % Columns;
-            val CellLeft: Int = (Width + GAP) * Column / Columns;
-            DrawCell(Value, CellLeft, Y + (Height + GAP) * (Index / Columns), (Width + GAP) * (Column + 1) / Columns - GAP - CellLeft);
+            val CellLeft: Int = (Across + GAP) * Column / Columns;
+            DrawCell(Value, CellLeft, Y + (Height + GAP) * (Index / Columns), (Across + GAP) * (Column + 1) / Columns - GAP - CellLeft);
         };
         return Y + (Height + GAP) * ((Values.size + Columns - 1) / Columns);
     }
@@ -96,9 +101,27 @@ open class CardPainter(protected val Graphics: GuiGraphicsExtractor, private val
         RenderUtil.Item(Graphics, Stack, RealX(X), RealY(Y), RenderUtil.ScalePixels(Size), Opacity);
     }
 
-    fun Place(Widget: BaseWidget, X: Int, Y: Int, WidgetWidth: Int, Height: Int) {
+    fun Slot(Stack: ItemStack, Count: Int, Color: Int, X: Int, Y: Int, Size: Int, Open: (() -> WorthModal)?, SlotHeight: Int = Size, IconSize: Int = SLOT_ICON, Foot: Int = 0, Rows: () -> List<String>) {
+        val Over: Boolean = Hovered(X, Y, Size, SlotHeight);
+        Card(X, Y, Size, SlotHeight, ARGB.srgbLerp(if (Over) 1.0f else SLOT_TINT, ThemeUtil.BORDER, Color), if (Over) ThemeUtil.HOVER_SURFACE else ThemeUtil.CARD);
+        if (Stack.isEmpty) Fill(X + Size / 4, Y + Size / 4, Size / 2, Size / 2, RADIUS, ThemeUtil.BORDER) else Item(Stack, X + (Size - IconSize) / 2, Y + (SlotHeight - Foot - IconSize) / 2, IconSize);
+        if (Count > 1) TextRight(NumberUtil.Compact(Count), X + Size - SLOT_EDGE, Y + SlotHeight - SLOT_EDGE * 2, ThemeUtil.FOREGROUND, SMALL);
+        if (!Over) return;
+        Hint = Rows();
+        Picked = Open;
+    }
+
+    fun Icon(Name: String, X: Int, Y: Int, Size: Int, IconSize: Int, Color: Int = ThemeUtil.FOREGROUND) {
+        RenderUtil.Icon(Graphics, Name, RealX(X), RealY(Y), RealX(X + Size) - RealX(X), RealY(Y + Size) - RealY(Y), IconSize, RenderUtil.WithAlpha(Color, Opacity));
+    }
+
+    fun Bind(Widget: BaseWidget, X: Int, Y: Int, WidgetWidth: Int, Height: Int) {
         Widget.SetBounds(RealX(X), RealY(Y), RealX(X + WidgetWidth) - RealX(X), RealY(Y + Height) - RealY(Y));
         Widget.Opacity = Opacity;
+    }
+
+    fun Place(Widget: BaseWidget, X: Int, Y: Int, WidgetWidth: Int, Height: Int) {
+        Bind(Widget, X, Y, WidgetWidth, Height);
         Widget.Render(Graphics, MouseX, MouseY);
     }
 
