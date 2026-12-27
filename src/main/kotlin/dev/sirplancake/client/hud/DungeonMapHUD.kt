@@ -2,6 +2,7 @@ package dev.sirplancake.client.hud;
 
 import dev.sirplancake.client.JiggleClient;
 import dev.sirplancake.client.module.dungeons.misc.DungeonMapModule;
+import dev.sirplancake.client.screen.GUIEditScreen;
 import dev.sirplancake.client.util.AnimationUtil;
 import dev.sirplancake.client.util.RenderUtil;
 import dev.sirplancake.client.util.ThemeUtil;
@@ -79,8 +80,19 @@ object DungeonMapHUD : HUDElement {
         return DungeonMapModule.Enabled && Dungeon.IsClearing();
     }
 
+    fun Live(): Boolean {
+        return Visible() && Minecraft.getInstance().gui.screen() !is GUIEditScreen;
+    }
+
     override fun Bounds(): IntArray {
-        val Picture: MapPicture = if (Visible()) DungeonMap.Picture else MapSample.PICTURE;
+        return Bounds(if (Live()) DungeonMap.Picture else MapSample.PICTURE);
+    }
+
+    fun FullBounds(): IntArray {
+        return Bounds(MapSample.PICTURE);
+    }
+
+    private fun Bounds(Picture: MapPicture): IntArray {
         return intArrayOf(Span(Picture.Columns) + Pad() * 2, Span(Picture.Rows) + Pad() * 2 + CardHeight(Picture));
     }
 
@@ -325,7 +337,7 @@ object DungeonMapHUD : HUDElement {
 
     private fun CardHeight(Picture: MapPicture): Int {
         if (!DungeonMapModule.ScoreCard.Value) return 0;
-        return ScoreCard.Height(Span(Picture.Columns), Visible()) + Scaled(1) + Pad() * 2;
+        return ScoreCard.Height(Span(Picture.Columns), Live()) + Scaled(1) + Pad() * 2;
     }
 
     private fun CellLeft(Cell: Int): Int {

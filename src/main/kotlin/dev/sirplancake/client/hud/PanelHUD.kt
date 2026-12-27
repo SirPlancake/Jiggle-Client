@@ -11,6 +11,8 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
     companion object {
         const val BESIDE_MAP: Int = 317;
         const val UNDER_SPLITS: Int = 206;
+        const val MAP_WIDTH: Int = 299;
+        const val MAP_HEIGHT: Int = 346;
         const val MARGIN: Int = 16;
         private const val EDGE_X: Double = 0.0099;
         private const val EDGE_Y: Double = 0.0188;
@@ -38,9 +40,13 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
 
     protected abstract fun Sample(): List<PanelLine>;
 
+    fun Untouched(): Boolean {
+        return X == StartX && Y == EDGE_Y;
+    }
+
     fun Home(): Box {
         val Bounds: IntArray = Bounds();
-        val Scale: Float = if (X == StartX && Y == EDGE_Y) RenderUtil.TextScale() / 2.0f else 0.0f;
+        val Scale: Float = if (Untouched()) RenderUtil.TextScale() / 2.0f else 0.0f;
         val Left: Int = super.Left() + (Across * Scale).roundToInt();
         val Top: Int = super.Top() + (Down * Scale).roundToInt();
         return Box(Left, Top, Bounds[0], Bounds[1]);
