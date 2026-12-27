@@ -38,8 +38,8 @@ class SelectWidget(private val Options: List<String>, Selected: Set<String>, pri
 
     override fun Render(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
         val Scale: Float = RenderUtil.TextScale();
-        val Fill: Int = ARGB.srgbLerp(Hover.Toward(IsOver(MouseX, MouseY) && !Open), ThemeUtil.CARD, ThemeUtil.BORDER);
-        RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Open), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(Fill));
+        val Shade: Int = ARGB.srgbLerp(Hover.Toward(IsOver(MouseX, MouseY) && !Open), Fill, ThemeUtil.BORDER);
+        RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Open), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(Shade));
         RenderUtil.Text(Graphics, Summary(), X + RenderUtil.ScalePixels(PADDING), Y + (Height - RenderUtil.TextHeight(Scale)) / 2, Fade(ThemeUtil.FOREGROUND), Scale);
         RenderUtil.Icon(Graphics, "chevron-down", X + Width - Height, Y, Height, Height, ICON_SIZE, Fade(ThemeUtil.MUTED_FOREGROUND));
     }

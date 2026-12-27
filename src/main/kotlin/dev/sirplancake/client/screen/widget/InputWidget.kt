@@ -66,7 +66,7 @@ class InputWidget(private var Value: String, private val MaxLength: Int, private
         FollowCaret();
         val TextX: Int = TextLeft();
         val TextY: Int = Y + (Height - RenderUtil.TextHeight(Scale)) / 2;
-        if (Framed) RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(ThemeUtil.CARD));
+        if (Framed) RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(Fill));
         if (!Focused) Anchor = Caret;
         val Inset: Int = RenderUtil.ScalePixels(PADDING) / 2;
         Graphics.enableScissor(X + Inset, Y, X + Width - Inset, Y + Height);

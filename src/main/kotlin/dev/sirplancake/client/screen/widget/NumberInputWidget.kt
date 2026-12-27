@@ -32,6 +32,7 @@ class NumberInputWidget(private val Minimum: Int, private val Maximum: Int, priv
     override fun Render(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
         Field.SetBounds(X, Y, Width, Height);
         Field.Opacity = Opacity;
+        Field.Fill = Fill;
         Field.Render(Graphics, MouseX, MouseY);
     }
 

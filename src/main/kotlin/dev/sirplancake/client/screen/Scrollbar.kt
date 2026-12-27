@@ -8,16 +8,18 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.ARGB;
 import kotlin.math.roundToInt;
 
-class Scrollbar(private val Inset: Int = INSET, private val Edge: Int = EDGE) {
+class Scrollbar(private val Edge: Int = EDGE) {
     companion object {
         const val WIDTH: Int = 4;
         private const val INSET: Int = 8;
         private const val EDGE: Int = 10;
+        private const val BORDER: Int = 1;
         private const val REACH: Int = 6;
         private const val SMOOTH_RATE: Float = 18.0f;
     }
 
     private var Area: Box = Box(0, 0, 0, 0);
+    private var Start: Int? = null;
     private var Furthest: Int = 0;
     private var Target: Int = 0;
     private var Shown: Float = 0.0f;
@@ -25,8 +27,9 @@ class Scrollbar(private val Inset: Int = INSET, private val Edge: Int = EDGE) {
     private var LastFrame: Long = System.nanoTime();
     private val Hover: Transition = Transition();
 
-    fun Update(Visible: Box, ContentHeight: Int) {
+    fun Update(Visible: Box, ContentHeight: Int, ContentRight: Int? = null) {
         Area = Visible;
+        Start = ContentRight;
         Furthest = maxOf(0, ContentHeight - Visible.Height);
         Target = Target.coerceIn(0, Furthest);
         Shown = AnimationUtil.Approach(Shown, Target.toFloat(), SMOOTH_RATE, AnimationUtil.SecondsSince(LastFrame));
@@ -82,7 +85,13 @@ class Scrollbar(private val Inset: Int = INSET, private val Edge: Int = EDGE) {
     }
 
     private fun Center(): Int {
-        return RenderUtil.ToRealPixels(Area.Right.toDouble()) - RenderUtil.ScalePixels(Inset) - RenderUtil.ScalePixels(WIDTH) / 2;
+        val Right: Int = RenderUtil.ToRealPixels(Area.Right.toDouble());
+        val Width: Int = RenderUtil.ScalePixels(WIDTH);
+        val Between: Int? = Start?.let {
+            From: Int -> Right - BORDER - Width - RenderUtil.ToRealPixels(From.toDouble());
+        };
+        val Margin: Int = if (Between == null) RenderUtil.ScalePixels(INSET) else BORDER + Between / 2;
+        return Right - Margin - Width + Width / 2;
     }
 
     private fun TrackTop(): Int {

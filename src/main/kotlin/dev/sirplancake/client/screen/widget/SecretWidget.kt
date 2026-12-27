@@ -26,10 +26,11 @@ class SecretWidget(Value: String, MaxLength: Int, Placeholder: String, Allowed: 
     override fun Render(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
         Field.SetBounds(X, Y, Width - Height - RenderUtil.ScalePixels(GAP), Height);
         Field.Opacity = Opacity;
+        Field.Fill = Fill;
         Field.Render(Graphics, MouseX, MouseY);
         val Left: Int = EyeLeft();
         val Progress: Float = Hover.Toward(OverEye(MouseX, MouseY));
-        RenderUtil.RoundedBox(Graphics, Left, Y, Left + Height, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Progress, ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(ARGB.srgbLerp(Progress, ThemeUtil.CARD, ThemeUtil.BORDER)));
+        RenderUtil.RoundedBox(Graphics, Left, Y, Left + Height, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Progress, ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(ARGB.srgbLerp(Progress, Fill, ThemeUtil.BORDER)));
         RenderUtil.Icon(Graphics, if (Field.Hidden) "eye" else "eye-off", Left, Y, Height, Height, ICON_SIZE, Fade(ARGB.srgbLerp(Progress, ThemeUtil.MUTED_FOREGROUND, ThemeUtil.FOREGROUND)));
     }
 

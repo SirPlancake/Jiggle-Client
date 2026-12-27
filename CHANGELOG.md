@@ -2,6 +2,9 @@
 
 ## Next
 
+- The menu shows features as big cards, each with its own picture and an Enabled or Disabled button, also in the search results. The sidebar shows how many features each category has
+- A feature's settings open inside the menu, next to the sidebar, with every option on its own tile
+
 ## 1.1.3
 
 - Highlighted mobs and teammates also glow through walls in places you haven't looked at yet

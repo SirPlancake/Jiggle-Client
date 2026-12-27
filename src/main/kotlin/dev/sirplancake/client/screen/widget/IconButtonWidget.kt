@@ -22,7 +22,7 @@ class IconButtonWidget(private val Symbol: Icon, private val Outlined: Boolean =
         val Progress: Float = Hover.Toward(IsOver(MouseX, MouseY));
         val Radius: Int = RenderUtil.ScalePixels(RADIUS);
         if (Outlined) {
-            RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, Radius, Fade(ARGB.srgbLerp(Progress, ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(ARGB.srgbLerp(Progress, ThemeUtil.CARD, ThemeUtil.BORDER)));
+            RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, Radius, Fade(ARGB.srgbLerp(Progress, ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(ARGB.srgbLerp(Progress, Fill, ThemeUtil.BORDER)));
         } else {
             RenderUtil.RoundedFill(Graphics, X, Y, X + Width, Y + Height, Radius, RenderUtil.WithAlpha(ThemeUtil.BORDER, Opacity * Progress));
         }

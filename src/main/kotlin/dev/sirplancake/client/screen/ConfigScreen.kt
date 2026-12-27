@@ -40,8 +40,9 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         private const val TITLE_CENTER: Float = 0.32f;
         private const val VERSION_CENTER: Float = 0.88f;
         private const val VERSION_SHRINK: Float = 0.8f;
-        private const val MODULE_COLUMNS: Int = 2;
-        private const val PAGE_SHARE: Float = 0.95f;
+        private const val MODULE_COLUMNS: Int = 3;
+        private const val SETTING_COLUMNS: Int = 2;
+        private const val PAGE_GROWTH: Float = 1.2f;
         private val TABS: Map<Int, List<String>> = mapOf(Module.DUNGEONS to listOf("Solvers", "Messages", "Rendering", "Automation", "Other"), Module.MINING to listOf("Rendering"), Module.MISCELLANEOUS to listOf("Rendering", "Automation", "Other"));
         private const val HOVER_RATE: Float = 16.0f;
         private const val SEARCH_TEXT: String = "Search";
@@ -52,22 +53,26 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         private const val OPEN_SCALE: Float = 0.9f;
         private const val CLOSE_SCALE: Float = 0.96f;
         private val SEARCH_ICON: Identifier = Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "textures/icon/search.png");
+        private val BACK_ICON: Identifier = Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "textures/icon/arrow-left.png");
         private val CLOSE_ICON: Identifier = Identifier.fromNamespaceAndPath(JiggleClient.MOD_ID, "textures/icon/x.png");
         private var Selected: Int = 0;
     }
 
-    private val Items: List<SidebarItem> = listOf(SidebarItem("Dungeons", "castle"), SidebarItem("Mining", "pickaxe"), SidebarItem("Miscellaneous", "grid"));
+    private val Items: List<SidebarItem> = listOf(Category("Dungeons", "castle", Module.DUNGEONS), Category("Mining", "pickaxe", Module.MINING), Category("Miscellaneous", "grid", Module.MISCELLANEOUS));
     private val EditButton: SidebarItem = SidebarItem("Edit GUI", "move", true);
 
     private var Panels: Map<Int, TabPanel> = mapOf();
     private val SearchHighlight: Transition = Transition();
-    private val Results: SearchResults = SearchResults();
-    private var Page: SettingsPage? = null;
+    private var Results: WidgetList = Grid(listOf());
+    private var Page: WidgetList? = null;
+    private var PageTitle: String = "";
+    private val BackHover: Transition = Transition();
     private var Canvas: Box = Box(0, 0, 0, 0);
     private var Sidebar: Box = Box(0, 0, 0, 0);
     private var Content: Box = Box(0, 0, 0, 0);
     private var Search: Box = Box(0, 0, 0, 0);
     private var Close: Box = Box(0, 0, 0, 0);
+    private var Back: Box = Box(0, 0, 0, 0);
     private var Main: Box = Box(0, 0, 0, 0);
     private var Query: String = "";
     private var SearchDragging: Boolean = false;
@@ -78,7 +83,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         Query = Text;
         ShowRows();
     });
-    private var OpenedAt: Long = System.nanoTime();
+    private val OpenedAt: Long = System.nanoTime();
     private var ClosedAt: Long? = null;
     private var CloseFrom: Float = 1.0f;
     private var Opacity: Float = 0.0f;
@@ -96,6 +101,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         Content = Box(Sidebar.Right + Gap, Sidebar.Top, Canvas.Right - Sidebar.Right - Gap * 2, Sidebar.Height);
         Close = Box(Content.Right - Gap - SearchHeight, Content.Top + Gap, SearchHeight, SearchHeight);
         Search = Box(Content.Left + Gap, Close.Top, Close.Left - Content.Left - Gap * 2, SearchHeight);
+        Back = Box(Search.Left, Search.Top, SearchHeight, SearchHeight);
         Main = Box(Search.Left, Search.Bottom + Gap, Content.Width - Gap * 2, Content.Bottom - Search.Bottom - Gap * 2);
         Items.forEachIndexed {
             Index: Int, Item: SidebarItem -> Item.Bounds = Box(Sidebar.Left + Gap, Main.Top + (SearchHeight + Gap / 2) * Index, Sidebar.Width - Gap * 2, SearchHeight);
@@ -117,9 +123,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         Animate();
         if (minecraft.level == null) PlasmaUtil.Draw(Graphics, width, height) else Graphics.fill(0, 0, width, height, RenderUtil.WithAlpha(ThemeUtil.OVERLAY, Opacity));
         BeginZoom(Graphics);
-        val Open: SettingsPage? = Page;
-        val PageWidth: Int = (Canvas.Width * PAGE_SHARE).toInt();
-        if (Open != null) Open.Draw(Graphics, Box(Canvas.Left + (Canvas.Width - PageWidth) / 2, Canvas.Top, PageWidth, Canvas.Height), MouseX, MouseY, Opacity) else DrawMenu(Graphics, MouseX, MouseY);
+        DrawMenu(Graphics, MouseX, MouseY);
         Graphics.pose().popMatrix();
     }
 
@@ -136,26 +140,45 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
         val OverEdit: Boolean = EditButton.Bounds.Contains(MouseX.toDouble(), MouseY.toDouble());
         EditButton.Draw(Graphics, OverEdit, false, Opacity);
         Content.DrawSection(Graphics, Opacity);
-        Search.DrawSection(Graphics, Opacity, ARGB.srgbLerp(SearchHighlight.Toward(SearchField.Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND));
         Close.DrawSection(Graphics, Opacity, ARGB.srgbLerp(CloseHover, ThemeUtil.BORDER, ThemeUtil.HOVER_BORDER), ARGB.srgbLerp(CloseHover, ThemeUtil.SURFACE, ThemeUtil.HOVER_SURFACE));
         Main.DrawSection(Graphics, Opacity);
-        Results.Draw(Graphics, Main, MouseX, MouseY, Opacity);
-        val Shelf: TabPanel? = Panel();
-        if (Shelf != null) Shelf.Draw(Graphics, Main, MouseX, MouseY, Opacity) else if (Results.IsEmpty()) DrawEmptyText(Graphics);
-        DrawIcon(Graphics, SEARCH_ICON, ICON_SIZE, Search.Left + ToGuiPixels(GAP) + ToGuiPixels(ICON_SIZE) / 2.0, Search, ThemeUtil.MUTED_FOREGROUND);
         DrawIcon(Graphics, CLOSE_ICON, CLOSE_SIZE, Close.Left + Close.Width / 2.0, Close, ThemeUtil.FOREGROUND);
-        DrawSearchText(Graphics, MouseX, MouseY);
         if (OverClose || OverEdit || Hovered != null) Graphics.requestCursor(CursorTypes.POINTING_HAND);
+        val Open: WidgetList? = Page;
+        if (Open != null) DrawPage(Graphics, Open, MouseX, MouseY) else DrawModules(Graphics, MouseX, MouseY);
+    }
+
+    private fun DrawModules(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
+        val Shelf: TabPanel? = Panel();
+        Search.DrawSection(Graphics, Opacity, ARGB.srgbLerp(SearchHighlight.Toward(SearchField.Focused), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND));
+        if (Shelf != null) Shelf.Draw(Graphics, Main, MouseX, MouseY, Opacity) else if (Results.IsEmpty()) DrawEmptyText(Graphics) else Results.Draw(Graphics, Main, MouseX, MouseY, Opacity);
+        DrawIcon(Graphics, SEARCH_ICON, ICON_SIZE, Search.Left + ToGuiPixels(GAP) + ToGuiPixels(ICON_SIZE) / 2.0, Search, ThemeUtil.MUTED_FOREGROUND);
+        DrawSearchText(Graphics, MouseX, MouseY);
         if (Search.Contains(MouseX.toDouble(), MouseY.toDouble())) Graphics.requestCursor(CursorTypes.IBEAM);
     }
 
+    private fun DrawPage(Graphics: GuiGraphicsExtractor, Open: WidgetList, MouseX: Int, MouseY: Int) {
+        val OverBack: Boolean = Back.Contains(MouseX.toDouble(), MouseY.toDouble());
+        val Hover: Float = BackHover.Toward(OverBack);
+        val Left: Int = Back.Right + ToGuiPixels(GAP);
+        val Bar: Box = Box(Left, Search.Top, Search.Right - Left, Search.Height);
+        val Scale: Float = RenderUtil.TextScale() * PAGE_GROWTH;
+        Back.DrawSection(Graphics, Opacity, ARGB.srgbLerp(Hover, ThemeUtil.BORDER, ThemeUtil.HOVER_BORDER), ARGB.srgbLerp(Hover, ThemeUtil.SURFACE, ThemeUtil.HOVER_SURFACE));
+        Bar.DrawSection(Graphics, Opacity);
+        DrawIcon(Graphics, BACK_ICON, CLOSE_SIZE, Back.Left + Back.Width / 2.0, Back, ThemeUtil.FOREGROUND);
+        RenderUtil.BeginHighResolution(Graphics);
+        RenderUtil.Text(Graphics, PageTitle, RenderUtil.ToRealPixels(Left.toDouble()) + RenderUtil.ScalePixels(GAP), RenderUtil.ToRealPixels(Bar.Top + Bar.Height / 2.0) - RenderUtil.TextHeight(Scale) / 2, RenderUtil.WithAlpha(ThemeUtil.FOREGROUND, Opacity), Scale);
+        RenderUtil.EndHighResolution(Graphics);
+        Open.Draw(Graphics, Main, MouseX, MouseY, Opacity);
+        if (OverBack) Graphics.requestCursor(CursorTypes.POINTING_HAND);
+    }
+
     override fun DrawForeground(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
-        val Open: SettingsPage? = Page;
+        val Open: WidgetList? = Page;
         val Shelf: TabPanel? = Panel();
-        if (Open == null && Shelf == null) return;
         Graphics.nextStratum();
         BeginZoom(Graphics);
-        if (Open != null) Open.DrawOverlay(Graphics, MouseX, MouseY) else Shelf?.DrawOverlay(Graphics, MouseX, MouseY);
+        if (Open != null) Open.DrawOverlay(Graphics, MouseX, MouseY) else if (Shelf != null) Shelf.DrawOverlay(Graphics, MouseX, MouseY) else Results.DrawOverlay(Graphics, MouseX, MouseY);
         Graphics.pose().popMatrix();
     }
 
@@ -172,13 +195,9 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
     }
 
     override fun mouseClicked(Event: MouseButtonEvent, DoubleClick: Boolean): Boolean {
-        val Open: SettingsPage? = Page;
-        if (Open != null) {
-            if (Event.button() != InputConstants.MOUSE_BUTTON_LEFT) return true;
-            if (Open.OverClose(Event.x(), Event.y())) ShowPage(null) else Open.Press(Event.x(), Event.y());
-            return true;
-        }
-        val Shelf: TabPanel? = Panel();
+        val Open: WidgetList? = Page;
+        if (Open != null && (Event.button() != InputConstants.MOUSE_BUTTON_LEFT || PressPage(Open, Event))) return true;
+        val Shelf: TabPanel? = if (Open == null) Panel() else null;
         if (Event.button() == InputConstants.MOUSE_BUTTON_LEFT && Shelf != null && (Shelf.HasOverlay() || Main.Contains(Event.x(), Event.y()))) {
             SearchField.Focused = false;
             Shelf.Press(Event.x(), Event.y());
@@ -193,10 +212,8 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
             minecraft.gui.setScreen(GUIEditScreen());
             return true;
         }
-        if (Event.button() == InputConstants.MOUSE_BUTTON_LEFT && Results.Press(Event.x(), Event.y())) return true;
-        val PressedRow: ModuleRow? = Results.RowAt(Event.x(), Event.y());
-        if (Event.button() == InputConstants.MOUSE_BUTTON_LEFT && PressedRow != null) {
-            PressRow(PressedRow, Event.x(), Event.y());
+        if (Event.button() == InputConstants.MOUSE_BUTTON_LEFT && Open == null && Shelf == null && Main.Contains(Event.x(), Event.y())) {
+            Results.Press(Event.x(), Event.y());
             return true;
         }
         val Pressed: SidebarItem? = ItemAt(Event.x(), Event.y());
@@ -205,9 +222,11 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
             SearchField.SetText("");
             SearchField.Focused = false;
             Query = "";
+            ShowPage(null);
             ShowRows();
             return true;
         }
+        if (Open != null) return true;
         SearchField.Focused = Event.button() == InputConstants.MOUSE_BUTTON_LEFT && Search.Contains(Event.x(), Event.y());
         if (!SearchField.Focused) return super.mouseClicked(Event, DoubleClick);
         SearchField.MouseClicked(RenderUtil.ToRealPixels(Event.x()), RenderUtil.ToRealPixels(Event.y()));
@@ -220,13 +239,13 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
             SearchField.MouseDragged(RenderUtil.ToRealPixels(Event.x()), RenderUtil.ToRealPixels(Event.y()));
             return true;
         }
-        val Open: SettingsPage? = Page;
+        val Open: WidgetList? = Page;
         if (Open != null) {
             Open.Drag(Event.x(), Event.y());
             return true;
         }
         val Shelf: TabPanel? = Panel();
-        if (Shelf != null) Shelf.Drag(Event.x(), Event.y()) else Results.Drag(Event.y());
+        if (Shelf != null) Shelf.Drag(Event.x(), Event.y()) else Results.Drag(Event.x(), Event.y());
         return true;
     }
 
@@ -239,7 +258,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
     }
 
     override fun mouseScrolled(MouseX: Double, MouseY: Double, Horizontal: Double, Vertical: Double): Boolean {
-        val Open: SettingsPage? = Page;
+        val Open: WidgetList? = Page;
         if (Open != null) {
             Open.Scroll(Vertical);
             return true;
@@ -260,7 +279,7 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
     }
 
     override fun keyPressed(Event: KeyEvent): Boolean {
-        val Open: SettingsPage? = Page;
+        val Open: WidgetList? = Page;
         if (Open != null) {
             PressPageKey(Open, Event);
             return true;
@@ -302,20 +321,28 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
 
     private fun BuildTabs(Category: Int, Names: List<String>): Map<String, WidgetList> {
         return Names.associateWith {
-            Name: String -> WidgetList(ModuleManager.MODULES.filter {
+            Name: String -> Grid(ModuleManager.MODULES.filter {
                 Module: Module -> Module.Category == Category && Module.Tab == Name;
-            }.map(::Card), MODULE_COLUMNS, true);
+            });
         };
+    }
+
+    private fun Category(Name: String, Icon: String, Category: Int): SidebarItem {
+        return SidebarItem(Name, Icon, Count = ModuleManager.MODULES.count {
+            Module: Module -> Module.Category == Category;
+        });
+    }
+
+    private fun Grid(Modules: List<Module>): WidgetList {
+        return WidgetList(mapOf("" to Modules.map(::Card)), MODULE_COLUMNS, true);
     }
 
     private fun Card(Module: Module): SettingRow {
         val HasSettings: Boolean = Module.Settings().isNotEmpty();
-        val Widget: ModuleWidget = ModuleWidget(Module.Enabled, {
-            Value: Boolean -> Module.Enabled = Value;
-        }, HasSettings) {
-            ShowPage(SettingsPage(Module.Name, Module.Settings()));
+        val Widget: ModuleWidget = ModuleWidget(Module, HasSettings) {
+            ShowPage(WidgetList(Module.Settings(), SETTING_COLUMNS), Module.Name);
         };
-        val Row: SettingRow = SettingRow.Fixed(Module.Name, Widget, if (HasSettings) ModuleWidget.WIDTH else ModuleWidget.BARE_WIDTH, ModuleWidget.HEIGHT);
+        val Row: SettingRow = SettingRow.Filling(Module.Name, Widget, ModuleWidget.HEIGHT);
         Row.Icons = HintIconWidget.For(Module);
         return Row;
     }
@@ -329,25 +356,39 @@ class ConfigScreen(private val Parent: Screen?) : JiggleScreen(Component.literal
     private fun ShowRows() {
         val Wanted: String = Query.trim();
         Panels = BuildPanels();
-        Results.Show(if (Wanted.isEmpty()) listOf() else ModuleManager.MODULES.map(::ModuleRow).filter {
-            Row: ModuleRow -> Row.Matches(Wanted) || Items.getOrNull(Row.Category)?.Name?.contains(Wanted, true) == true;
+        Results = Grid(if (Wanted.isEmpty()) listOf() else ModuleManager.MODULES.filter {
+            Module: Module -> Matches(Module, Wanted);
         });
     }
 
-    private fun PressRow(Row: ModuleRow, PointX: Double, PointY: Double) {
-        Row.PressSwitch(PointX, PointY);
-        if (Row.PressGear(PointX, PointY)) ShowPage(SettingsPage(Row.Label, Row.Settings()));
+    private fun Matches(Module: Module, Wanted: String): Boolean {
+        return listOfNotNull(Module.Name, Module.Description, Module.Floors, Items.getOrNull(Module.Category)?.Name).any {
+            Text: String -> Text.contains(Wanted, true);
+        };
     }
 
-    private fun ShowPage(Next: SettingsPage?) {
+    private fun PressPage(Open: WidgetList, Event: MouseButtonEvent): Boolean {
+        if (!Open.HasOverlay() && Back.Contains(Event.x(), Event.y())) {
+            ShowPage(null);
+            return true;
+        }
+        if (Open.HasOverlay() || Main.Contains(Event.x(), Event.y())) {
+            Open.Press(Event.x(), Event.y());
+            return true;
+        }
+        Open.Blur();
+        return false;
+    }
+
+    private fun ShowPage(Next: WidgetList?, Title: String = "") {
         SearchField.Focused = false;
         Panel()?.Blur();
         Page?.Blur();
         Page = Next;
-        OpenedAt = System.nanoTime();
+        PageTitle = Title;
     }
 
-    private fun PressPageKey(Open: SettingsPage, Event: KeyEvent) {
+    private fun PressPageKey(Open: WidgetList, Event: KeyEvent) {
         if (Open.KeyPressed(Event.key(), Event.modifiers())) return;
         if (Event.key() == InputConstants.KEY_ESCAPE && Open.CloseOverlay()) return;
         if (JiggleKeys.OPEN_MENU.matches(Event)) onClose();

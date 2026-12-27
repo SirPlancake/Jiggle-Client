@@ -34,7 +34,7 @@ object AutoLoadoutModule : Module {
     private const val MENU: String = "loadout";
     private const val COMMAND: String = "loadout";
     private const val NAME_LENGTH: Int = 32;
-    private const val INPUT_WIDTH: Int = 180;
+    private const val INPUT_WIDTH: Int = 140;
     private const val INPUT_HEIGHT: Int = 36;
     private const val LEFT_BUTTON: Int = 0;
     private const val CLOSE_WAIT: Long = 600L;
@@ -126,7 +126,7 @@ object AutoLoadoutModule : Module {
         }, {
             Value: String -> Option.Value = Value;
         });
-        Field.Placeholder = "Loadout name";
+        Field.Placeholder = "Name";
         return Fixed(Label, Field, INPUT_WIDTH, INPUT_HEIGHT);
     }
 

@@ -13,7 +13,7 @@ class SliderWidget(private val Minimum: Int, private val Maximum: Int, private v
         const val HEIGHT: Int = 28;
         private const val TRACK_HEIGHT: Int = 6;
         private const val THUMB_SIZE: Int = 18;
-        private const val BOX_WIDTH: Int = 70;
+        private const val BOX_WIDTH: Int = 60;
         private const val BOX_GAP: Int = 12;
     }
 
@@ -39,7 +39,8 @@ class SliderWidget(private val Minimum: Int, private val Maximum: Int, private v
         val Track: Int = RenderUtil.ScalePixels(TRACK_HEIGHT);
         val Filled: Int = Left + ((Right - Left) * (Value - Minimum).toFloat() / maxOf(1, Maximum - Minimum)).roundToInt();
         val Thumb: Int = ThumbSize();
-        Number.SetBounds(X, Y, RenderUtil.ScalePixels(BOX_WIDTH), Height);
+        Number.SetBounds(X + Width - RenderUtil.ScalePixels(BOX_WIDTH), Y, RenderUtil.ScalePixels(BOX_WIDTH), Height);
+        Number.Fill = Fill;
         Number.Opacity = Opacity;
         Number.Render(Graphics, MouseX, MouseY);
         RenderUtil.RoundedFill(Graphics, Left, Middle - Track / 2, Right, Middle - Track / 2 + Track, Track / 2, Fade(ThemeUtil.BORDER));
@@ -91,15 +92,15 @@ class SliderWidget(private val Minimum: Int, private val Maximum: Int, private v
     }
 
     private fun IsOverTrack(MouseX: Int, MouseY: Int): Boolean {
-        return IsOver(MouseX, MouseY) && MouseX >= TrackLeft() - ThumbSize() / 2;
+        return IsOver(MouseX, MouseY) && MouseX < TrackRight() + ThumbSize() / 2;
     }
 
     private fun TrackLeft(): Int {
-        return X + RenderUtil.ScalePixels(BOX_WIDTH) + RenderUtil.ScalePixels(BOX_GAP) + ThumbSize() / 2;
+        return X + ThumbSize() / 2;
     }
 
     private fun TrackRight(): Int {
-        return X + Width - ThumbSize() / 2;
+        return X + Width - RenderUtil.ScalePixels(BOX_WIDTH) - RenderUtil.ScalePixels(BOX_GAP) - ThumbSize() / 2;
     }
 
     private fun ThumbSize(): Int {

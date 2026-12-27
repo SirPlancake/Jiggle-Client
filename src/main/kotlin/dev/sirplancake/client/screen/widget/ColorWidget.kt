@@ -16,10 +16,11 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
     }
 
     companion object {
-        const val WIDTH: Int = 200;
+        const val WIDTH: Int = 156;
         const val HEIGHT: Int = 34;
         private const val RADIUS: Int = 6;
         private const val PADDING: Int = 8;
+        private const val TEXT_SHRINK: Float = 0.8f;
         private const val SWATCH: Int = 20;
         private const val GAP: Int = 4;
         private const val POPOVER_PADDING: Int = 12;
@@ -58,11 +59,11 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
     }
 
     override fun Render(Graphics: GuiGraphicsExtractor, MouseX: Int, MouseY: Int) {
-        val Scale: Float = RenderUtil.TextScale();
+        val Scale: Float = RenderUtil.TextScale() * TEXT_SHRINK;
         val Padding: Int = RenderUtil.ScalePixels(PADDING);
         val Swatch: Int = RenderUtil.ScalePixels(SWATCH);
-        val Fill: Int = ARGB.srgbLerp(Hover.Toward(IsOver(MouseX, MouseY) && !Open), ThemeUtil.CARD, ThemeUtil.BORDER);
-        RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Open), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(Fill));
+        val Shade: Int = ARGB.srgbLerp(Hover.Toward(IsOver(MouseX, MouseY) && !Open), Fill, ThemeUtil.BORDER);
+        RenderUtil.RoundedBox(Graphics, X, Y, X + Width, Y + Height, RenderUtil.ScalePixels(RADIUS), Fade(ARGB.srgbLerp(Highlight.Toward(Open), ThemeUtil.BORDER, ThemeUtil.MUTED_FOREGROUND)), Fade(Shade));
         DrawCheckers(Graphics, X + Padding, Y + (Height - Swatch) / 2, Swatch, Swatch);
         Graphics.fill(X + Padding, Y + (Height - Swatch) / 2, X + Padding + Swatch, Y + (Height + Swatch) / 2, Fade(Combined()));
         RenderUtil.Text(Graphics, Hex(), X + Padding * 2 + Swatch, Y + (Height - RenderUtil.TextHeight(Scale)) / 2, Fade(ThemeUtil.FOREGROUND), Scale);
@@ -81,7 +82,7 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
         val PreviewTop: Int = PreviewTop();
         val Preview: Int = RenderUtil.ScalePixels(PREVIEW_SIZE);
         val Radius: Int = RenderUtil.ScalePixels(RADIUS);
-        RenderUtil.RoundedBox(Graphics, X, PopoverTop(), X + PopoverWidth(), PopoverTop() + PopoverHeight(), Radius, ThemeUtil.BORDER, ThemeUtil.CARD);
+        RenderUtil.RoundedBox(Graphics, PopoverLeft(), PopoverTop(), X + Width, PopoverTop() + PopoverHeight(), Radius, ThemeUtil.BORDER, ThemeUtil.CARD);
         for (Column: Int in 0 until Size) Graphics.fillGradient(Left + Column, SquareTop, Left + Column + 1, SquareTop + Size, Mth.hsvToArgb(Hue, Column / (Size - 1).toFloat(), 1.0f, 255), OPAQUE);
         for (Column: Int in 0 until Size) Graphics.fill(Left + Column, HueTop, Left + Column + 1, HueTop + HueHeight, Mth.hsvToArgb(Column / Size.toFloat(), 1.0f, 1.0f, 255));
         DrawSquareHandle(Graphics, Left + (Saturation * (Size - 1)).toInt(), SquareTop + ((1.0f - Brightness) * (Size - 1)).toInt());
@@ -137,7 +138,7 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
             Open = !Open;
             return true;
         }
-        val Inside: Boolean = Open && MouseX >= X && MouseX < X + PopoverWidth() && MouseY >= PopoverTop() && MouseY < PopoverTop() + PopoverHeight();
+        val Inside: Boolean = Open && MouseX >= PopoverLeft() && MouseX < X + Width && MouseY >= PopoverTop() && MouseY < PopoverTop() + PopoverHeight();
         if (!Inside) Open = false;
         return Inside;
     }
@@ -237,6 +238,10 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
         Brightness = Highest;
     }
 
+    private fun PopoverLeft(): Int {
+        return X + Width - PopoverWidth();
+    }
+
     private fun PopoverTop(): Int {
         val Below: Int = Y + Height + RenderUtil.ScalePixels(GAP);
         if (Below + PopoverHeight() <= Minecraft.getInstance().window.height) return Below;
@@ -252,7 +257,7 @@ class ColorWidget(Value: Int, private val OnChange: (Int) -> Unit) : BaseWidget(
     }
 
     private fun ContentLeft(): Int {
-        return X + RenderUtil.ScalePixels(POPOVER_PADDING);
+        return PopoverLeft() + RenderUtil.ScalePixels(POPOVER_PADDING);
     }
 
     private fun SquareTop(): Int {

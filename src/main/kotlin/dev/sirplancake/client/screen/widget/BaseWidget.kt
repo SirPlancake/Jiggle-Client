@@ -3,6 +3,7 @@ package dev.sirplancake.client.screen.widget;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.util.RenderUtil;
+import dev.sirplancake.client.util.ThemeUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 abstract class BaseWidget {
@@ -12,6 +13,7 @@ abstract class BaseWidget {
     var Height: Int = 0;
     open var Focused: Boolean = false;
     var Opacity: Float = 1.0f;
+    var Fill: Int = ThemeUtil.CARD;
 
     fun SetBounds(NewX: Int, NewY: Int, NewWidth: Int, NewHeight: Int) {
         X = NewX;
