@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.sirplancake.client.JiggleClient;
+import dev.sirplancake.client.hud.EditGrid;
 import dev.sirplancake.client.hud.HUDElement;
 import dev.sirplancake.client.hud.HUDManager;
 import dev.sirplancake.client.module.Module;
@@ -67,6 +68,7 @@ object ConfigManager {
         ModuleManager.MODULES.forEach {
             Module: Module -> ReadModule(Module, Section(Modules, Module.ID));
         };
+        if (Elements != null) ReadSettings(HUD, listOf(EditGrid.Chosen), Elements);
         HUDManager.ELEMENTS.forEach {
             Element: HUDElement -> ReadElement(Element, Section(Elements, Element.ID));
         };
@@ -166,7 +168,7 @@ object ConfigManager {
             Element: HUDElement -> Elements.add(Element.ID, WriteElement(Element));
         };
         Root.add(MODULES, Modules);
-        Root.add(HUD, Elements);
+        Root.add(HUD, WriteSettings(listOf(EditGrid.Chosen), Elements));
         return GSON.toJson(Root);
     }
 

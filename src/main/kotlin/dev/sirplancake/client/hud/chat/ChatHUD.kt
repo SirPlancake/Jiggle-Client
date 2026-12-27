@@ -83,7 +83,7 @@ object ChatHUD : HUDElement {
     override val ID: String = "custom_chat";
     override val Label: String = "Chat";
     override var X: Double = 0.0099;
-    override var Y: Double = 0.9802;
+    override var Y: Double = 0.9812;
     override var Size: Int
         get() = CustomChatModule.TextSize.Value;
         set(Value) {
