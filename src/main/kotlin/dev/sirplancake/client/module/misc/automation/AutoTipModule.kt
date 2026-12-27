@@ -35,7 +35,6 @@ object AutoTipModule : Module {
     override val Tab: String = "Automation";
     override val Added: String = "1.1.0";
     override var Enabled: Boolean = false;
-    override val Dangerous: Boolean = true;
     private val Minutes: IntSetting = IntSetting("minutes", 15, SHORTEST_MINUTES..LONGEST_MINUTES);
     private val HideResult: BooleanSetting = BooleanSetting("hide_result", false);
     override val Stored: List<Setting<*>> = listOf(Minutes, HideResult);
