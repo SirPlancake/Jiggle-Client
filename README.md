@@ -55,9 +55,13 @@ Every feature except Discord Presence is off until you turn it on. Features that
 
 ### On-screen panels
 
-| Run Splits | Mask Timers | Commissions |
-| :---: | :---: | :---: |
-| <img src=".github/images/run-splits.png" alt="Run Splits" width="270"> | <img src=".github/images/mask-timers.png" alt="Mask Timers" width="270"> | <img src=".github/images/commissions.png" alt="Commissions" width="270"> |
+| Run Splits | Mask Timers |
+| :---: | :---: |
+| <img src=".github/images/run-splits.png" alt="Run Splits" width="360"> | <img src=".github/images/mask-timers.png" alt="Mask Timers" width="360"> |
+
+| Commissions | Pet Panel |
+| :---: | :---: |
+| <img src=".github/images/commissions.png" alt="Commissions" width="360"> | <img src=".github/images/pet-panel.png" alt="Pet Panel" width="360"> |
 
 ### Settings menu
 
@@ -146,6 +150,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Hide Players | Makes nearby players see-through, or hides them. |
 | Custom Chat | Replaces the chat with a cleaner one you can move and resize, with channel tabs, search, saved history, spam hiding and a right-click menu. Hold Z to see the whole chat without opening it. |
 | Hide Potion UI | Hides the potion effects next to your inventory. |
+| Pet Panel | Shows the pet you're using, its level, XP and held item on screen. Needs the Pet widget in the tab list for the XP and held item, which you turn on with `/widgets`. |
 | Enchant List | Shows enchants as a list, one on each line, also in `/pv`. |
 | Tooltip Scrolling | Folds an item's lore line by line while you hold Shift and scroll, or moves the tooltip. |
 | Auction & Bazaar | Replaces the search sign of the Auction House and Bazaar with a search that suggests items, keeps your last searches, and can add stars or the highest pet level. Can also show the Auctions Browser and Create Auction in its own menu (off by default). |

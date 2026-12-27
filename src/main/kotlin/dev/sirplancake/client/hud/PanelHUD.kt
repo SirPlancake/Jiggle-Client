@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import kotlin.math.roundToInt;
 
-abstract class PanelHUD(override val ID: String, override val Label: String, private val Across: Int, private val Down: Int, override var Size: Int) : HUDElement {
+abstract class PanelHUD(override val ID: String, override val Label: String, private val Across: Int, private val Down: Int, override var Size: Int, private val StartX: Double = EDGE_X) : HUDElement {
     companion object {
         const val BESIDE_MAP: Int = 317;
         const val UNDER_MAP: Int = 364;
@@ -31,7 +31,7 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
         private const val SEPARATOR: Int = 0xFF36363B.toInt();
     }
 
-    override var X: Double = EDGE_X;
+    override var X: Double = StartX;
     override var Y: Double = EDGE_Y;
 
     abstract fun Lines(): List<PanelLine>;
@@ -40,7 +40,7 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
 
     fun Home(): Box {
         val Bounds: IntArray = Bounds();
-        val Scale: Float = if (X == EDGE_X && Y == EDGE_Y) RenderUtil.TextScale() / 2.0f else 0.0f;
+        val Scale: Float = if (X == StartX && Y == EDGE_Y) RenderUtil.TextScale() / 2.0f else 0.0f;
         val Left: Int = super.Left() + (Across * Scale).roundToInt();
         val Top: Int = super.Top() + (Down * Scale).roundToInt();
         return Box(Left, Top, Bounds[0], Bounds[1]);

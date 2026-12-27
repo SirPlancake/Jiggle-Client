@@ -32,6 +32,12 @@ object ProfileIcons {
         };
     }
 
+    fun Pet(Type: String): ItemStack {
+        return STACKS.getOrPut("PET_" + Type) {
+            ItemLook.Pet(Type, null);
+        };
+    }
+
     fun Boss(Floor: String): String {
         return BOSSES[Floor.last().digitToIntOrNull() ?: 0];
     }

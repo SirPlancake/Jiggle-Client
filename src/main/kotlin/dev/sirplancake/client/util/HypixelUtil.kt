@@ -5,6 +5,7 @@ import dev.sirplancake.client.util.hypixel.Hypixel;
 import dev.sirplancake.client.util.hypixel.SkyBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
@@ -69,10 +70,14 @@ object HypixelUtil {
     }
 
     fun GetSortedTabList(): List<String> {
-        val Players: Collection<PlayerInfo> = Minecraft.getInstance().connection?.listedOnlinePlayers ?: return listOf();
-        return Players.sortedWith(TAB_ORDER).mapNotNull {
-            Info: PlayerInfo -> Info.tabListDisplayName?.string?.let(::Clean);
+        return GetStyledTabList().map {
+            Line: Component -> Clean(Line.string);
         };
+    }
+
+    fun GetStyledTabList(): List<Component> {
+        val Players: Collection<PlayerInfo> = Minecraft.getInstance().connection?.listedOnlinePlayers ?: return listOf();
+        return Players.sortedWith(TAB_ORDER).mapNotNull(PlayerInfo::getTabListDisplayName);
     }
 
     fun GetRawTabList(): List<String> {

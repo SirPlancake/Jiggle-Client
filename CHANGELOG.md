@@ -2,6 +2,7 @@
 
 ## Next
 
+- New: Pet Panel shows the pet you're using, its level, XP and held item on screen. Turn on the Pet widget with /widgets to see the XP and held item
 - New default spots and sizes: Run Splits is smaller and next to the dungeon map, Mask Timers is under it, Commissions is in the top left, and the chat is a bit wider. Anything you already moved or changed stays as it is
 
 ## 1.2.0
