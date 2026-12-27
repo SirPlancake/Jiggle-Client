@@ -65,7 +65,7 @@ Every feature except Discord Presence is off until you turn it on. Features that
 
 ### Settings menu
 
-<img src=".github/images/menu.png" alt="Settings menu" width="720">
+<img src=".github/images/settings-menu.png" alt="Settings menu" width="720">
 
 ## Features
 
