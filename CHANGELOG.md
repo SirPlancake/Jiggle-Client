@@ -6,6 +6,7 @@
 - New: Mask Timers shows when Bonzo's Mask, Spirit Mask and the Phoenix pet can save you again
 - New: M7 Dragons shows which dragon spawns next and when, with a title and a line to yours
 - New: Commissions shows your mining commissions on screen. Turn on the Commissions widget with /widgets
+- New: Corpse ESP highlights the frozen corpses you haven't looted yet in Glacite Mineshafts
 - The menu shows features as big cards, each with its own picture and an Enabled or Disabled button, also in the search results. The sidebar shows how many features each category has
 - A feature's settings open inside the menu, next to the sidebar, with every option on its own tile
 - Auto Tip no longer has the warning icon, since it isn't risky to use

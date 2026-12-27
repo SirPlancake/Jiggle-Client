@@ -131,6 +131,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | --- | --- |
 | Powder Chest ESP | Highlights treasure chests you uncover while powder mining. |
 | Titanium ESP | Highlights titanium in the Dwarven Mines, Glacite Tunnels and Mineshafts. |
+| Corpse ESP | Highlights the frozen corpses you haven't looted yet in Glacite Mineshafts. |
 | Commissions | Shows your mining commissions on screen. Needs the Commissions widget in the tab list, which you turn on with `/widgets`. |
 
 ### Miscellaneous
