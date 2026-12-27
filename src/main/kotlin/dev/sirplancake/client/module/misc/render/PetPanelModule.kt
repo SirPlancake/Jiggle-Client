@@ -29,7 +29,7 @@ object PetPanelModule : Module {
     override val Description: String = "Shows the pet you're using on screen. Needs the Pet widget in the tab list for the XP and held item, which you turn on with /widgets.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
-    override val Added: String = "Next";
+    override val Added: String = "1.2.1";
     override var Enabled: Boolean = false;
     private val ShowBar: BooleanSetting = BooleanSetting("bar", true);
     private val ShowExperience: BooleanSetting = BooleanSetting("experience", true);
