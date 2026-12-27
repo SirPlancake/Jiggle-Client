@@ -10,7 +10,7 @@ import kotlin.math.roundToInt;
 abstract class PanelHUD(override val ID: String, override val Label: String, private val Across: Int, private val Down: Int, override var Size: Int, private val StartX: Double = EDGE_X) : HUDElement {
     companion object {
         const val BESIDE_MAP: Int = 317;
-        const val UNDER_MAP: Int = 364;
+        const val UNDER_SPLITS: Int = 206;
         const val MARGIN: Int = 16;
         private const val EDGE_X: Double = 0.0099;
         private const val EDGE_Y: Double = 0.0188;

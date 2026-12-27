@@ -2,6 +2,8 @@
 
 ## Next
 
+- New default spots and sizes: Mask Timers is now under Run Splits and a bit smaller, and Run Splits and the Pet Panel are a bit bigger. Panels you moved stay where they are, and panels you already have keep their size
+
 ## 1.2.1
 
 - New: Pet Panel shows the pet you're using, its level, XP and held item on screen. Turn on the Pet widget with /widgets to see the XP and held item
