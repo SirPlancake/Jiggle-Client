@@ -2,7 +2,7 @@ package dev.sirplancake.client.hud;
 
 import dev.sirplancake.client.module.dungeons.misc.MaskTimersModule;
 
-object MasksHUD : PanelHUD("mask_timers", "Mask Timers", EDGE_X, BESIDE_MAP, 0) {
+object MasksHUD : PanelHUD("mask_timers", "Mask Timers", 0, UNDER_MAP, 100) {
     override fun Editable(): Boolean {
         return MaskTimersModule.Enabled;
     }

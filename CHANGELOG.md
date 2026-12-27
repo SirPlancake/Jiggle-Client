@@ -2,6 +2,8 @@
 
 ## Next
 
+- New default spots and sizes: Run Splits is smaller and next to the dungeon map, Mask Timers is under it, Commissions is in the top left, and the chat is a bit wider. Anything you already moved or changed stays as it is
+
 ## 1.2.0
 
 - New: Run Splits times each part of a dungeon run and compares it with your best run on that floor

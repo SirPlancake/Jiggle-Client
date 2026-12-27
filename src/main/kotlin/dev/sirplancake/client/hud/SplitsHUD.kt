@@ -2,7 +2,7 @@ package dev.sirplancake.client.hud;
 
 import dev.sirplancake.client.module.dungeons.misc.RunSplitsModule;
 
-object SplitsHUD : PanelHUD("run_splits", "Run Splits", EDGE_X, BESIDE_MAP, UNDER_MASKS) {
+object SplitsHUD : PanelHUD("run_splits", "Run Splits", BESIDE_MAP, 0, 75) {
     override fun Editable(): Boolean {
         return RunSplitsModule.Enabled;
     }

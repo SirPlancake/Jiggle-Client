@@ -29,10 +29,10 @@ object CustomChatModule : Module {
     override val Tab: String = "Rendering";
     override val Added: String = "1.0.4";
     override var Enabled: Boolean = false;
-    val TextSize: IntSetting = IntSetting("text_size", 65, MIN_SIZE..MAX_SIZE);
-    val Width: IntSetting = IntSetting("width", 320, MIN_WIDTH..MAX_WIDTH);
-    val OpenLines: IntSetting = IntSetting("open_lines", 16, MIN_LINES..MAX_LINES);
-    val ClosedLines: IntSetting = IntSetting("closed_lines", 9, MIN_LINES..MAX_LINES);
+    val TextSize: IntSetting = IntSetting("text_size", 60, MIN_SIZE..MAX_SIZE);
+    val Width: IntSetting = IntSetting("width", 349, MIN_WIDTH..MAX_WIDTH);
+    val OpenLines: IntSetting = IntSetting("open_lines", 12, MIN_LINES..MAX_LINES);
+    val ClosedLines: IntSetting = IntSetting("closed_lines", 15, MIN_LINES..MAX_LINES);
     val Seconds: IntSetting = IntSetting("seconds", 10, SHORTEST_TIME..LONGEST_TIME);
     val History: IntSetting = IntSetting("history", 1000, LEAST_HISTORY..MOST_HISTORY);
     val Background: IntSetting = IntSetting("background", 0xBF09090B.toInt());

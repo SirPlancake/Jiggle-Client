@@ -2,7 +2,7 @@ package dev.sirplancake.client.hud;
 
 import dev.sirplancake.client.module.mining.render.CommissionsModule;
 
-object CommissionsHUD : PanelHUD("commissions", "Commissions", 1.0, -MARGIN, 0) {
+object CommissionsHUD : PanelHUD("commissions", "Commissions", 0, 0, 100) {
     override fun Editable(): Boolean {
         return CommissionsModule.Enabled;
     }

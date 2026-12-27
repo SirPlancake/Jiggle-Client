@@ -7,12 +7,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import kotlin.math.roundToInt;
 
-abstract class PanelHUD(override val ID: String, override val Label: String, private val StartX: Double, private val Across: Int, private val Down: Int) : HUDElement {
+abstract class PanelHUD(override val ID: String, override val Label: String, private val Across: Int, private val Down: Int, override var Size: Int) : HUDElement {
     companion object {
-        const val EDGE_X: Double = 0.0099;
-        const val BESIDE_MAP: Int = 315;
-        const val UNDER_MASKS: Int = 121;
+        const val BESIDE_MAP: Int = 317;
+        const val UNDER_MAP: Int = 364;
         const val MARGIN: Int = 16;
+        private const val EDGE_X: Double = 0.0099;
         private const val EDGE_Y: Double = 0.0188;
         private const val NARROWEST: Int = 230;
         private const val PERCENT: Float = 100.0f;
@@ -31,9 +31,8 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
         private const val SEPARATOR: Int = 0xFF36363B.toInt();
     }
 
-    override var X: Double = StartX;
+    override var X: Double = EDGE_X;
     override var Y: Double = EDGE_Y;
-    override var Size: Int = 100;
 
     abstract fun Lines(): List<PanelLine>;
 
@@ -41,7 +40,7 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
 
     fun Home(): Box {
         val Bounds: IntArray = Bounds();
-        val Scale: Float = if (X == StartX && Y == EDGE_Y) RenderUtil.TextScale() / 2.0f else 0.0f;
+        val Scale: Float = if (X == EDGE_X && Y == EDGE_Y) RenderUtil.TextScale() / 2.0f else 0.0f;
         val Left: Int = super.Left() + (Across * Scale).roundToInt();
         val Top: Int = super.Top() + (Down * Scale).roundToInt();
         return Box(Left, Top, Bounds[0], Bounds[1]);
