@@ -29,7 +29,7 @@ object CommissionsModule : Module {
     override val Description: String = "Shows your mining commissions on screen. Needs the Commissions widget in the tab list, which you turn on with /widgets.";
     override val Category: Int = Module.MINING;
     override val Tab: String = "Rendering";
-    override val Added: String = "Next";
+    override val Added: String = "1.2.0";
     override var Enabled: Boolean = false;
     private val ShowBars: BooleanSetting = BooleanSetting("bars", true);
     private val ShowDone: BooleanSetting = BooleanSetting("finished", true);

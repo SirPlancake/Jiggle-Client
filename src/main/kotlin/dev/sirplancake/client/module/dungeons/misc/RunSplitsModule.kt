@@ -37,7 +37,7 @@ object RunSplitsModule : Module {
     override val Description: String = "Times each part of a dungeon run and compares it with your best run on that floor.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
-    override val Added: String = "Next";
+    override val Added: String = "1.2.0";
     override var Enabled: Boolean = false;
     private val Compare: BooleanSetting = BooleanSetting("compare", true);
     private val Upcoming: BooleanSetting = BooleanSetting("upcoming", true);

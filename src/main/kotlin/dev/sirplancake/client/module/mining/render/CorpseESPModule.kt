@@ -38,7 +38,7 @@ object CorpseESPModule : Module {
     override val Description: String = "Highlights the frozen corpses you haven't looted yet in Glacite Mineshafts.";
     override val Category: Int = Module.MINING;
     override val Tab: String = "Rendering";
-    override val Added: String = "Next";
+    override val Added: String = "1.2.0";
     override var Enabled: Boolean = false;
     private val Marks: ESPMarks = ESPMarks();
     private val Names: BooleanSetting = BooleanSetting("names", true);

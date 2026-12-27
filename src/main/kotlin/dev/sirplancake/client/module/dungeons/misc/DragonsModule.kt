@@ -40,7 +40,7 @@ object DragonsModule : Module {
     override val Description: String = "Shows which dragon spawns next and when, and which one is yours. Berserk, Mage and Healer take one side, Archer and Tank the other.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Rendering";
-    override val Added: String = "Next";
+    override val Added: String = "1.2.0";
     override val Floors: String = "M7";
     override var Enabled: Boolean = false;
     private val ShowTime: BooleanSetting = BooleanSetting("time", true);

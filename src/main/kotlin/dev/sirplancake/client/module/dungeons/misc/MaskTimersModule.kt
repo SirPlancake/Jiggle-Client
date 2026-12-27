@@ -40,7 +40,7 @@ object MaskTimersModule : Module {
     override val Description: String = "Shows when Bonzo's Mask, Spirit Mask and the Phoenix pet can save you again.";
     override val Category: Int = Module.DUNGEONS;
     override val Tab: String = "Other";
-    override val Added: String = "Next";
+    override val Added: String = "1.2.0";
     override var Enabled: Boolean = false;
     private val Bonzo: BooleanSetting = BooleanSetting("bonzo", true);
     private val Spirit: BooleanSetting = BooleanSetting("spirit", true);
