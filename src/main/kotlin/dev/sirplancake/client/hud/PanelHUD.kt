@@ -48,11 +48,11 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
     }
 
     override fun Left(): Int {
-        return Home().Left;
+        return PanelPush.Spot(this).Left;
     }
 
     override fun Top(): Int {
-        return Home().Top;
+        return PanelPush.Spot(this).Top;
     }
 
     override fun Bounds(): IntArray {
