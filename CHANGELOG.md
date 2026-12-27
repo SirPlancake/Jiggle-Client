@@ -2,6 +2,7 @@
 
 ## Next
 
+- Run Splits now stops when you beat the boss in under a minute, instead of running on
 - Panels at their default spot now line up with the Edit GUI grid at every window size
 
 ## 1.2.2

@@ -16,7 +16,7 @@ class SplitRun(val Floor: String, val StartedAt: Long) {
         private const val ENTRANCE: String = "E";
         private const val LAST_FLOOR: Char = '7';
         private const val MASTER_SEVEN: String = "M7";
-        private val DEFEATED: Regex = Regex("^☠ Defeated .+ in (?:\\d+h )?\\d+m \\d+s");
+        private val DEFEATED: Regex = Regex("^☠ Defeated .+ in \\d+[hms]");
         private val OPEN: Part = Part("Blood Open", listOf("The BLOOD DOOR has been opened!", WATCHER));
         private val CLEAR: Part = Part("Blood Clear", listOf(WATCHER + "You have proven yourself. You may pass."));
         private val WITHERS: List<Part> = listOf(
