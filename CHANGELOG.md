@@ -2,6 +2,8 @@
 
 ## Next
 
+## 1.2.2
+
 - New: pick a small, normal or big grid at the top of Edit GUI
 - Edit GUI: panels on the right or bottom half of the screen now snap to the grid too, and stay on it when you scroll to change their size
 - Panels next to or under the dungeon map now move in when the map is smaller, like on the lower floors
