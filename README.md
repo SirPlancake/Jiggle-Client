@@ -55,9 +55,9 @@ Every feature except Discord Presence is off until you turn it on. Features that
 
 ### On-screen panels
 
-| Run Splits |
-| :---: |
-| <img src=".github/images/run-splits.png" alt="Run Splits" width="270"> |
+| Run Splits | Mask Timers |
+| :---: | :---: |
+| <img src=".github/images/run-splits.png" alt="Run Splits" width="270"> | <img src=".github/images/mask-timers.png" alt="Mask Timers" width="270"> |
 
 ### Settings menu
 
@@ -122,6 +122,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Party Finder | Replaces the dungeon Party Finder with a card for each party that shows its floor, note, classes, levels and requirements. Hover over a card for the names and missing classes. The search settings and group builder use dropdowns, text boxes and plus and minus buttons. Turn Skyblocker's Fancy Party Finder off to use it. |
 | Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. A used Kismet Feather counts as a cost. |
 | Run Splits | Times each part of a run and compares it with your best run on that floor. |
+| Mask Timers | Shows when Bonzo's Mask, Spirit Mask and the Phoenix pet can save you again. |
 
 ### Mining
 
