@@ -15,6 +15,13 @@ object HypixelUtil {
     private const val DOMAIN: String = "hypixel.net";
     private val COLOR_CODE: Regex = Regex("§.?");
     private val HIDDEN: Regex = Regex("[\\p{So}\\p{Cf}\\p{Co}\\p{Cn}\\p{Cs}\\x{FE0F}]");
+    val TAB_ORDER: Comparator<PlayerInfo> = compareBy<PlayerInfo> {
+        Entry: PlayerInfo -> -Entry.tabListOrder;
+    }.thenBy {
+        Entry: PlayerInfo -> Entry.team?.name ?: "";
+    }.thenBy {
+        Entry: PlayerInfo -> Entry.profile.name.lowercase();
+    };
 
     fun GetHypixel(): Hypixel {
         return Hypixel;
@@ -57,6 +64,13 @@ object HypixelUtil {
     fun GetTabList(): List<String> {
         val Players: Collection<PlayerInfo> = Minecraft.getInstance().connection?.listedOnlinePlayers ?: return listOf();
         return Players.mapNotNull {
+            Info: PlayerInfo -> Info.tabListDisplayName?.string?.let(::Clean);
+        };
+    }
+
+    fun GetSortedTabList(): List<String> {
+        val Players: Collection<PlayerInfo> = Minecraft.getInstance().connection?.listedOnlinePlayers ?: return listOf();
+        return Players.sortedWith(TAB_ORDER).mapNotNull {
             Info: PlayerInfo -> Info.tabListDisplayName?.string?.let(::Clean);
         };
     }

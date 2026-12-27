@@ -55,9 +55,9 @@ Every feature except Discord Presence is off until you turn it on. Features that
 
 ### On-screen panels
 
-| Run Splits | Mask Timers |
-| :---: | :---: |
-| <img src=".github/images/run-splits.png" alt="Run Splits" width="270"> | <img src=".github/images/mask-timers.png" alt="Mask Timers" width="270"> |
+| Run Splits | Mask Timers | Commissions |
+| :---: | :---: | :---: |
+| <img src=".github/images/run-splits.png" alt="Run Splits" width="270"> | <img src=".github/images/mask-timers.png" alt="Mask Timers" width="270"> | <img src=".github/images/commissions.png" alt="Commissions" width="270"> |
 
 ### Settings menu
 
@@ -131,6 +131,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | --- | --- |
 | Powder Chest ESP | Highlights treasure chests you uncover while powder mining. |
 | Titanium ESP | Highlights titanium in the Dwarven Mines, Glacite Tunnels and Mineshafts. |
+| Commissions | Shows your mining commissions on screen. Needs the Commissions widget in the tab list, which you turn on with `/widgets`. |
 
 ### Miscellaneous
 

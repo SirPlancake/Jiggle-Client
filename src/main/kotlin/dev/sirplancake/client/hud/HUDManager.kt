@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 object HUDManager {
-    val ELEMENTS: List<HUDElement> = listOf(DungeonMapHUD, ChatHUD, SplitsHUD, MasksHUD);
+    val ELEMENTS: List<HUDElement> = listOf(DungeonMapHUD, ChatHUD, SplitsHUD, MasksHUD, CommissionsHUD);
 
     fun Register() {
         for (Element: HUDElement in ELEMENTS) {

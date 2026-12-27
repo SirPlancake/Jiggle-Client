@@ -1,6 +1,7 @@
 package dev.sirplancake.client.util.hypixel.map;
 
 import dev.sirplancake.client.util.AnimationUtil;
+import dev.sirplancake.client.util.HypixelUtil;
 import dev.sirplancake.client.util.hypixel.DungeonScore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -44,13 +45,7 @@ object DungeonTeam {
 
     fun Update(Game: Minecraft, Markers: List<PaperMap.Marker>?) {
         val Self: String = Game.player?.gameProfile?.name ?: return;
-        val Listed: List<PlayerInfo> = Game.connection?.listedOnlinePlayers?.sortedWith(compareBy<PlayerInfo> {
-            Entry: PlayerInfo -> -Entry.tabListOrder;
-        }.thenBy {
-            Entry: PlayerInfo -> Entry.team?.name ?: "";
-        }.thenBy {
-            Entry: PlayerInfo -> Entry.profile.name.lowercase();
-        }) ?: return;
+        val Listed: List<PlayerInfo> = Game.connection?.listedOnlinePlayers?.sortedWith(HypixelUtil.TAB_ORDER) ?: return;
         val Found: List<Member> = Listed.mapNotNull {
             Entry: PlayerInfo -> Entry.tabListDisplayName?.string?.replace(CODES, "")?.trim()?.let {
                 Line: String -> Read(Game, Entry, Line, Self);
