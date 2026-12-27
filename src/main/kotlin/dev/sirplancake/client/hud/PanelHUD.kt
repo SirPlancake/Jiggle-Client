@@ -46,10 +46,11 @@ abstract class PanelHUD(override val ID: String, override val Label: String, pri
 
     fun Home(): Box {
         val Bounds: IntArray = Bounds();
-        val Scale: Float = if (Untouched()) RenderUtil.TextScale() / 2.0f else 0.0f;
-        val Left: Int = super.Left() + (Across * Scale).roundToInt();
-        val Top: Int = super.Top() + (Down * Scale).roundToInt();
-        return Box(Left, Top, Bounds[0], Bounds[1]);
+        if (!Untouched()) return Box(super.Left(), super.Top(), Bounds[0], Bounds[1]);
+        val Scale: Float = RenderUtil.TextScale() / 2.0f;
+        val Edge: Int = RenderUtil.ScalePixels(MARGIN);
+        val Start: Int = if (StartX == EDGE_X) Edge else Minecraft.getInstance().window.width - Bounds[0] - Edge;
+        return Box(Start + (Across * Scale).roundToInt(), Edge + (Down * Scale).roundToInt(), Bounds[0], Bounds[1]);
     }
 
     override fun Left(): Int {

@@ -2,6 +2,8 @@
 
 ## Next
 
+- Panels at their default spot now line up with the Edit GUI grid at every window size
+
 ## 1.2.2
 
 - New: pick a small, normal or big grid at the top of Edit GUI

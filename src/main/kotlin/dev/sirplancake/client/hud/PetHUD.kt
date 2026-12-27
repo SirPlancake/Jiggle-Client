@@ -2,7 +2,7 @@ package dev.sirplancake.client.hud;
 
 import dev.sirplancake.client.module.misc.render.PetPanelModule;
 
-object PetHUD : PanelHUD("pet_panel", "Pet Panel", -MARGIN, 0, 85, 1.0) {
+object PetHUD : PanelHUD("pet_panel", "Pet Panel", 0, 0, 85, 1.0) {
     override fun Editable(): Boolean {
         return PetPanelModule.Enabled;
     }

@@ -38,6 +38,8 @@ object DungeonMapHUD : HUDElement {
     private const val RADIUS: Int = 8;
     private const val ROOM_RADIUS: Int = 4;
     private const val DOOR_SIZE: Int = 8;
+    private const val START_X: Double = 0.0099;
+    private const val START_Y: Double = 0.0188;
     private const val ROUTE_WIDTH: Int = 3;
     private const val HEAD_SIZE: Int = 10;
     private const val HEAD_RADIUS: Int = 2;
@@ -72,12 +74,24 @@ object DungeonMapHUD : HUDElement {
 
     override val ID: String = "dungeon_map";
     override val Label: String = "Dungeon Map";
-    override var X: Double = 0.0099;
-    override var Y: Double = 0.0188;
+    override var X: Double = START_X;
+    override var Y: Double = START_Y;
     override var Size: Int = 90;
 
     override fun Visible(): Boolean {
         return DungeonMapModule.Enabled && Dungeon.IsClearing();
+    }
+
+    private fun Untouched(): Boolean {
+        return X == START_X && Y == START_Y;
+    }
+
+    override fun Left(): Int {
+        return if (Untouched()) RenderUtil.ScalePixels(PanelHUD.MARGIN) else super.Left();
+    }
+
+    override fun Top(): Int {
+        return if (Untouched()) RenderUtil.ScalePixels(PanelHUD.MARGIN) else super.Top();
     }
 
     fun Live(): Boolean {

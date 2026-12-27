@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import dev.sirplancake.client.hud.HUDElement;
+import dev.sirplancake.client.hud.PanelHUD;
 import dev.sirplancake.client.module.misc.render.CustomChatModule;
 import dev.sirplancake.client.screen.GUIEditScreen;
 import dev.sirplancake.client.util.AnimationUtil;
@@ -28,6 +29,8 @@ import kotlin.math.floor;
 import kotlin.math.roundToInt;
 
 object ChatHUD : HUDElement {
+    private const val START_X: Double = 0.0099;
+    private const val START_Y: Double = 0.9812;
     private const val PERCENT: Float = 100.0f;
     private const val LINE: Float = 10.0f;
     private const val PADDING: Float = 5.0f;
@@ -82,8 +85,8 @@ object ChatHUD : HUDElement {
 
     override val ID: String = "custom_chat";
     override val Label: String = "Chat";
-    override var X: Double = 0.0099;
-    override var Y: Double = 0.9812;
+    override var X: Double = START_X;
+    override var Y: Double = START_Y;
     override var Size: Int
         get() = CustomChatModule.TextSize.Value;
         set(Value) {
@@ -104,10 +107,19 @@ object ChatHUD : HUDElement {
         return intArrayOf(TextWidth() + Scaled(PADDING) * 2, BoxHeight(OpenLines()) + HeaderHeight() + Scaled(INPUT_HEIGHT));
     }
 
+    private fun Untouched(): Boolean {
+        return X == START_X && Y == START_Y;
+    }
+
+    override fun Left(): Int {
+        return if (Untouched()) RenderUtil.ScalePixels(PanelHUD.MARGIN) else super.Left();
+    }
+
     override fun Top(): Int {
         val Screen: Int = Minecraft.getInstance().window.height;
         val Tall: Int = Bounds()[1];
-        return ((Y * Screen).roundToInt() - Tall).coerceIn(0, maxOf(0, Screen - Tall));
+        val Bottom: Int = if (Untouched()) Screen - RenderUtil.ScalePixels(PanelHUD.MARGIN) else (Y * Screen).roundToInt();
+        return (Bottom - Tall).coerceIn(0, maxOf(0, Screen - Tall));
     }
 
     override fun Move(Left: Int, Top: Int) {
