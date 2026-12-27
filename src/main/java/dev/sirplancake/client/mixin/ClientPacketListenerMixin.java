@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.sirplancake.client.module.dungeons.automation.AutoTerminalsModule;
+import dev.sirplancake.client.module.dungeons.misc.DragonsModule;
 import dev.sirplancake.client.module.dungeons.misc.PartyFinderModule;
 import dev.sirplancake.client.module.mining.render.PowderChestESPModule;
 import dev.sirplancake.client.module.misc.other.AuctionBazaarModule;
@@ -14,6 +15,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
@@ -39,6 +41,11 @@ public class ClientPacketListenerMixin {
     private void OnMapData(ClientboundMapItemDataPacket Packet, CallbackInfo Info) {
         Minecraft Game = Minecraft.getInstance();
         if (Game.isSameThread()) PaperMap.OnMapData(Game.level, Packet.mapId(), Packet.colorPatch().isPresent());
+    }
+
+    @Inject(method = "handleParticleEvent", at = @At("HEAD"))
+    private void OnParticles(ClientboundLevelParticlesPacket Packet, CallbackInfo Info) {
+        if (Minecraft.getInstance().isSameThread()) DragonsModule.OnParticles(Packet);
     }
 
     @Inject(method = "handleOpenSignEditor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;openTextEdit"), cancellable = true)

@@ -100,6 +100,7 @@ Every feature except Discord Presence is off until you turn it on. Features that
 | Fuck Diorite | Turns the diorite in Storm's pillars into coloured glass. |
 | Mage Beam | Draws mage beams as solid lines in your colour instead of particles. |
 | Blood Camp | Shows where and when the Watcher's mobs spawn. |
+| M7 Dragons | Shows which dragon spawns next and when, and leads you to yours. Berserk, Mage and Healer take one side, Archer and Tank the other. |
 
 ### Dungeon messages
 
