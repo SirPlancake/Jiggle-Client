@@ -53,6 +53,12 @@ Every feature except Discord Presence is off until you turn it on. Features that
 
 <img src=".github/images/dungeon-map.png" alt="Dungeon Map" width="360">
 
+### On-screen panels
+
+| Run Splits |
+| :---: |
+| <img src=".github/images/run-splits.png" alt="Run Splits" width="270"> |
+
 ### Settings menu
 
 <img src=".github/images/menu.png" alt="Settings menu" width="720">
@@ -115,6 +121,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Leap Menu | Replaces the Spirit Leap menu with one big card per teammate. Click anywhere in their quarter of the screen or press 1 to 4. |
 | Party Finder | Replaces the dungeon Party Finder with a card for each party that shows its floor, note, classes, levels and requirements. Hover over a card for the names and missing classes. The search settings and group builder use dropdowns, text boxes and plus and minus buttons. Turn Skyblocker's Fancy Party Finder off to use it. |
 | Chest Profit | Shows what your reward chests are worth after a run and at Croesus, and marks the best two. A used Kismet Feather counts as a cost. |
+| Run Splits | Times each part of a run and compares it with your best run on that floor. |
 
 ### Mining
 

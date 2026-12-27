@@ -260,9 +260,13 @@ object DungeonScore {
         if (Prince) PrinceDead = true;
     }
 
+    fun BossOf(Floor: String): String? {
+        return BOSSES[Floor.last()];
+    }
+
     private fun IsFloorBoss(Text: String): Boolean {
         if (!Text.startsWith(BOSS)) return false;
-        val Boss: String = BOSSES[Dungeon.GetFloor()?.last()] ?: return false;
+        val Boss: String = Dungeon.GetFloor()?.let(::BossOf) ?: return false;
         return Text.startsWith(BOSS + Boss + ":");
     }
 

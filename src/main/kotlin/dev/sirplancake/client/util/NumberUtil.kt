@@ -5,6 +5,7 @@ import java.util.Locale;
 object NumberUtil {
     private const val MINUTE: Long = 60L;
     private const val SECOND_MILLIS: Long = 1000L;
+    private const val TENTH_MILLIS: Long = 100L;
     private const val WHOLE_LIMIT: Double = 10_000.0;
     private const val THOUSAND: Int = 1000;
     private const val BRIEF_CARRY: Double = 999.5;
@@ -42,6 +43,10 @@ object NumberUtil {
 
     fun Decimal(Value: Double, Places: Int): String {
         return String.format(Locale.ROOT, "%." + Places + "f", Value);
+    }
+
+    fun Stopwatch(Milliseconds: Long): String {
+        return Clock(Milliseconds.toDouble()) + "." + Milliseconds % SECOND_MILLIS / TENTH_MILLIS;
     }
 
     fun Clock(Milliseconds: Double): String {

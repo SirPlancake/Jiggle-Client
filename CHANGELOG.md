@@ -2,6 +2,7 @@
 
 ## Next
 
+- New: Run Splits times each part of a dungeon run and compares it with your best run on that floor
 - The menu shows features as big cards, each with its own picture and an Enabled or Disabled button, also in the search results. The sidebar shows how many features each category has
 - A feature's settings open inside the menu, next to the sidebar, with every option on its own tile
 - Auto Tip no longer has the warning icon, since it isn't risky to use
