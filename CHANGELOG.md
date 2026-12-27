@@ -3,6 +3,7 @@
 ## Next
 
 - Run Splits now stops when you beat the boss in under a minute, instead of running on
+- Dungeon messages and run times are no longer sent to party chat when you're alone, so you don't get "You are not in a party right now"
 - Panels at their default spot now line up with the Edit GUI grid at every window size
 
 ## 1.2.2

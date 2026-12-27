@@ -4,6 +4,7 @@ import dev.sirplancake.client.config.StringSetting;
 import dev.sirplancake.client.screen.SettingRow;
 import dev.sirplancake.client.screen.SettingRow.Companion.Fixed;
 import dev.sirplancake.client.screen.widget.SelectWidget;
+import dev.sirplancake.client.util.hypixel.DungeonParty;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -43,6 +44,7 @@ object ChatTarget {
     }
 
     fun Send(Option: StringSetting, Text: String, Urgent: Boolean = false) {
+        if (Option.Value == PARTY && !DungeonParty.HasTeammates()) return;
         val Command: String? = COMMANDS[Option.Value];
         if (Command == null) {
             ChatUtil.Send(Text);

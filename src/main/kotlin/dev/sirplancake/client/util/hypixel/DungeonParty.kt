@@ -20,6 +20,10 @@ object DungeonParty {
         return Classes()[Name];
     }
 
+    fun HasTeammates(): Boolean {
+        return Classes().size > 1;
+    }
+
     fun IsPerson(Target: Entity): Boolean {
         if (Target !is Player) return false;
         return Target.uuid.version() == REAL_PLAYER_VERSION || ClassOf(Target) != null;
