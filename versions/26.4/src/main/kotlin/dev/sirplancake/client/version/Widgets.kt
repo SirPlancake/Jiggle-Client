@@ -1,5 +1,6 @@
 package dev.sirplancake.client.version;
 
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,6 +26,14 @@ object Widgets {
     fun AddHUD(ID: Identifier, Action: (GuiGraphicsExtractor) -> Unit) {
         HudElementRegistry.addLast(ID) {
             Graphics: GuiGraphicsExtractor -> Action(Graphics);
+        };
+    }
+
+    fun HideHUD(ID: Identifier, Hidden: () -> Boolean) {
+        HudElementRegistry.replaceElement(ID) {
+            Original: HudElement -> HudElement {
+                Graphics: GuiGraphicsExtractor -> if (!Hidden()) Original.extractRenderState(Graphics);
+            };
         };
     }
 }

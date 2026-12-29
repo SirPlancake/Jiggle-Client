@@ -69,12 +69,11 @@ class GUIEditScreen : JiggleScreen(Component.literal("Edit GUI")) {
         val Element: HUDElement = Dragging ?: return super.mouseDragged(Event, DeltaX, DeltaY);
         val Left: Int = RenderUtil.ToRealPixels(Event.x()) - OffsetX;
         val Top: Int = RenderUtil.ToRealPixels(Event.y()) - OffsetY;
-        val Bounds: IntArray = Element.Bounds();
         val Screen: Window = minecraft.window;
         when {
             Resizing -> Resize(Element, if (Event.hasShiftDown()) Left else EditGrid.SnapEdge(Left, Screen.width), Top);
             Event.hasShiftDown() -> Element.Move(Left, Top);
-            else -> Element.Move(EditGrid.SnapStart(Left, Bounds[0], Screen.width), EditGrid.SnapStart(Top, Bounds[1], Screen.height));
+            else -> Element.Drag(Left, Top);
         };
         return true;
     }
@@ -86,7 +85,7 @@ class GUIEditScreen : JiggleScreen(Component.literal("Edit GUI")) {
     }
 
     override fun mouseScrolled(MouseX: Double, MouseY: Double, Horizontal: Double, Vertical: Double): Boolean {
-        val Element: HUDElement? = ElementAt(MouseX, MouseY);
+        val Element: HUDElement? = ElementAt(MouseX, MouseY)?.Group();
         if (Vertical == 0.0 || Element == null) return super.mouseScrolled(MouseX, MouseY, Horizontal, Vertical);
         Rescale(Element, (Element.Size + if (Vertical > 0) SIZE_STEP else -SIZE_STEP).coerceIn(Element.Sizes));
         return true;

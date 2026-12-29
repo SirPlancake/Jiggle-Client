@@ -87,11 +87,11 @@ object RenderUtil {
         DrawCorner(Graphics, Texture, Right - Corner, Bottom - Corner, Corner, Corner, Corner, Color);
     }
 
-    fun Text(Graphics: GuiGraphicsExtractor, Shown: String, Left: Int, Top: Int, Color: Int, Scale: Float) {
+    fun Text(Graphics: GuiGraphicsExtractor, Shown: String, Left: Int, Top: Int, Color: Int, Scale: Float, Shadow: Boolean = false) {
         Graphics.pose().pushMatrix();
         Graphics.pose().translate(Left.toFloat(), Top.toFloat());
         Graphics.pose().scale(Scale, Scale);
-        Graphics.text(Minecraft.getInstance().font, Shown, 0, 0, Color, false);
+        Graphics.text(Minecraft.getInstance().font, Shown, 0, 0, Color, Shadow);
         Graphics.pose().popMatrix();
     }
 
@@ -103,12 +103,13 @@ object RenderUtil {
         return (CAP_HEIGHT * Scale).roundToInt();
     }
 
-    fun Item(Graphics: GuiGraphicsExtractor, Stack: ItemStack, Left: Int, Top: Int, Size: Int, Opacity: Float) {
+    fun Item(Graphics: GuiGraphicsExtractor, Stack: ItemStack, Left: Int, Top: Int, Size: Int, Opacity: Float, Decorated: Boolean = false) {
         if (Opacity < ITEM_OPACITY) return;
         Graphics.pose().pushMatrix();
         Graphics.pose().translate(Left.toFloat(), Top.toFloat());
         Graphics.pose().scale(Size / ITEM_SIZE, Size / ITEM_SIZE);
         Graphics.item(Stack, 0, 0);
+        if (Decorated) Graphics.itemDecorations(Minecraft.getInstance().font, Stack, 0, 0);
         Graphics.pose().popMatrix();
     }
 

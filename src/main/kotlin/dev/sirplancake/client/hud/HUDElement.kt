@@ -55,6 +55,16 @@ interface HUDElement {
         Y = Clamp(Top, Screen.height - Bounds[1]).toDouble() / Screen.height;
     }
 
+    fun Drag(Left: Int, Top: Int) {
+        val Screen: Window = Minecraft.getInstance().window;
+        val Bounds: IntArray = Bounds();
+        Move(EditGrid.SnapStart(Left, Bounds[0], Screen.width), EditGrid.SnapStart(Top, Bounds[1], Screen.height));
+    }
+
+    fun Group(): HUDElement {
+        return this;
+    }
+
     fun Contains(PointX: Int, PointY: Int): Boolean {
         val Bounds: IntArray = Bounds();
         val Left: Int = Left();

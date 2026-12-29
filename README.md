@@ -149,6 +149,7 @@ Announces 270 and 300 score, crypts, the Prince, the Mimic, leaps, Spirit Bear s
 | Arrow Tracer | Shows where your arrow will fly and land. |
 | Hide Players | Makes nearby players see-through, or hides them. |
 | Custom Chat | Replaces the chat with a cleaner one you can move and resize, with channel tabs, search, saved history, spam hiding and a right-click menu. Hold Z to see the whole chat without opening it. |
+| Custom Hotbar | Replaces the hotbar, hearts, hunger and XP bar with dark ones you can move and resize, together or each on its own. Shows your SkyBlock health and mana. Can put the 9th slot in its own box and show slot numbers. Hides while a menu is open. |
 | Hide Potion UI | Hides the potion effects next to your inventory. |
 | Pet Panel | Shows the pet you're using, its level, XP and held item on screen. Needs the Pet widget in the tab list for the XP and held item, which you turn on with `/widgets`. |
 | Enchant List | Shows enchants as a list, one on each line, also in `/pv`. |
