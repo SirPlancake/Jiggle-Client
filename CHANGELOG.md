@@ -2,6 +2,8 @@
 
 ## Next
 
+## 1.3.0
+
 - New: Custom Hotbar replaces the vanilla hotbar, hearts, hunger and XP bar with dark ones. The bars move and resize with the hotbar in Edit GUI, or drag them away to place them on their own. In SkyBlock you see your real health and mana. Options put the 9th slot in its own box and show slot numbers
 - Edit GUI: panels also snap to the middle of the screen, and stay centered when you scroll to change their size
 

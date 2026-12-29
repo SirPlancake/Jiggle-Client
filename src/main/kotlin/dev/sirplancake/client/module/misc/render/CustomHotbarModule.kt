@@ -18,7 +18,7 @@ object CustomHotbarModule : Module {
     override val Description: String = "Replaces the vanilla hotbar, hearts, hunger and XP bar with dark ones you can move and resize in the GUI editor.";
     override val Category: Int = Module.MISCELLANEOUS;
     override val Tab: String = "Rendering";
-    override val Added: String = "Next";
+    override val Added: String = "1.3.0";
     override var Enabled: Boolean = false;
     val Split: BooleanSetting = BooleanSetting("split", false);
     val Numbers: BooleanSetting = BooleanSetting("numbers", false);
