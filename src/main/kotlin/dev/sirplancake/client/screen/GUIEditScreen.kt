@@ -98,8 +98,8 @@ class GUIEditScreen : JiggleScreen(Component.literal("Edit GUI")) {
         val Old: IntArray = Element.Bounds();
         Element.Size = Size;
         val New: IntArray = Element.Bounds();
-        val KeptLeft: Int = if (EditGrid.IsNearStart(Left, Old[0], minecraft.window.width)) Left else Left + Old[0] - New[0];
-        val KeptTop: Int = if (EditGrid.IsNearStart(Top, Old[1], minecraft.window.height)) Top else Top + Old[1] - New[1];
+        val KeptLeft: Int = EditGrid.KeepStart(Left, Old[0], New[0], minecraft.window.width);
+        val KeptTop: Int = EditGrid.KeepStart(Top, Old[1], New[1], minecraft.window.height);
         if (KeptLeft != Element.Left() || KeptTop != Element.Top()) Element.Move(KeptLeft, KeptTop);
     }
 

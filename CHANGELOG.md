@@ -2,6 +2,8 @@
 
 ## Next
 
+- Edit GUI: panels also snap to the middle of the screen, and stay centered when you scroll to change their size
+
 ## 1.2.3
 
 - Run Splits now stops when you beat the boss in under a minute, instead of running on
